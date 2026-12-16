@@ -2,12 +2,34 @@
  * Claude 아티팩트 밖에서는 window.claude 가 없으므로, 브라우저 기능으로 대신할 수 있는 것만 채운다.
  *   tts        → 브라우저 음성 합성 (speechSynthesis)
  *   dictation  → 브라우저 음성 인식 (SpeechRecognition, 지원하는 브라우저만)
- *   sample/user/db → 없음(null). 앱은 AI 기능 안내를 띄우고 기록을 이 기기에만 저장한다.
+ *   downloads  → 파일 내려받기
+ *   mcp        → 계정 서버(UNote와 같은 서버)의 /mcp 를 직접 부른다. 아티팩트는 같은 도구를 claude.ai 커넥터로 부른다
+ *   sample/user/db → 없음(null). 앱은 AI 기능 안내를 띄운다.
  */
 (function () {
   if (window.claude) return;
   window.MALMUN_WEB = true;
   const err = code => Object.assign(new Error(code), { code });
+  const SERVER = '';   // 계정 서버 주소. 비어 있으면 로그인해도 이 기기에만 저장한다
+
+  const makeMcp = () => SERVER ? {
+    async callTool(_server, name, input) {
+      let r;
+      try {
+        const res = await fetch(SERVER + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } }) });
+        r = await res.json();
+      } catch (e) { throw err('network'); }
+      if (!r || !r.result) throw err('network');
+      return { payload: r.result.content[0].text };
+    }
+  } : null;
+
+  const makeDl = () => ({
+    async save({ filename, data }) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+  });
 
   function makeTts() {
     if (!('speechSynthesis' in window)) return null;
@@ -72,7 +94,7 @@
   const made = {};
   window.claude = {
     use(name) {
-      if (!(name in made)) made[name] = name === 'tts' ? makeTts() : name === 'dictation' ? makeDict() : null;
+      if (!(name in made)) made[name] = name === 'tts' ? makeTts() : name === 'dictation' ? makeDict() : name === 'mcp' ? makeMcp() : name === 'downloads' ? makeDl() : null;
       return Promise.resolve(made[name]);
     }
   };
