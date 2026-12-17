@@ -4256,8 +4256,8 @@ function aiError(e){switch(e&&e.code){
   case 'not_granted':case 'sampling_disabled':case 'not_declared':case 'capability_disabled':case 'capability_removed':return 'AI 기능 사용이 허용되지 않았어요. 내장 문제와 단어장은 그대로 쓸 수 있어요.';
   default:return '연결에 문제가 있었어요. 다시 시도해 주세요.'}}
 const WEB_AI='웹앱에서는 로그인하면 회화와 첨삭을 쓸 수 있어요. 설정에서 로그인해 주세요.';
-function needAI(){if(aiReady())return true;toast(WEB&&sample?WEB_AI:capsReady?'이 화면에서는 AI 기능을 쓸 수 없어요. Claude에 로그인한 화면에서 열어 주세요.':'Claude에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.');return false}
-const aiNote=()=>h('p',{class:'notice ainote',hidden:!capsReady||aiReady()},WEB&&sample?WEB_AI:'AI 기능(새 문제 생성, 회화, 첨삭)은 Claude에 로그인한 화면에서만 동작해요. 내장 문제와 단어장은 지금도 쓸 수 있어요.');
+function needAI(){if(aiReady())return true;toast(WEB?WEB_AI:capsReady?'이 화면에서는 AI 기능을 쓸 수 없어요. Claude에 로그인한 화면에서 열어 주세요.':'Claude에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.');return false}
+const aiNote=()=>h('p',{class:'notice ainote',hidden:!capsReady||aiReady()},WEB?WEB_AI:'AI 기능(새 문제 생성, 회화, 첨삭)은 Claude에 로그인한 화면에서만 동작해요. 내장 문제와 단어장은 지금도 쓸 수 있어요.');
 
 /* streaming feedback into an element, with a stop button */
 function feedbackBox(buildPrompt,label,onDone){
