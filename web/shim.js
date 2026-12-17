@@ -4,13 +4,16 @@
  *   dictation  → 브라우저 음성 인식 (SpeechRecognition, 지원하는 브라우저만)
  *   downloads  → 파일 내려받기
  *   mcp        → 계정 서버(UNote와 같은 서버)의 /mcp 를 직접 부른다. 아티팩트는 같은 도구를 claude.ai 커넥터로 부른다
- *   sample/user/db → 없음(null). 앱은 AI 기능 안내를 띄운다.
+ *   sample     → 계정 서버의 /ai (Cloudflare Workers AI). 로그인한 계정만, 하루 횟수 제한이 있다
+ *   user/db    → 없음(null)
  */
 (function () {
   if (window.claude) return;
   window.MALMUN_WEB = true;
   const err = code => Object.assign(new Error(code), { code });
   const SERVER = 'https://unote-q7w3m8.yhjang0315.workers.dev';   // 계정 서버 주소. 비어 있으면 로그인해도 이 기기에만 저장한다
+
+  const AI_ON = false;   // 서버에 /ai 가 배포되면 켠다
 
   const makeMcp = () => SERVER ? {
     async callTool(_server, name, input) {
@@ -24,6 +27,42 @@
     }
   } : null;
 
+  /* 답은 SSE로 조금씩 온다. 생각 과정(reasoning)은 버리고 본문만 모은다 */
+  const makeSample = () => {
+    if (!SERVER || !AI_ON) return null;
+    const ask = async (input, { signal, onText } = {}) => {
+      let acct = ''; try { acct = JSON.parse(localStorage.getItem('malmun-acct')).id; } catch (e) {}
+      let text = '', truncated = false, res;
+      const stop = code => Object.assign(err(code), { text });
+      try {
+        res = await fetch(SERVER + '/ai', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acct, messages: typeof input === 'string' ? [{ role: 'user', content: input }] : input }) });
+        if (!res.ok) { const j = await res.json().catch(() => ({})); throw err(j.code || 'network'); }
+        const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+        for (;;) {
+          const { done, value } = await rd.read();
+          buf += done ? '\n' : dec.decode(value, { stream: true });
+          const lines = buf.split('\n'); buf = lines.pop();
+          for (const l of lines) {
+            if (!l.startsWith('data:')) continue;
+            let d; try { d = JSON.parse(l.slice(5)); } catch (e) { continue; }   // [DONE]
+            const c = d.choices && d.choices[0], add = c ? (c.delta && c.delta.content) || '' : d.response || '';
+            if (c && c.finish_reason === 'length') truncated = true;
+            if (add) { text += add; if (onText && text.trim()) onText({ text: text.trimStart() }); }
+          }
+          if (done) break;
+        }
+      } catch (e) { throw stop(signal && signal.aborted ? 'cancelled' : e.code && typeof e.code === 'string' ? e.code : 'network'); }
+      text = text.trim();
+      if (!text) throw stop('empty_completion');
+      return { text, truncated };
+    };
+    ask.json = async (input, opt) => {
+      const { text } = await ask(input, opt), m = text.match(/[[{][\s\S]*[\]}]/);
+      try { return JSON.parse(m[0]); } catch (e) { throw err('invalid_json'); }
+    };
+    return ask;
+  };
+
   const makeDl = () => ({
     async save({ filename, data }) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename;
@@ -31,27 +70,40 @@
     }
   });
 
+  /* 글 하나 또는 [{text, voice}] 여러 줄. 줄마다 목소리를 달리해 대화가 들리게 한다 */
   function makeTts() {
     if (!('speechSynthesis' in window)) return null;
-    let cb = null;
+    const syn = speechSynthesis, MALE = /\b(david|mark|guy|ryan|daniel|alex|fred|james|george|christopher|eric|male)\b/i, FEMALE = /zira|aria|jenny|samantha|susan|karen|moira|hazel|sonia|libby|female|google us english/i;
+    let cb = null, run = 0;
     const set = state => { if (cb) cb({ state }); };
+    const pick = v => {
+      const en = syn.getVoices().filter(x => /^en/i.test(x.lang)), us = en.filter(x => /US/i.test(x.lang)), find = re => us.find(x => re.test(x.name)) || en.find(x => re.test(x.name));
+      const m = en.find(x => MALE.test(x.name) && !/female/i.test(x.name)), f = find(FEMALE);
+      if (v === 'rounded') return { voice: m, pitch: m ? 1 : 0.7 };
+      if (v === 'airy') return { voice: f, pitch: f ? 1 : 1.2 };
+      return { voice: null, pitch: 1 };
+    };
+    syn.getVoices();
     return {
       onState(f) { cb = f; },
-      speak(text, opt) {
-        return new Promise((res, rej) => {
-          try {
-            speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(String(text));
-            u.lang = (opt && opt.language) === 'en' ? 'en-US' : ((opt && opt.language) || 'en-US');
-            u.rate = 0.95;
-            u.onstart = () => set('speaking');
-            u.onend = () => { set('idle'); res(); };
-            u.onerror = e => { set('idle'); (e.error === 'interrupted' || e.error === 'canceled') ? res() : rej(err('unavailable')); };
-            speechSynthesis.speak(u);
-          } catch (e) { set('idle'); rej(err('unavailable')); }
-        });
+      async speak(what, opt) {
+        const my = ++run, lang = (opt && opt.language) || 'en', lines = typeof what === 'string' ? [{ text: what }] : what;
+        syn.cancel();
+        try {
+          for (const l of lines) for (const text of String(l.text).match(/[^.?!]+[.?!]*\s*/g) || [l.text]) {   // 긴 글은 크롬이 중간에 끊으므로 문장마다 나눈다
+            await new Promise((res, rej) => {
+              const u = new SpeechSynthesisUtterance(text), p = pick(l.voice);
+              u.lang = lang === 'en' ? 'en-US' : lang; u.rate = 0.95; u.pitch = p.pitch; if (p.voice) { u.voice = p.voice; u.lang = p.voice.lang; }
+              u.onstart = () => set('speaking'); u.onend = () => res();
+              u.onerror = e => rej(err(e.error === 'interrupted' || e.error === 'canceled' ? 'stopped' : 'unavailable'));
+              makeTts.u = u;   // 참조가 없으면 크롬이 onend를 안 부르는 일이 있다
+              syn.speak(u);
+            });
+            if (my !== run) throw err('stopped');
+          }
+        } finally { if (my === run) set('idle'); }
       },
-      stop() { try { speechSynthesis.cancel(); } catch (e) {} set('idle'); return Promise.resolve(); }
+      stop() { run++; try { syn.cancel(); } catch (e) {} set('idle'); return Promise.resolve(); }
     };
   }
 
@@ -94,7 +146,7 @@
   const made = {};
   window.claude = {
     use(name) {
-      if (!(name in made)) made[name] = name === 'tts' ? makeTts() : name === 'dictation' ? makeDict() : name === 'mcp' ? makeMcp() : name === 'downloads' ? makeDl() : null;
+      if (!(name in made)) made[name] = name === 'tts' ? makeTts() : name === 'dictation' ? makeDict() : name === 'mcp' ? makeMcp() : name === 'sample' ? makeSample() : name === 'downloads' ? makeDl() : null;
       return Promise.resolve(made[name]);
     }
   };
