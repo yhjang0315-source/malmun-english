@@ -10,7 +10,7 @@
   if (window.claude) return;
   window.MALMUN_WEB = true;
   const err = code => Object.assign(new Error(code), { code });
-  const SERVER = '';   // 계정 서버 주소. 비어 있으면 로그인해도 이 기기에만 저장한다
+  const SERVER = 'https://unote-q7w3m8.yhjang0315.workers.dev';   // 계정 서버 주소. 비어 있으면 로그인해도 이 기기에만 저장한다
 
   const makeMcp = () => SERVER ? {
     async callTool(_server, name, input) {
