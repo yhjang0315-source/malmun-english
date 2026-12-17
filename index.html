@@ -13,13 +13,16 @@
  *   dictation  → 브라우저 음성 인식 (SpeechRecognition, 지원하는 브라우저만)
  *   downloads  → 파일 내려받기
  *   mcp        → 계정 서버(UNote와 같은 서버)의 /mcp 를 직접 부른다. 아티팩트는 같은 도구를 claude.ai 커넥터로 부른다
- *   sample/user/db → 없음(null). 앱은 AI 기능 안내를 띄운다.
+ *   sample     → 계정 서버의 /ai (Cloudflare Workers AI). 로그인한 계정만, 하루 횟수 제한이 있다
+ *   user/db    → 없음(null)
  */
 (function () {
   if (window.claude) return;
   window.MALMUN_WEB = true;
   const err = code => Object.assign(new Error(code), { code });
   const SERVER = 'https://unote-q7w3m8.yhjang0315.workers.dev';   // 계정 서버 주소. 비어 있으면 로그인해도 이 기기에만 저장한다
+
+  const AI_ON = false;   // 서버에 /ai 가 배포되면 켠다
 
   const makeMcp = () => SERVER ? {
     async callTool(_server, name, input) {
@@ -33,6 +36,42 @@
     }
   } : null;
 
+  /* 답은 SSE로 조금씩 온다. 생각 과정(reasoning)은 버리고 본문만 모은다 */
+  const makeSample = () => {
+    if (!SERVER || !AI_ON) return null;
+    const ask = async (input, { signal, onText } = {}) => {
+      let acct = ''; try { acct = JSON.parse(localStorage.getItem('malmun-acct')).id; } catch (e) {}
+      let text = '', truncated = false, res;
+      const stop = code => Object.assign(err(code), { text });
+      try {
+        res = await fetch(SERVER + '/ai', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acct, messages: typeof input === 'string' ? [{ role: 'user', content: input }] : input }) });
+        if (!res.ok) { const j = await res.json().catch(() => ({})); throw err(j.code || 'network'); }
+        const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+        for (;;) {
+          const { done, value } = await rd.read();
+          buf += done ? '\n' : dec.decode(value, { stream: true });
+          const lines = buf.split('\n'); buf = lines.pop();
+          for (const l of lines) {
+            if (!l.startsWith('data:')) continue;
+            let d; try { d = JSON.parse(l.slice(5)); } catch (e) { continue; }   // [DONE]
+            const c = d.choices && d.choices[0], add = c ? (c.delta && c.delta.content) || '' : d.response || '';
+            if (c && c.finish_reason === 'length') truncated = true;
+            if (add) { text += add; if (onText && text.trim()) onText({ text: text.trimStart() }); }
+          }
+          if (done) break;
+        }
+      } catch (e) { throw stop(signal && signal.aborted ? 'cancelled' : e.code && typeof e.code === 'string' ? e.code : 'network'); }
+      text = text.trim();
+      if (!text) throw stop('empty_completion');
+      return { text, truncated };
+    };
+    ask.json = async (input, opt) => {
+      const { text } = await ask(input, opt), m = text.match(/[[{][\s\S]*[\]}]/);
+      try { return JSON.parse(m[0]); } catch (e) { throw err('invalid_json'); }
+    };
+    return ask;
+  };
+
   const makeDl = () => ({
     async save({ filename, data }) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename;
@@ -40,27 +79,40 @@
     }
   });
 
+  /* 글 하나 또는 [{text, voice}] 여러 줄. 줄마다 목소리를 달리해 대화가 들리게 한다 */
   function makeTts() {
     if (!('speechSynthesis' in window)) return null;
-    let cb = null;
+    const syn = speechSynthesis, MALE = /\b(david|mark|guy|ryan|daniel|alex|fred|james|george|christopher|eric|male)\b/i, FEMALE = /zira|aria|jenny|samantha|susan|karen|moira|hazel|sonia|libby|female|google us english/i;
+    let cb = null, run = 0;
     const set = state => { if (cb) cb({ state }); };
+    const pick = v => {
+      const en = syn.getVoices().filter(x => /^en/i.test(x.lang)), us = en.filter(x => /US/i.test(x.lang)), find = re => us.find(x => re.test(x.name)) || en.find(x => re.test(x.name));
+      const m = en.find(x => MALE.test(x.name) && !/female/i.test(x.name)), f = find(FEMALE);
+      if (v === 'rounded') return { voice: m, pitch: m ? 1 : 0.7 };
+      if (v === 'airy') return { voice: f, pitch: f ? 1 : 1.2 };
+      return { voice: null, pitch: 1 };
+    };
+    syn.getVoices();
     return {
       onState(f) { cb = f; },
-      speak(text, opt) {
-        return new Promise((res, rej) => {
-          try {
-            speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(String(text));
-            u.lang = (opt && opt.language) === 'en' ? 'en-US' : ((opt && opt.language) || 'en-US');
-            u.rate = 0.95;
-            u.onstart = () => set('speaking');
-            u.onend = () => { set('idle'); res(); };
-            u.onerror = e => { set('idle'); (e.error === 'interrupted' || e.error === 'canceled') ? res() : rej(err('unavailable')); };
-            speechSynthesis.speak(u);
-          } catch (e) { set('idle'); rej(err('unavailable')); }
-        });
+      async speak(what, opt) {
+        const my = ++run, lang = (opt && opt.language) || 'en', lines = typeof what === 'string' ? [{ text: what }] : what;
+        syn.cancel();
+        try {
+          for (const l of lines) for (const text of String(l.text).match(/[^.?!]+[.?!]*\s*/g) || [l.text]) {   // 긴 글은 크롬이 중간에 끊으므로 문장마다 나눈다
+            await new Promise((res, rej) => {
+              const u = new SpeechSynthesisUtterance(text), p = pick(l.voice);
+              u.lang = lang === 'en' ? 'en-US' : lang; u.rate = 0.95; u.pitch = p.pitch; if (p.voice) { u.voice = p.voice; u.lang = p.voice.lang; }
+              u.onstart = () => set('speaking'); u.onend = () => res();
+              u.onerror = e => rej(err(e.error === 'interrupted' || e.error === 'canceled' ? 'stopped' : 'unavailable'));
+              makeTts.u = u;   // 참조가 없으면 크롬이 onend를 안 부르는 일이 있다
+              syn.speak(u);
+            });
+            if (my !== run) throw err('stopped');
+          }
+        } finally { if (my === run) set('idle'); }
       },
-      stop() { try { speechSynthesis.cancel(); } catch (e) {} set('idle'); return Promise.resolve(); }
+      stop() { run++; try { syn.cancel(); } catch (e) {} set('idle'); return Promise.resolve(); }
     };
   }
 
@@ -103,7 +155,7 @@
   const made = {};
   window.claude = {
     use(name) {
-      if (!(name in made)) made[name] = name === 'tts' ? makeTts() : name === 'dictation' ? makeDict() : name === 'mcp' ? makeMcp() : name === 'downloads' ? makeDl() : null;
+      if (!(name in made)) made[name] = name === 'tts' ? makeTts() : name === 'dictation' ? makeDict() : name === 'mcp' ? makeMcp() : name === 'sample' ? makeSample() : name === 'downloads' ? makeDl() : null;
       return Promise.resolve(made[name]);
     }
   };
@@ -3964,6 +4016,63 @@ body.paper #view{padding-bottom:40px}
 .pp-t{padding:0 0 4px 12px;border-left:3px solid #d9dee6;margin-bottom:12px;font-size:14px}
 .pp-t b{display:block}.pp-t em{display:inline-block;font-style:normal;background:#fff3bf;padding:0 5px;margin-top:3px}
 #pp-stage{position:fixed;left:-12000px;top:0;width:680px}
+/* ---------- 실전 시험 화면 ---------- */
+html.rt-on{overflow:hidden}
+#rt{position:fixed;inset:0;z-index:80;overflow:auto;display:flex;flex-direction:column;background:var(--ground);color:var(--ink);font-size:16px;line-height:1.6;overscroll-behavior:contain}
+#rt [hidden]{display:none}
+#rt h2{font-size:20px;margin:0}#rt h3{font-size:16px;margin:0 0 6px}#rt p{margin:0}
+#rt button{font:inherit;cursor:pointer}#rt :where(button:not(.big-btn)){color:inherit}
+#rt button:focus-visible,#rt input:focus-visible,#rt textarea:focus-visible,#rt summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rt-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--line)}
+.rt-name{flex:1;min-width:0;line-height:1.3}.rt-name b,.rt-name span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt-name span{font-size:13px;color:var(--muted)}
+.rt-time{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}.rt-time.low{color:var(--seal)}
+.rt-x{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 10px;min-height:40px;font-size:14px;white-space:nowrap}
+.rt-barw{position:absolute;left:0;right:0;bottom:-1px;height:3px}.rt-barw i{display:block;height:100%;width:0;background:var(--accent)}
+.rt-main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 28px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
+.rt-foot{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+.rt-note{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}.rt-foot .rt-note{margin-right:auto}.rt-note.ok{color:var(--ink);font-weight:700}
+#rt .rt-btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:9px 16px;min-height:44px;font-weight:700;white-space:nowrap}
+#rt .rt-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}#rt .rt-btn[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+#rt .rt-btn:disabled{opacity:.45;cursor:default}
+.rt-card{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}
+.rt-facts{font-weight:700}.rt-dir{font-size:17px}.rt-list{margin:0;padding-left:20px}
+.rt-check{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.rt-rowx{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rt-rowx h2{flex:1}
+.rt-part{font-weight:700}.rt-part small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.rt-ctx{border-left:3px solid var(--accent);padding-left:12px}
+.rt-img{width:100%;max-width:520px;height:auto;border-radius:8px;align-self:center;display:block;margin:0 auto}
+.rt-two{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.rt-two.on{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.rt-two.on>.rt-pass{position:sticky;top:76px;max-height:calc(100vh - 170px);overflow:auto}}
+.rt-pass{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-sizing:border-box}.rt-pass p,.rt-pre{white-space:pre-line;overflow-wrap:anywhere}.rt-pass.big{font-size:19px}.rt-pass.cz{line-height:2.5}
+.rt-cz{white-space:nowrap}.rt-cz input{font:inherit;padding:2px 4px;border:0;border-bottom:2px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:4px 4px 0 0;letter-spacing:.08em;box-sizing:content-box}
+.rt-scroll{overflow-x:auto}.rt-pass table{border-collapse:collapse;width:100%;font-size:15px}.rt-pass td{border:1px solid var(--line);padding:8px 10px;text-align:left}.rt-pass td:first-child{white-space:nowrap}
+.rt-qs{display:flex;flex-direction:column;gap:22px}.rt-qt{margin-bottom:8px!important}
+.rt-opts{display:flex;flex-direction:column;gap:6px}.rt-opts.row{flex-direction:row;gap:12px}
+#rt .rt-o{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:9px 10px;min-height:44px;border:1px solid transparent;background:transparent;border-radius:8px;width:100%;box-sizing:border-box}
+#rt .rt-o:hover{background:var(--surface2)}.rt-opts.row .rt-o{width:auto!important}
+.rt-o i,.rt-om .b{font-style:normal;display:grid;place-items:center;width:26px;height:26px;flex:none;border:1.5px solid var(--muted);border-radius:50%;font-size:13px;font-weight:700}
+.rt-opts.row .rt-o i{width:44px;height:44px;font-size:17px}
+#rt .rt-o.on{background:var(--accent-soft);border-color:var(--accent)}.rt-o.on i,#rt .rt-om .b.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rt-fill{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rt-fill .rt-qt{margin:0!important}.rt-fill input{font:inherit;width:11em;padding:8px 10px;min-height:44px;box-sizing:border-box;border:1px solid var(--muted);border-radius:8px;background:var(--surface);color:var(--ink)}
+.rt-slots,.rt-tiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:48px}.rt-slots{border-bottom:2px solid var(--muted);padding:6px 0;margin-bottom:12px}.rt-slots>span{color:var(--muted)}
+#rt .rt-tile{border:1px solid var(--muted);background:var(--surface);border-radius:8px;padding:8px 12px;min-height:44px}#rt .rt-tile.on{border-color:var(--accent);background:var(--accent-soft)}
+.rt-omr{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px}.rt-omr summary,.rt-rev summary{cursor:pointer;font-weight:700;min-height:32px}
+.rt-omrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:4px 18px;padding-top:8px}
+.rt-om{display:flex;align-items:center;gap:6px}.rt-om>button:first-child{border:0;background:transparent;width:34px;min-height:34px;font-weight:700;text-align:right;padding:0 4px}.rt-om.flag>button:first-child::before{content:"★";color:var(--seal)}
+#rt .rt-om .b{background:transparent;width:30px;height:30px;padding:0}.rt-om .w{color:var(--accent)}
+.rt-ta{font:inherit;width:100%;min-height:58vh;box-sizing:border-box;padding:14px;border:1px solid var(--muted);border-radius:10px;background:var(--surface);color:var(--ink);resize:vertical}.rt-ta.small{min-height:96px}
+.rt-play{display:flex;align-items:center;gap:10px;font-weight:700}.rt-eq{display:flex;align-items:flex-end;gap:3px;height:20px}.rt-eq i{width:4px;height:100%;background:var(--accent);transform-origin:bottom;animation:rteq .9s ease-in-out infinite alternate}.rt-eq i:nth-child(2){animation-delay:-.4s}.rt-eq i:nth-child(3){animation-delay:-.7s}
+@keyframes rteq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.rt-eq i{animation:none}}
+.rt-script{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.rt-state{font-size:20px;font-weight:700;text-align:center}.rt-state.live{color:var(--seal)}.rt-rec{display:flex;flex-direction:column;gap:8px}
+.rt-chart{margin:0 0 14px}.rt-chart figcaption{font-weight:700;margin-bottom:6px}.rt-chart svg{width:100%;height:auto;display:block}.rt-chart text{font-size:13px;fill:var(--ink)}.rt-chart .g{stroke:var(--line)}.rt-chart .s0{fill:var(--muted)}.rt-chart .s1{fill:var(--accent)}
+.rt-leg{display:flex;gap:16px;font-size:14px}.rt-leg span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px}.rt-leg .s0::before{background:var(--muted)}.rt-leg .s1::before{background:var(--accent)}
+.rt-total b{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}.rt-sc{display:flex;flex-wrap:wrap;gap:10px 28px}.rt-sc span,.rt-sc b,.rt-sc small{display:block}.rt-sc b{font-size:22px}.rt-sc small{color:var(--muted)}
+.rt-rev{display:flex;flex-direction:column;gap:20px}.rt-rev section{display:flex;flex-direction:column;gap:10px}.rt-rev h3 small{font-weight:400;color:var(--muted)}
+.rt-ri,.rt-rq{display:flex;flex-direction:column;gap:8px}.rt-rq{border-top:1px solid var(--line);padding-top:10px}.rt-rq.no b:first-child{color:var(--seal)}.rt-ex{color:var(--muted);font-size:15px}.rt-ri details p{margin:4px 0!important}
+.rt-plan{display:flex;flex-direction:column}.rt-plan div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.rt-plan span{color:var(--muted);white-space:nowrap}
+@media(max-width:420px){.rt-top{gap:8px;padding-left:12px;padding-right:12px}.rt-time{font-size:16px}.rt-foot{padding-left:12px;padding-right:12px}#rt .rt-btn{padding:9px 12px}}
+#toast{z-index:90}
 </style>
 
 <div class="app" id="app">
@@ -3996,7 +4105,7 @@ body.paper #view{padding-bottom:40px}
 /* ---------- helpers ---------- */
 const CM={sheet:'card m-sh',print:'',label:'eyebrow',btn:'big-btn slim',small:'m-small',chip:'m-chip',card:'m-flash',picked:'sel',qtext:'qtext m-qtext',stamp:'m-stamp',no:'m-no',ok:'m-ok',fb:'m-fb',log:'m-log',mono:'m-mono',row:'m-row',step:'m-step',steps:'m-steps',doors:'modes m-doors',door:'mode',notice:'hint m-notice'};
 function h(t,a,...c){const e=document.createElement(t);for(const k in a||{}){const v=a[k];if(k==='class')e.className=String(v).split(/\s+/).map(x=>Object.prototype.hasOwnProperty.call(CM,x)?CM[x]:x).filter(Boolean).join(' ');else if(k==='cls')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}
-  const kids=c.flat().filter(x=>x!=null&&x!==false);for(const x of kids)e.append(x);
+  const kids=c.flat(Infinity).filter(x=>x!=null&&x!==false);for(const x of kids)e.append(x);
   if(a&&a['aria-pressed']==='true'&&/\bchip\b/.test(a.class||''))e.classList.add('on');
   if(kids.some(x=>x&&x.classList&&x.classList.contains('m-chip')))e.classList.add('fields','m-wrap');
   return e}
@@ -4106,20 +4215,21 @@ function streak(){let n=0,i=S.days[today()]?0:-1;while(S.days[addDays(i)]){n++;i
 function drawStreak(){const n=streak();$('#streak').textContent=String(n)}
 
 /* ---------- Claude capabilities ---------- */
+const WEB=!!window.MALMUN_WEB,AIN=WEB?'AI':'Claude',aiReady=()=>!!sample&&(!WEB||!!me);   // 웹앱의 AI는 계정 서버를 거치므로 로그인이 필요하다
 let sample=null,tts=null,dict=null,capsReady=false,dictTarget=null;
 (async()=>{
   if(window.claude&&claude.use){
     try{[sample,tts,dict]=await Promise.all([claude.use('sample'),claude.use('tts'),claude.use('dictation')])}catch(e){}
   }
   capsReady=true;
-  if(sample&&S.illust!==false&&['','#home','#words'].includes(location.hash))route();
+  if(sample&&!WEB&&S.illust!==false&&['','#home','#words'].includes(location.hash))route();
   if(tts){document.body.classList.add('has-tts');tts.onState(({state})=>{$('#stopbar').hidden=state==='idle'})}
   if(dict){document.body.classList.add('has-mic');
     dict.onFinal(({text})=>{if(!dictTarget)return;const t=dictTarget.ta;t.value+=t.value?text:text.replace(/^\s+/,'');dictTarget.hint.textContent=''});
     dict.onPartial(({text})=>{if(dictTarget)dictTarget.hint.textContent=text});
     dict.onState(({state})=>{document.querySelectorAll('.micbtn').forEach(b=>b.classList.toggle('live',state!=='idle'&&dictTarget&&b===dictTarget.btn));if(state==='idle'&&dictTarget)dictTarget.hint.textContent=''});
   }
-  document.querySelectorAll('.ainote').forEach(n=>n.hidden=!!sample);
+  document.querySelectorAll('.ainote').forEach(n=>n.hidden=aiReady());
 })();
 $('#stopbar').onclick=()=>{tts&&tts.stop().catch(()=>{})};
 function say(text){if(!tts)return;tts.speak(String(text).slice(0,2000),{language:'en'}).catch(e=>{
@@ -4140,12 +4250,16 @@ function aiError(e){switch(e&&e.code){
   case 'cancelled':return '';
   case 'rate_limited':return '요청이 많거나 사용량 한도에 닿았어요. 잠시 후 다시 시도해 주세요.';
   case 'session_expired':return '로그인이 만료됐어요. Claude에 다시 로그인한 뒤 시도해 주세요.';
+  case 'auth':return '이 계정을 서버에서 찾지 못했어요. 설정에서 "지금 동기화"를 누른 뒤 다시 시도해 주세요.';
+  case 'ai_quota':return '오늘 쓸 수 있는 AI 횟수를 다 썼어요. 내일 오전 9시에 다시 채워져요.';
+  case 'ai_off':return '지금은 AI를 쓸 수 없어요. 잠시 후 다시 시도해 주세요.';
   case 'refused':return '이 내용에는 답할 수 없어요. 내용을 바꿔서 다시 시도해 주세요.';
   case 'invalid_json':case 'empty_completion':return '결과를 읽지 못했어요. 다시 시도해 주세요.';
   case 'not_granted':case 'sampling_disabled':case 'not_declared':case 'capability_disabled':case 'capability_removed':return 'AI 기능 사용이 허용되지 않았어요. 내장 문제와 단어장은 그대로 쓸 수 있어요.';
   default:return '연결에 문제가 있었어요. 다시 시도해 주세요.'}}
-function needAI(){if(sample)return true;toast(capsReady?'이 화면에서는 AI 기능을 쓸 수 없어요. Claude에 로그인한 화면에서 열어 주세요.':'Claude에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.');return false}
-const aiNote=()=>h('p',{class:'notice ainote',hidden:!capsReady||!!sample},'AI 기능(새 문제 생성, 회화, 첨삭)은 Claude에 로그인한 화면에서만 동작해요. 내장 문제와 단어장은 지금도 쓸 수 있어요.');
+const WEB_AI='웹앱에서는 로그인하면 회화와 첨삭을 쓸 수 있어요. 설정에서 로그인해 주세요.';
+function needAI(){if(aiReady())return true;toast(WEB&&sample?WEB_AI:capsReady?'이 화면에서는 AI 기능을 쓸 수 없어요. Claude에 로그인한 화면에서 열어 주세요.':'Claude에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.');return false}
+const aiNote=()=>h('p',{class:'notice ainote',hidden:!capsReady||aiReady()},WEB&&sample?WEB_AI:'AI 기능(새 문제 생성, 회화, 첨삭)은 Claude에 로그인한 화면에서만 동작해요. 내장 문제와 단어장은 지금도 쓸 수 있어요.');
 
 /* streaming feedback into an element, with a stop button */
 function feedbackBox(buildPrompt,label,onDone){
@@ -4255,10 +4369,10 @@ const TOEIC_Q=[
 const EXAMS=[
  {id:'toeic',name:'TOEIC',facts:['L&R 200문항','120분','990점 만점'],modes:['learn','mock','wrong','mc'],mc:'TOEIC Part 5 (단문 공란 채우기, 비즈니스 맥락의 문법·어휘)'},
  {id:'toeicsp',name:'TOEIC Speaking',facts:['11문항','약 20분','200점 만점'],modes:['speak'],
-  speak:['Express an opinion (준비 45초, 답변 60초): Do you agree or disagree that employees should be allowed to work from home? Give reasons and examples.','Respond to questions (답변 15초): What kind of restaurants do you usually go to, and why?','Propose a solution (답변 60초): A customer left a voicemail saying their online order arrived late twice this month. As the store manager, call back and propose a solution.']},
+  speak:['Express an opinion (준비 45초, 답변 60초): Do you agree or disagree that employees should be allowed to work from home? Give reasons and examples.','Respond to questions (답변 15초): What kind of restaurants do you usually go to, and why?','Express an opinion (준비 45초, 답변 60초): Some people prefer to work for a large company, while others prefer a small one. Which do you prefer, and why?']},
  {id:'opic',name:'OPIc',facts:['12–15문항','약 40분','NL–AL 등급'],modes:['speak'],
   speak:['Tell me about your home. What does it look like? Describe it in as much detail as possible.','Describe a memorable trip you took. Where did you go, and what happened?','Role-play: You want to book a hotel room for your vacation. Call the hotel and ask three or four questions.']},
- {id:'toefl',name:'TOEFL iBT',facts:['Reading','Listening','Speaking','Writing'],modes:['mc','speak','write'],mc:'TOEFL 학술 어휘 (학술 지문 속 문장에서 밑줄 단어와 뜻이 가장 가까운 단어 고르기)',
+ {id:'toefl',name:'TOEFL iBT',facts:['4영역','약 2시간','1–6 레벨'],modes:['mc','speak','write'],mc:'TOEFL 학술 어휘 (학술 지문 속 문장에서 밑줄 단어와 뜻이 가장 가까운 단어 고르기)',
   speak:['Do you agree or disagree: It is better to study alone than in a group. Use details and examples to explain your answer.','Some people prefer to live in a big city; others prefer a small town. Which do you prefer and why?','Talk about a skill you would like to learn, and explain why it is important to you.'],
   write:['Academic Discussion: Your professor asks whether governments should invest more in public transportation or in building roads. Write a post stating and supporting your opinion (100단어 이상).','Do you agree or disagree: Universities should require all students to take a course in public speaking. Support your answer with reasons and examples.']},
  {id:'ielts',name:'IELTS',facts:['4영역','약 2시간 45분','밴드 0–9'],modes:['speak','write'],
@@ -4266,13 +4380,13 @@ const EXAMS=[
   write:['Task 2: Some people think children should start learning a foreign language at primary school. Do the advantages outweigh the disadvantages? (250단어 이상)','Task 2: In many countries people are working longer hours. What are the causes of this, and what can be done about it? (250단어 이상)']},
  {id:'teps',name:'TEPS',facts:['135문항','105분','600점 만점'],modes:['mc'],mc:'TEPS 문법·어휘 (짧은 대화 또는 문장의 빈칸 채우기)'}
 ];
-EXAMS.forEach(E=>{E.modes=['learn','mock','wrong','weak','note',...E.modes.filter(m=>!['learn','mock','wrong'].includes(m))]});
-const MODE={learn:'학습',mock:'모의고사',wrong:'오답노트',weak:'약점보완',note:'정리노트',mc:'AI 새 문제',speak:'스피킹 답변',write:'라이팅'};
+EXAMS.forEach(E=>{E.modes=['learn','real','mock','wrong','weak','note',...E.modes.filter(m=>!['learn','mock','wrong'].includes(m))]});
+const MODE={learn:'학습',real:'실전 시험',mock:'빠른 모의고사',wrong:'오답노트',weak:'약점보완',note:'정리노트',mc:'AI 새 문제',speak:'스피킹 답변',write:'라이팅'};
 const GUIDE={
  toeic:'LC 100문항(약 45분)과 RC 100문항(75분)으로 이루어집니다. Part 5는 RC의 첫 30문항이고, 문제당 20초 안팎에 푸는 것이 목표입니다.',
  toeicsp:'문장 읽기, 사진 묘사, 질문 응답, 정보 이용 응답, 의견 제시로 이어집니다. 문항마다 준비 시간과 답변 시간이 정해져 있어 시간 안에 구조를 잡는 연습이 중요합니다.',
  opic:'사전 설문(Background Survey)에서 고른 주제와 자기 평가 난이도에 따라 문항이 정해집니다. 자기소개, 묘사, 경험, 롤플레이 유형이 반복됩니다.',
- toefl:'읽기·듣기·말하기·쓰기 네 영역을 하루에 봅니다. 형식과 점수 체계가 최근 개편되었으니 세부 사항은 ETS 공지를 확인하세요.',
+ toefl:'2026년 1월에 개편되어 읽기, 듣기, 쓰기, 말하기 순서로 봅니다. 읽기와 듣기는 앞의 답에 따라 난이도가 달라지고, 점수는 영역마다 1–6을 0.5 단위로 받습니다.',
  ielts:'Academic과 General Training 두 종류가 있고, Speaking은 시험관과 1:1 면접입니다. Writing은 Task 1과 Task 2로 나뉘며 Task 2의 배점이 더 큽니다.',
  teps:'청해·어휘·문법·독해 네 영역입니다. 구어체 문법과 어휘의 비중이 높은 편입니다.'};
 /* TOEIC learning path: units → lessons (concept cards, then questions from the built-in bank by index) */
@@ -4969,7 +5083,7 @@ function Home(){
       h('a',{class:'door',href:'#exam'},h('b',{},'시험 준비'),h('span',{class:'small muted'},'TOEIC · 토익스피킹 · OPIc · TOEFL · IELTS · TEPS')),
       h('a',{class:'door',href:'#lib'},h('b',{},'자료함'),h('span',{class:'small muted'},'문제지와 정리노트에 필기하고 PDF로 받기')),
       h('a',{class:'door',href:'#words'},h('b',{},'단어장'),h('span',{class:'small muted'},`오늘 복습할 카드 ${due}장`)),
-      h('a',{class:'door',href:'#talk'},h('b',{},'회화'),h('span',{class:'small muted'},'상황을 골라 Claude와 영어로 대화하고 바로 교정받기')),
+      h('a',{class:'door',href:'#talk'},h('b',{},'회화'),h('span',{class:'small muted'},'상황을 골라 '+AIN+'와 영어로 대화하고 바로 교정받기')),
       h('a',{class:'door',href:'#write'},h('b',{},'첨삭'),h('span',{class:'small muted'},'내가 쓴 영어 문장·이메일 고쳐 받기')),
       h('a',{class:'door',href:'#plan'},h('b',{},'공부 계획'),h('span',{class:'small muted'},S.plan?'오늘 할 일과 주차별 일정':'시험 날짜에 맞춰 일정 세우기')),
       h('a',{class:'door',href:'#stats'},h('b',{},'학습 현황'),h('span',{class:'small muted'},'30일 기록, 시험별 진도, 모의고사 점수'))),
@@ -4994,7 +5108,7 @@ function Exam(){
       E.modes.length>1&&h('div',{class:'row'},E.modes.map(m=>h('button',{class:'chip','aria-pressed':String(m===ex.mode),onclick:()=>{leaveMock();ex.mode=m;Exam()}},MODE[m]))),
       body),
     aiNote());
-  ({learn:drawLearn,mock:drawMock,wrong:drawWrong,weak:drawWeak,note:drawNote,mc:drawMC}[ex.mode]||drawOpen)(E,body,ex.mode);
+  ({learn:drawLearn,real:drawReal,mock:drawMock,wrong:drawWrong,weak:drawWeak,note:drawNote,mc:drawMC}[ex.mode]||drawOpen)(E,body,ex.mode);
 }
 /* 약점보완: lessons with open misses or a first-try score under 70% */
 function drawWeak(E,body){const open=q=>S.miss[q.id]&&!S.miss[q.id].fixed;
@@ -5274,6 +5388,360 @@ function drawOpen(E,body,mode){
     fb.out);
 }
 
+/* ---------- 실전 시험: 문제 ----------
+ * 영역(type) audio=듣기(한 번만, 자동 진행) · free=시간 안에서 앞뒤로 이동 · speak=준비·답변 시간 · write=과제마다 시간
+ * 문항 c[0]이 정답이고 시작할 때 섞는다. f가 있으면 섞지 않고 a번이 정답. t=직접 쓰는 답, w=단어 배열
+ * 전부 직접 만든 연습 문제다. 문항 수는 줄이고 문제당 시간은 실제와 비슷하게 맞췄다. */
+const FORMS={
+toeic:{note:'실제 200문항 중 54문항으로 줄였어요. 문제당 시간은 실제와 같습니다. Part 5는 볼 때마다 문제가 바뀝니다.',secs:[
+ {n:'Listening',sc:'LC',type:'audio',rule:'소리는 한 번만 나오고, 답할 시간이 지나면 자동으로 다음 문제로 넘어갑니다. 되돌아갈 수 없어요.',parts:[
+  {n:'Part 1 · Photographs',dir:'For each question, you will hear four statements about a picture. Select the one statement that best describes what you see. The statements are not printed and will be spoken only one time.',gap:5,hide:1,items:[
+   {img:5,qs:[{c:['He\'s pointing at some boxes.','He\'s loading boxes onto a truck.','He\'s taking off his safety vest.','He\'s climbing a ladder.'],e:'남자가 선반 위 상자를 가리키고 있습니다. 트럭이나 사다리는 보이지 않아요.'}]},
+   {img:39,qs:[{c:['Some people are seated in a row.','Some people are shaking hands.','They\'re waiting in line outside.','They\'re arranging some chairs.'],e:'사람들이 한 줄로 앉아 있습니다. arrange chairs는 의자를 배치하는 동작이라 틀립니다.'}]},
+   {img:55,qs:[{c:['A cashier is handing something to a customer.','A cashier is stocking the shelves.','A customer is trying on a coat.','A customer is pushing a shopping cart.'],e:'계산원이 손님에게 영수증을 건네고 있습니다.'}]},
+   {img:41,qs:[{c:['A wall is being painted.','A ladder is being folded.','The floor is being mopped.','Some windows are being installed.'],e:'is being painted는 지금 칠하는 중이라는 뜻입니다. 사다리는 세워져 있을 뿐이에요.'}]},
+   {img:56,qs:[{c:['The man is writing on a document.','The man is closing a folder.','The woman is typing on a keyboard.','They\'re standing by a window.'],e:'남자가 서류에 서명하고 있습니다. 두 사람 모두 앉아 있어요.'}]},
+   {img:46,qs:[{c:['They\'re carrying a sofa.','They\'re sitting on a sofa.','They\'re cleaning a carpet.','They\'re opening a delivery box.'],e:'두 사람이 소파를 함께 옮기고 있습니다.'}]}]},
+  {n:'Part 2 · Question-Response',dir:'You will hear a question or statement and three responses. They will not be printed and will be spoken only one time. Select the best response.',gap:5,hide:1,items:[
+   {a:[['W','Who\'s leading the training session tomorrow?']],qs:[{c:['Ms. Alvarez from human resources.','At ten in the morning.','Yes, the train was late.'],e:'Who 질문에는 사람으로 답합니다. training과 train은 소리가 비슷한 함정이에요.'}]},
+   {a:[['M','When will the new printers arrive?']],qs:[{c:['Sometime next week, I think.','On the second floor.','About thirty pages.'],e:'When 질문이므로 시점으로 답한 next week가 맞습니다.'}]},
+   {a:[['W','Why was the client meeting moved to Thursday?']],qs:[{c:['The director had a schedule conflict.','To the main conference room.','No, I didn\'t move it.'],e:'Why 질문에는 이유로 답합니다. Why에는 Yes나 No로 답하지 않아요.'}]},
+   {a:[['M','Would you like me to print the handouts now?']],qs:[{c:['Sure, twenty copies should be enough.','He printed it last year.','It\'s on your right hand.'],e:'제안에 대한 수락입니다. handouts와 right hand는 소리 함정이에요.'}]},
+   {a:[['W','Haven\'t you submitted your travel expenses yet?']],qs:[{c:['I\'m still missing one receipt.','It was an expensive trip.','Yes, I traveled by train.'],e:'아직 못 낸 이유를 간접적으로 답한 보기입니다. 부정 의문문도 사실대로 답하면 됩니다.'}]},
+   {a:[['M','Should we take a taxi or walk to the restaurant?']],qs:[{c:['It\'s only five minutes away.','The food was delicious.','Yes, we should.'],e:'가까우니 걷자는 뜻의 간접 응답입니다. 선택 의문문에는 Yes로 답하지 않습니다.'}]},
+   {a:[['W','The elevator on this side is out of order.']],qs:[{c:['Let\'s use the stairs, then.','I ordered it yesterday.','Put them in order, please.'],e:'평서문에 대한 해결책 제시입니다. order의 다른 뜻을 이용한 함정이 둘 있어요.'}]},
+   {a:[['M','How often do you back up the customer files?']],qs:[{c:['Every Friday afternoon.','In the back of the store.','About two hundred customers.'],e:'How often은 빈도를 묻습니다.'}]}]},
+  {n:'Part 3 · Conversations',dir:'You will hear conversations between two or more people. Answer three questions about each conversation. The conversations are not printed and will be spoken only one time.',gap:8,readq:1,items:[
+   {a:[['W','Hi, this is Dana Reed from Reed Interiors. I ordered forty desk lamps last week, but only thirty were in the delivery this morning.'],['M','I\'m sorry about that, Ms. Reed. Let me look up your order. It looks like our warehouse ran out of that model, so the other ten will ship separately.'],['W','I see. The thing is, we\'re setting up the client\'s office on Friday. Will they get here by then?'],['M','Normally it takes three days, but I can send them by express at no extra charge. They should arrive on Thursday.']],
+    qs:[{q:'Why is the woman calling?',c:['Some items are missing from an order.','A product is damaged.','She wants to cancel a delivery.','She was charged twice.'],e:'40개를 주문했는데 30개만 왔다고 했습니다.'},{q:'What does the woman say will happen on Friday?',c:['An office will be set up.','A warehouse will close.','A new model will be released.','A client will visit her store.'],e:'we\'re setting up the client\'s office on Friday가 단서입니다.'},{q:'What does the man offer to do?',c:['Use a faster shipping service for free','Give a discount on the next order','Exchange the lamps for another model','Visit the client in person'],e:'send them by express at no extra charge를 바꿔 쓴 보기입니다.'}]},
+   {a:[['M','Nina, have you seen the sign-up sheet for the volunteer day? I wanted to add my name.'],['W','It\'s online this year. There\'s a link on the company home page. But you should hurry. The park cleanup only has two spots left.'],['M','Actually, I was hoping to help at the food bank, since I did the park last year.'],['W','Oh, that one starts early, at seven thirty. A few of us are sharing a van from the office, if you\'d like to join.'],['M','That would be great. I don\'t have a car at the moment.']],
+    qs:[{q:'What are the speakers mainly discussing?',c:['A volunteer event','A company picnic','A park renovation','A new home page design'],e:'volunteer day 신청이 대화의 주제입니다.'},{q:'What does the woman suggest the man do quickly?',c:['Register online','Print a form','Contact the food bank','Rent a van'],e:'온라인 링크로 신청하되 서두르라고 했습니다.'},{q:'What does the man say about himself?',c:['He currently has no car.','He lives near the food bank.','He organized last year\'s event.','He usually starts work at seven thirty.'],e:'마지막에 I don\'t have a car at the moment라고 했습니다.'}]},
+   {a:[['W','Thanks for coming in, Mr. Osman. Your resume says you managed a hotel front desk for five years.'],['M','That\'s right. I led a team of eight, and I also designed the training program for new staff.'],['W','That\'s exactly what we need. We\'re opening a second location in March, and most of the team there will be new to the job.'],['M','I\'d enjoy that. May I ask whether I\'d be working at this location first?'],['W','Yes, for the first two months. Now, let me introduce you to our general manager. She has a few questions as well.']],
+    qs:[{q:'Where do the speakers most likely work, or want to work?',c:['At a hotel','At a travel agency','At a training school','At a furniture store'],e:'호텔 프런트 경력을 묻고, 새 지점 이야기를 합니다.'},{q:'What does the woman like about the man?',c:['His experience training staff','His knowledge of languages','His design degree','His flexible schedule'],e:'교육 프로그램을 만들었다는 말에 exactly what we need라고 답했습니다.'},{q:'What will the man do next?',c:['Meet the general manager','Tour the new location','Complete a written test','Send his references'],e:'let me introduce you to our general manager가 다음 일입니다.'}]}]},
+  {n:'Part 4 · Talks',dir:'You will hear talks given by a single speaker. Answer three questions about each talk. The talks are not printed and will be spoken only one time.',gap:8,readq:1,items:[
+   {a:[['W','Attention, passengers on flight two eighteen to Vancouver. Because of a late incoming aircraft, our departure has been delayed by about fifty minutes. The new departure time is four twenty. Boarding will also take place at a different gate. Please go to gate fourteen, across from the bookstore. As a thank-you for your patience, you may pick up a voucher for a free drink at the service counter. Passengers with connecting flights should speak to an agent now so that we can help you make new arrangements.']],
+    qs:[{q:'What is the cause of the delay?',c:['Another plane arrived late.','The weather is bad.','A gate is being repaired.','Some crew members are missing.'],e:'late incoming aircraft, 즉 들어오는 비행기가 늦었습니다.'},{q:'What can the listeners receive?',c:['A free beverage','A seat upgrade','A book','A partial refund'],e:'voucher for a free drink가 단서입니다.'},{q:'Who is asked to speak to an agent?',c:['People who have connecting flights','People who have large bags','People traveling with children','People without a boarding pass'],e:'마지막 문장에서 연결편 승객에게 요청했습니다.'}]},
+   {a:[['M','Good morning, everyone. Before we open the doors, I have a quick update on the new checkout system. Starting today, customers can scan items with their own phones and pay without waiting in line. I know some of you are worried that this means fewer jobs. It doesn\'t. We need more people on the floor, not fewer, because customers will have questions. For this first week, I\'d like two of you at the entrance at all times to show shoppers how the app works. The schedule is posted in the break room. Please check it before you start.']],
+    qs:[{q:'What is the talk mainly about?',c:['A new way for customers to pay','A change in opening hours','A sale that begins today','A problem with a cash register'],e:'휴대전화로 스캔하고 결제하는 새 시스템을 설명합니다.'},{q:'Why does the speaker say, "It doesn\'t"?',c:['To reassure the employees','To correct a price','To reject a request','To explain a delay'],e:'일자리가 줄어든다는 걱정을 바로 부정해 안심시키는 말입니다.'},{q:'What are the listeners asked to do?',c:['Look at a schedule','Download an update','Clean the break room','Greet a visitor'],e:'휴게실에 붙은 일정표를 확인하라고 했습니다.'}]}]}]},
+ {n:'Reading',sc:'RC',type:'free',min:19,rule:'시간 안에서는 문제를 자유롭게 오갈 수 있어요. 시간이 끝나면 자동으로 제출됩니다.',parts:[
+  {n:'Part 5 · Incomplete Sentences',dir:'A word or phrase is missing in each of the sentences below. Select the best answer to complete the sentence.',bank:['toeic',12,/p6|p7/]},
+  {n:'Part 6 · Text Completion',dir:'Read the text that follows. A word, phrase, or sentence is missing in parts of the text. Select the best answer.',items:[
+   {t:'E-mail',p:'To: All tenants, Harbor Street Building\nFrom: Facilities Office\nSubject: Water service\n\nPlease be advised that the water supply will be shut off on Saturday, May 9, from 8:00 A.M. to 1:00 P.M. The interruption is ---(1)--- so that workers can replace an aging pipe in the basement. ---(2)---. We recommend that you store some water in advance if you ---(3)--- to be in the building that morning. The lobby restrooms will remain open, as they are connected to a ---(4)--- line. We apologize for any inconvenience.',
+    qs:[{q:'(1)',c:['necessary','necessarily','necessity','necessitate'],e:'be동사 뒤 보어 자리이므로 형용사가 옵니다.'},{q:'(2)',c:['Elevators and electricity will not be affected.','The basement is available for rent.','The office moved to Harbor Street last year.','Please send your payment by May 9.'],e:'단수 안내 중이므로 다른 설비는 정상이라는 문장이 이어집니다.'},{q:'(3)',c:['plan','planned','planning','will have planned'],e:'일반적인 조건이므로 현재 시제를 씁니다. plan to + 동사원형입니다.'},{q:'(4)',c:['separate','frequent','mutual','brief'],e:'다른 배관에 연결되어 있어 쓸 수 있다는 뜻입니다.'}]}]},
+  {n:'Part 7 · Reading Comprehension',dir:'Read a selection of texts, such as magazine articles, e-mails, and advertisements. Select the best answer for each question.',items:[
+   {t:'Notice',p:'GREENWAY GARDEN CENTER\nSpring Workshop: Growing Herbs Indoors\nSaturday, April 18, 10:00 A.M.–11:30 A.M.\n\nLearn how to choose containers, mix soil, and keep herbs healthy all year. The fee of $25 covers all materials, and each participant will take home three plants. Members of our Garden Club pay $15.\n\nSpace is limited to twelve people. Register at the front desk or call 555-0142 by April 15. Fees are not refundable, but you may transfer your place to a friend.',
+    qs:[{q:'What is included in the workshop fee?',c:['Three plants','A club membership','A gardening book','Lunch'],e:'각 참가자가 식물 세 개를 가져갑니다.'},{q:'What is true about registration?',c:['A place may be given to another person.','It can be completed only online.','It closes on the day of the workshop.','It is free for club members.'],e:'환불은 안 되지만 친구에게 자리를 넘길 수 있습니다.'}]},
+   {t:'Text-message chain',p:'Leo Park (2:04 P.M.)  I\'m at the print shop. They say our banners won\'t be ready until six.\nMaya Singh (2:05 P.M.)  Six? The hall closes at five thirty today. We can\'t hang them after that.\nLeo Park (2:07 P.M.)  They could finish two of the four by four o\'clock.\nMaya Singh (2:08 P.M.)  That works. The two for the entrance matter most. The others can go up tomorrow before nine.\nLeo Park (2:09 P.M.)  I\'ll let them know and wait here.\nMaya Singh (2:10 P.M.)  Thanks. I\'ll ask the hall to let us in early tomorrow.',
+    qs:[{q:'What problem does Mr. Park report?',c:['An order will be completed later than needed.','A banner has a spelling mistake.','The print shop has closed.','He cannot find the hall.'],e:'배너가 6시에나 완성되는데 홀은 5시 30분에 닫습니다.'},{q:'At 2:08 P.M., what does Ms. Singh mean when she writes, "That works"?',c:['Receiving two banners today is acceptable.','The printer has been repaired.','She will pay for faster service.','The hall can stay open until six.'],e:'두 장만 먼저 받는 제안을 받아들인 말입니다.'},{q:'What will Ms. Singh most likely do next?',c:['Contact the hall','Go to the print shop','Change the event date','Design two more banners'],e:'내일 일찍 들어갈 수 있게 홀에 요청하겠다고 했습니다.'}]},
+   {t:'Advertisement and e-mail',p:'[Advertisement]\nBrightDesk Co-working — Downtown\n· Day Pass: $20, shared desks, 9 A.M.–6 P.M.\n· Flex Plan: $150 per month, shared desks, 24-hour access\n· Studio Plan: $420 per month, private room for up to four, 24-hour access, two hours of meeting-room use each week\nNew customers who sign up for a monthly plan before June 1 receive their second month at half price.\n\n[E-mail]\nTo: info@brightdesk.example\nFrom: Priya Nair\nDate: May 20\n\nHello,\nThere are three of us in my design studio, and we often work late, so a day pass will not suit us. We also need a room with a door, because we take many client calls. We would like to start on May 27. Could you tell me whether extra meeting-room time can be purchased? We expect to need about four hours a week.\nPriya Nair',
+    qs:[{q:'What is indicated about the Flex Plan?',c:['It allows access at any hour.','It includes a private room.','It requires a one-year contract.','It is limited to four people.'],e:'24-hour access라고 되어 있습니다.'},{q:'Which option would best suit Ms. Nair?',c:['The Studio Plan','The Day Pass','The Flex Plan','Two Day Passes a week'],e:'세 명, 늦은 시간, 문이 있는 방이 필요하므로 Studio Plan입니다.'},{q:'How much will Ms. Nair\'s group probably pay for the second month?',c:['$210','$420','$75','$150'],e:'6월 1일 전에 월 요금제에 가입하면 둘째 달이 반값입니다. 420의 절반은 210입니다.'},{q:'What does Ms. Nair ask about?',c:['Buying additional meeting-room hours','Bringing a client to visit','Parking near the building','Canceling a plan early'],e:'주 4시간쯤 필요해 추가 시간을 살 수 있는지 물었습니다.'}]}]}]}]},
+
+teps:{note:'실제 135문항 중 31문항으로 줄였어요. 어휘·문법은 볼 때마다 문제가 바뀝니다.',secs:[
+ {n:'청해 Listening',sc:'청해',type:'audio',rule:'질문과 보기가 모두 소리로만 나옵니다. Part 4와 5는 두 번 들려줍니다.',parts:[
+  {n:'Part I · 한 문장 듣고 응답',dir:'You will hear one statement or question followed by four responses. Choose the most appropriate response.',gap:5,hide:1,items:[
+   {a:[['M','I can\'t believe I left my umbrella on the bus again.']],qs:[{c:['You should call the lost and found.','It\'s supposed to clear up.','The bus stop is over there.','I\'ll get off at the next one.'],e:'우산을 버스에 두고 내렸으니 분실물 센터에 전화하라는 조언이 맞습니다.'}]},
+   {a:[['W','How did your presentation go this morning?']],qs:[{c:['Better than I expected.','By subway, as usual.','It\'s at ten thirty.','I\'m going tomorrow.'],e:'How did ~ go?는 결과가 어땠는지 묻는 표현입니다.'}]},
+   {a:[['M','Do you mind if I open the window?']],qs:[{c:['Not at all. Go ahead.','Yes, please do.','I\'ll keep that in mind.','It opens at nine.'],e:'mind는 꺼리느냐는 뜻이라 허락할 때 Not at all로 답합니다.'}]}]},
+  {n:'Part II · 대화 듣고 응답',dir:'You will hear a short conversation followed by four responses. Choose the most appropriate response to complete the conversation.',gap:5,hide:1,items:[
+   {a:[['W','Are you still looking for a roommate?'],['M','Yes, the last person changed her mind.'],['W','My cousin is moving here next month.']],qs:[{c:['Great. Could you give her my number?','Sorry, I\'ve already moved out.','She changed it last month.','I\'m glad you found a room.'],e:'룸메이트를 찾는 중이니 사촌에게 연락처를 전해 달라는 말이 자연스럽습니다.'}]},
+   {a:[['M','Excuse me, I think you gave me the wrong change.'],['W','Really? How much did I give you?'],['M','Five dollars, but I paid with a twenty.']],qs:[{c:['I\'m so sorry. Let me check the register.','You can change over there.','Then I\'ll take twenty of them.','That\'s fifteen percent off.'],e:'거스름돈 실수이므로 사과하고 확인하는 응답이 맞습니다.'}]},
+   {a:[['W','Have you decided on a major yet?'],['M','I\'m torn between economics and history.'],['W','Why not take a class in each first?']],qs:[{c:['That might help me make up my mind.','I got an A in both of them.','History repeats itself.','I already dropped the class.'],e:'제안에 긍정적으로 답한 보기입니다. make up one\'s mind는 결정하다입니다.'}]}]},
+  {n:'Part III · 대화 이해',dir:'You will hear a conversation, a question, and four options. Choose the option that best answers the question.',gap:6,hide:1,items:[
+   {a:[['M','I booked a table for seven, but my friends are stuck in traffic.'],['W','We can hold it for fifteen minutes. After that, we\'ll have to give it to the next group.'],['M','They\'ll need at least half an hour.'],['W','Then how about the bar area? You could sit there and move when a table opens up.'],['M','That sounds fine. Thanks for being so flexible.'],['N','What will the man probably do?']],qs:[{q:'What will the man probably do?',c:['Wait in the bar area','Cancel his reservation','Call another restaurant','Pick up his friends'],e:'바에서 기다리자는 제안에 That sounds fine이라고 했습니다.'}]},
+   {a:[['W','Did you see the notice about the gym? They\'re raising the fee again.'],['M','I did. It\'s the second time this year.'],['W','I wouldn\'t mind if they fixed the showers.'],['M','Exactly. I\'d rather pay a bit more somewhere with decent facilities.'],['N','Which is correct about the speakers?']],qs:[{q:'Which is correct about the speakers?',c:['They are dissatisfied with the gym\'s facilities.','They think the fee is reasonable.','They joined the gym this year.','They work at the gym.'],e:'샤워실이 고쳐지지 않는 데 둘 다 불만을 나타냅니다.'}]}]},
+  {n:'Part IV · 담화 이해',dir:'You will hear a monologue, a question, and four options. Each item will be read twice.',gap:6,hide:1,twice:1,items:[
+   {a:[['W','Many people assume that multitasking saves time. Studies suggest the opposite. When we switch between tasks, the brain needs a moment to adjust, and these small delays add up. In one study, office workers who handled one task at a time finished sooner and made fewer errors than those who kept switching.'],['N','What is the main point of the talk?']],qs:[{q:'What is the main point of the talk?',c:['Doing one thing at a time is more efficient.','Office workers need longer breaks.','The brain adjusts quickly to new tasks.','Errors are a normal part of work.'],e:'한 번에 한 가지씩 하는 편이 빠르고 실수도 적다는 내용입니다.'}]},
+   {a:[['M','Here is the local weather. The rain that has covered the coast since Monday will move out tonight, leaving clear skies by morning. Temperatures will climb to twenty-four degrees on Thursday. Enjoy it while it lasts, because strong winds are expected to return on Saturday.'],['N','What will the weather be like on Thursday?']],qs:[{q:'What will the weather be like on Thursday?',c:['Clear and warm','Rainy and cool','Windy with rain','Cloudy all day'],e:'아침까지 맑아지고 목요일에는 24도까지 오른다고 했습니다. 바람은 토요일입니다.'}]}]},
+  {n:'Part V · 긴 담화 (1지문 2문항)',dir:'You will hear a longer talk followed by two questions. The talk will be read twice.',gap:7,hide:1,twice:1,items:[
+   {a:[['W','Welcome to the Riverside Museum. Before the tour begins, a few announcements. The ancient pottery room on the second floor is closed this week because the lighting is being replaced. To make up for this, we are offering every visitor free entry to the special photography exhibit, which normally costs eight dollars. Photography is allowed in most rooms, but please do not use a flash. The tour lasts about an hour and ends at the gift shop, where you can return your audio guide.']],
+    qs:[{q:'Why is the pottery room closed?',say:1,c:['The lights are being changed.','The collection was moved.','A private event is being held.','The floor is being cleaned.'],e:'lighting is being replaced가 단서입니다.'},{q:'What can visitors do for free today?',say:1,c:['See the photography exhibit','Rent an audio guide','Join a pottery class','Take a photo with a flash'],e:'원래 8달러인 사진전을 무료로 볼 수 있습니다.'}]}]}]},
+ {n:'어휘·문법 Vocabulary & Grammar',sc:'어휘·문법',type:'free',min:5,rule:'한 문제에 25초쯤 쓸 수 있어요. 모르면 표시해 두고 넘어가세요.',parts:[{n:'어휘·문법',dir:'Choose the best answer for the blank.',bank:['teps',12,/read/]}]},
+ {n:'독해 Reading',sc:'독해',type:'free',min:8,rule:'시간 안에서는 문제를 자유롭게 오갈 수 있어요.',parts:[
+  {n:'Part I · 빈칸 채우기',dir:'Read the passage and choose the option that best completes the passage.',items:[
+   {p:'When a forest burns, the loss seems total. Yet within weeks, green shoots push through the ash. Some pine cones open only in extreme heat, releasing seeds that have waited for years. Sunlight reaches ground that was once in shade, and the ash itself feeds the soil. For certain forests, then, fire is ---------.',qs:[{q:'빈칸에 알맞은 것은?',c:['a part of renewal as well as destruction','a danger that can always be avoided','the main reason that species disappear','something that only humans can start'],e:'불이 난 뒤 새싹과 씨앗이 살아나는 예가 이어지므로 파괴이자 재생이라는 결론이 맞습니다.'}]},
+   {p:'Dear Mr. Cole,\nThank you for your application. We were impressed by your background, but the position you applied for has been filled. ---------, a similar role will open in our Busan office in September, and we would be glad to consider you for it. Please let us know if you are interested.',qs:[{q:'빈칸에 알맞은 것은?',c:['However','Therefore','In other words','For example'],e:'자리가 찼다는 말과 새 자리가 있다는 말은 대조 관계입니다.'}]}]},
+  {n:'Part II · 흐름에 맞지 않는 문장',dir:'Read the passage and identify the option that does NOT belong.',items:[
+   {p:'Coffee was first enjoyed in East Africa and later spread across the Arab world. (a) By the 1500s, coffee houses in Mecca and Cairo had become places to talk and play music. (b) Traders carried the beans to Venice, and coffee shops soon opened across Europe. (c) Drinking too much coffee can make it difficult to sleep at night. (d) In London, they were nicknamed "penny universities," because a visitor could hear learned conversation for the price of a cup.',qs:[{q:'흐름에 맞지 않는 문장은?',f:1,a:2,c:['(a)','(b)','(c)','(d)'],e:'커피의 전파 역사를 말하는 글인데 (c)만 건강 이야기입니다.'}]}]},
+  {n:'Part III · 내용 이해',dir:'Read the passage and the question. Then choose the option that best answers the question.',items:[
+   {p:'City buses in Norhaven will stop accepting cash on August 1. Riders may pay with a transit card, a bank card, or the city\'s phone app. Transit cards are sold at all subway stations and at 120 convenience stores. Riders over 65 will receive a free card by mail and do not need to apply.',qs:[{q:'Which of the following is correct?',c:['Older riders will get a card without applying.','Cash will be accepted only on the subway.','Cards are sold on city buses.','The phone app will be discontinued.'],e:'65세 이상은 신청 없이 우편으로 무료 카드를 받습니다.'}]},
+   {p:'We often praise people for being decisive. But quick decisions are not always good ones. Experienced doctors, for example, deliberately pause before a difficult diagnosis, asking themselves what they might have missed. Their skill lies not in speed but in knowing when to slow down.',qs:[{q:'What is the main idea of the passage?',c:['Good judgment includes knowing when not to rush.','Doctors should make decisions more quickly.','Decisive people are rarely successful.','A difficult diagnosis requires several doctors.'],e:'언제 속도를 늦출지 아는 것이 실력이라는 글입니다.'}]}]},
+  {n:'Part IV · 1지문 2문항',dir:'Read the passage and answer the two questions.',items:[
+   {t:'Library to Lend Tools',p:'The Eastfield Public Library announced on Monday that residents will soon be able to borrow more than books. Beginning in October, anyone with a library card can check out tools such as drills, ladders, and sewing machines for up to seven days.\n\nThe idea came from a survey in which many residents said they had bought tools that they used only once. "A drill sits in a drawer most of its life," said head librarian Joan Pike. "Sharing one makes sense." Borrowers must watch a short safety video first, and late returns will cost two dollars a day. If the program succeeds, the library hopes to add camping equipment next summer.',qs:[{q:'Why did the library start the program?',c:['Residents owned tools they rarely used.','The library had no money for books.','A tool company made a donation.','Few people had library cards.'],e:'한 번만 쓴 공구를 샀다는 설문 결과에서 나온 생각입니다.'},{q:'What must people do before borrowing a tool?',c:['Watch a video about safety','Pay a two-dollar fee','Answer a survey','Attend a class in October'],e:'짧은 안전 영상을 먼저 봐야 합니다. 2달러는 연체료입니다.'}]}]}]}]},
+
+toefl:{note:'2026년 1월에 바뀐 형식을 따랐어요. 읽기·듣기는 문항 수를 줄였고, 실제 시험처럼 난이도가 바뀌지는 않습니다.',secs:[
+ {n:'Reading',sc:'Reading',type:'free',min:12,rule:'시간 안에서는 문제를 자유롭게 오갈 수 있어요.',parts:[
+  {n:'Complete the Words',dir:'Fill in the missing letters in the paragraph.',items:[
+   {cloze:'Bees are among the most important insects on Earth. As they move from flower to flower, th{ey} carry pollen th{at} allows plants to pro{duce} seeds and fr{uit}. In rec{ent} years, how{ever}, the number of wild bees has fal{len} in many regions. Scientists be{lieve} that the loss of habitat is one ma{in} cause. Planting a wide ran{ge} of native flowers can help bees recover.'}]},
+  {n:'Read in Daily Life',dir:'Read the text and answer the questions.',items:[
+   {t:'Campus notice',p:'LAUNDRY ROOM — WEST HALL\nMachines 3 and 4 are out of service until Thursday.\nPlease remove your clothes promptly. Items left for more than 30 minutes after a cycle ends may be placed in the basket by the door.\nReport problems with the QR code on each machine.',qs:[{q:'What may happen to clothes left in a machine?',c:['Someone may move them to a basket.','They may be washed again.','They may be thrown away.','They may be taken to the front desk.'],e:'30분이 지나면 문 옆 바구니로 옮길 수 있다고 했습니다.'},{q:'How should students report a broken machine?',c:['By scanning a code','By calling West Hall','By leaving a note on the door','By waiting until Thursday'],e:'각 기계에 붙은 QR 코드로 알립니다.'}]},
+   {t:'E-mail',p:'Hi Professor Lind,\nI\'m in your Tuesday biology lab. I have a dentist appointment next Tuesday that I couldn\'t move, so I\'ll miss the session on cell division. Would it be possible to join the Thursday lab that week instead? I\'ve already read the chapter and can bring my own notes. If Thursday is full, I\'m happy to come during your office hours.\nThank you,\nTomas Ruiz',qs:[{q:'What is the main purpose of the e-mail?',c:['To ask to attend a different lab session','To request more time for a report','To cancel a meeting in office hours','To ask about a reading assignment'],e:'목요일 실험에 대신 참여할 수 있는지 묻습니다.'},{q:'What does Tomas offer to do if Thursday is full?',c:['Visit the professor during office hours','Change his appointment','Watch a recording','Take the lab next semester'],e:'마지막 문장에 나옵니다.'},{q:'What has Tomas already done?',c:['Read the chapter','Completed the lab','Spoken with a classmate','Seen the dentist'],e:'I\'ve already read the chapter라고 했습니다.'}]}]},
+  {n:'Read an Academic Passage',dir:'Read the passage and answer the questions.',items:[
+   {t:'The Desert Varnish Puzzle',p:'In dry regions around the world, exposed rocks are often covered with a dark, shiny coating known as desert varnish. Although it is thinner than a sheet of paper, the varnish can take thousands of years to form. Ancient peoples scratched through it to reveal the lighter rock beneath, creating images that remain visible today.\n\nFor decades, scientists debated where the coating came from. It contains large amounts of manganese, a metal that is scarce in the rocks themselves. Some researchers argued that manganese arrived in wind-blown dust and was fixed to the surface by simple chemical reactions. This explanation, however, could not account for the concentration of the metal, which may be hundreds of times higher than in the surrounding soil.\n\nMore recent work points to living organisms. Certain bacteria found in the varnish collect manganese inside their cells, apparently as protection against intense sunlight. When the bacteria die, the metal stays behind and slowly builds up. If this view is correct, desert varnish is partly a record of life in one of the harshest environments on Earth, and researchers searching for signs of life on Mars have begun to take an interest in it.',
+    qs:[{q:'What is the passage mainly about?',c:['How a coating on desert rocks may have formed','Why ancient peoples made rock images','How bacteria survive in wet soil','Why manganese is valuable to industry'],e:'사막 바위 코팅의 생성 원인을 다룬 글입니다.'},{q:'The word "scarce" in paragraph 2 is closest in meaning to',c:['rare','harmful','heavy','visible'],e:'scarce는 드문, 부족한이라는 뜻입니다.'},{q:'Why did some scientists doubt the dust explanation?',c:['It could not explain the high level of manganese.','Dust does not contain any metal.','Wind is weak in deserts.','The varnish is too thick.'],e:'주변 흙보다 수백 배 높은 농도를 설명하지 못했습니다.'},{q:'According to the passage, why might bacteria collect manganese?',c:['To protect themselves from sunlight','To attract other organisms','To break down rock for food','To store water'],e:'강한 햇빛으로부터 보호하려는 것으로 보인다고 했습니다.'},{q:'What can be inferred about researchers interested in Mars?',c:['They think similar coatings could be evidence of life.','They have already found bacteria on Mars.','They believe Mars was never dry.','They want to bring desert rocks to Mars.'],e:'생명의 기록일 수 있어 화성 연구자들이 관심을 둔다고 했으므로 추론할 수 있습니다.'}]}]}]},
+ {n:'Listening',sc:'Listening',type:'audio',rule:'소리는 한 번만 나옵니다. 답하면 바로 다음 문제로 넘어갈 수 있고, 되돌아갈 수 없어요.',parts:[
+  {n:'Listen and Choose a Response',dir:'Listen to a question or statement. Then choose the best response.',gap:15,items:[
+   {a:[['W','Do you know if the library is open on Sunday?']],qs:[{q:'Choose the best response.',c:['I think it opens at noon.','I borrowed two books.','It\'s next to the gym.','Sunday was really nice.'],e:'개관 여부를 물었으니 여는 시간으로 답합니다.'}]},
+   {a:[['M','I thought the assignment was due tomorrow.']],qs:[{q:'Choose the best response.',c:['No, we have until Friday.','I\'ll do it yesterday.','The sign is over there.','Yes, I liked it, too.'],e:'마감일을 바로잡아 주는 응답입니다.'}]},
+   {a:[['W','Would you rather meet online or in person?']],qs:[{q:'Choose the best response.',c:['Either one works for me.','I met her last year.','Yes, I would.','The person is online.'],e:'둘 중 무엇이든 좋다는 답입니다.'}]},
+   {a:[['M','How come you didn\'t join the study group?']],qs:[{q:'Choose the best response.',c:['I had to cover a shift at work.','I came by bike.','It\'s a group of five.','I studied chemistry.'],e:'How come은 why와 같은 뜻입니다.'}]}]},
+  {n:'Listen to a Conversation',dir:'Listen to a conversation. Then answer the questions.',gap:20,items:[
+   {a:[['W','Hi, I\'m here about the campus job at the radio station. Is it still open?'],['M','It is, but we\'re looking for someone who can work early mornings. The show starts at six.'],['W','Six? I have a lab on Wednesdays until late the night before. Could I skip Wednesdays?'],['M','Hmm. If you trade Wednesday for Saturday, I think we can make it work.'],['W','Deal. Do I need any experience with the equipment?'],['M','No. We\'ll train you. Just fill out this form and bring your class schedule.']],qs:[{q:'What is the woman\'s concern about the job?',c:['One of the days is difficult for her.','She has never worked before.','The pay is too low.','The station is far from campus.'],e:'화요일 밤늦게까지 실험이 있어 수요일 아침이 어렵다고 합니다.'},{q:'What does the man ask the woman to bring?',c:['Her class schedule','A letter from a professor','A sample recording','Her student ID'],e:'신청서를 쓰고 수업 시간표를 가져오라고 했습니다.'}]}]},
+  {n:'Listen to an Announcement',dir:'Listen to an announcement. Then answer the questions.',gap:20,items:[
+   {a:[['M','Before we finish, a reminder about next week\'s field trip to the wetlands. The bus leaves from the science building at eight sharp, not eight thirty as it says on the syllabus. Wear waterproof shoes, because the trail is muddy after the rain. Lunch is provided, but bring your own water bottle. If you can\'t come, email me by Friday, and I\'ll give you a different assignment.']],qs:[{q:'What information on the syllabus is wrong?',c:['The departure time','The meeting place','The date of the trip','The kind of lunch'],e:'8시 30분이 아니라 8시 정각이라고 바로잡았습니다.'},{q:'What should students do if they cannot attend?',c:['Contact the professor by Friday','Join a later trip','Visit the wetlands alone','Pay for the bus'],e:'금요일까지 메일을 보내라고 했습니다.'}]}]},
+  {n:'Listen to an Academic Talk',dir:'Listen to part of a talk in a class. Then answer the questions.',gap:20,items:[
+   {a:[['W','Today I want to talk about why we forget. You might think memories simply fade, like an old photograph. That idea is called decay. But there\'s another explanation, called interference. It says that memories compete with one another. Suppose you get a new phone number. For a while, the old number keeps popping up when someone asks you for the new one. The old memory is getting in the way. Psychologists tested this in a clever way. They had two groups learn a list of words. One group slept right afterward, and the other stayed awake and went about the day. Hours later, the group that slept remembered more. The same amount of time had passed, so decay alone can\'t explain it. The people who stayed awake simply took in more new information. Now, this doesn\'t mean decay never happens. But it does suggest something practical. If you need to remember something important, review it before you sleep, not before you start another subject.']],qs:[{q:'What is the talk mainly about?',c:['An explanation for why people forget','The effects of dreams on learning','How to remember phone numbers','A comparison of two lists of words'],e:'망각의 원인, 특히 간섭 이론을 설명합니다.'},{q:'Why does the professor mention a new phone number?',c:['To give an example of memories competing','To show that numbers are easier than words','To explain how photographs fade','To describe an experiment on phones'],e:'옛 번호가 새 번호를 방해하는 간섭의 예입니다.'},{q:'What did the experiment show?',c:['People who slept after learning remembered more.','People who stayed awake learned faster.','Both groups forgot the same amount.','Sleep helped only after several days.'],e:'잠든 쪽이 더 많이 기억했습니다.'},{q:'What does the professor recommend?',c:['Reviewing important material before sleeping','Studying two subjects at once','Taking notes by hand','Avoiding new information in the morning'],e:'다른 과목을 시작하기 전이 아니라 자기 전에 복습하라고 했습니다.'}]}]}]},
+ {n:'Writing · Build a Sentence',sc:'Writing(문장 배열)',type:'free',min:4,rule:'단어를 순서대로 눌러 대답 문장을 만드세요. 남는 단어가 있을 수 있어요.',parts:[{n:'Build a Sentence',dir:'Move the words to create a grammatical sentence that responds to the other speaker.',items:[
+   {qs:[{q:'How was the concert last night?',w:['It was','much better','than','I expected','.'],x:['that'],e:'비교급 + than + 주어 + 동사 순서입니다.'}]},
+   {qs:[{q:'Did you find your keys?',w:['Yes,','they were','in the bag','that','I used','yesterday','.'],x:['it'],e:'that I used yesterday가 the bag을 꾸밉니다.'}]},
+   {qs:[{q:'Why is the office so quiet today?',w:['Most people','are','working','from home','.'],x:['is'],e:'most people은 복수이므로 are를 씁니다.'}]},
+   {qs:[{q:'What did the professor say about the exam?',w:['She said','we could','use','our notes','.'],x:['can to'],e:'간접화법에서 can이 could로 바뀌고 뒤에 동사원형이 옵니다.'}]},
+   {qs:[{q:'I\'m having trouble with this software.',w:['Do you','want me','to show you','how','it works','?'],x:['does'],e:'간접의문문은 how + 주어 + 동사 순서입니다.'}]},
+   {qs:[{q:'Are you joining us for dinner?',w:['I would','if I','didn\'t have','so much','homework','.'],x:['don\'t'],e:'현재 사실의 반대이므로 가정법 과거를 씁니다.'}]}]}]},
+ {n:'Writing · Email, Discussion',type:'write',rule:'과제마다 시간이 따로 흐르고, 끝나면 자동으로 넘어갑니다.',parts:[
+  {n:'Write an Email',items:[{min:7,words:100,p:'You recently joined a campus cooking club. The club\'s next class is on an evening when you have to work, and you would like to attend.\n\nWrite an email to the club leader, Ms. Harper. In your email, do the following:\n• Explain why you cannot attend at the scheduled time.\n• Say what you have enjoyed about the club so far.\n• Suggest another way you could take part.\n\nWrite as much as you can and in complete sentences.',model:'Subject: Next week\'s cooking class\n\nDear Ms. Harper,\n\nMy name is Jisoo, and I joined the cooking club last month. I am writing because the next class is on Thursday evening, and I have to work until nine that day. Unfortunately, I was not able to change my shift.\n\nI have really enjoyed the club so far. The bread class was my favorite, because you explained each step clearly and everyone helped one another.\n\nI would hate to miss the next topic completely. Would it be possible for me to come on Saturday morning to help you prepare, or could you share the recipe so that I can try it at home? I would be happy to send you a photo of the result.\n\nThank you for your time.\n\nBest regards,\nJisoo'}]},
+  {n:'Write for an Academic Discussion',items:[{min:10,words:100,p:'Your professor is teaching a class on urban studies. Write a post responding to the professor\'s question. In your response, you should express and support your opinion and make a contribution to the discussion in your own words. An effective response will contain at least 100 words.\n\nDr. Moreno: Many cities have limited budgets. If a city could improve only one thing this year, should it invest in public parks or in public libraries? Why?\n\nHana: I would choose parks. They are free, they improve people\'s health, and everyone from children to older adults can use them.\n\nOwen: I think libraries matter more. They give people access to computers and quiet places to study, which some families do not have at home.',model:'Both Hana and Owen make good points, but I would invest in public libraries. Owen mentioned access to computers, and I would add that libraries are one of the few indoor places where people can stay without buying anything. In my city, for example, the library stays open late during exam season, and during last summer\'s heat wave many older residents spent their afternoons there. A park cannot offer that kind of shelter. I understand Hana\'s view that parks improve health, and I agree that exercise is important. However, people can walk almost anywhere, while free internet access and trained staff are difficult to replace. For this reason, I believe a library would help the people who need support the most.'}]}]},
+ {n:'Speaking',type:'speak',rule:'준비 시간 없이 바로 답합니다. 신호음이 나면 말하세요.',parts:[
+  {n:'Listen and Repeat',dir:'You will listen as someone speaks to you. Listen carefully and then repeat what you have heard. The clock will indicate how much time you have to speak.',ctx:'You are learning to welcome visitors to a science museum. Listen to your manager and repeat what she says.',items:[
+   {rep:1,say:'Welcome to the museum.',ans:8},{rep:1,say:'The tickets are sold at the front desk.',ans:8},{rep:1,say:'Please leave large bags in the lockers.',ans:8},{rep:1,say:'The space exhibit is on the third floor, next to the elevator.',ans:10},{rep:1,say:'You can touch anything that has a green label on it.',ans:10},{rep:1,say:'If you get separated from your group, wait beside the dinosaur.',ans:12},{rep:1,say:'The last show begins at four, so make sure you arrive a few minutes early.',ans:12}]},
+  {n:'Take an Interview',dir:'An interviewer will ask you questions. Answer the questions and be sure to say as much as you can in the time allowed. No time for preparation will be provided.',ctx:'You have agreed to take part in a research study about how people use their free time.',items:[
+   {say:'Thank you for joining the study. First, what do you usually do when you have a free afternoon?',ans:45,model:'On a free afternoon I usually go for a walk along the river near my home. I take my headphones and listen to a podcast. After about an hour, I stop at a small cafe and read. It helps me relax after a busy week.'},
+   {say:'Has the way you spend your free time changed over the last few years? If so, how?',ans:45,model:'Yes, it has changed quite a lot. I used to spend hours watching videos alone, but two years ago I joined a running club. Now I meet people every weekend, and I feel healthier and less stressed.'},
+   {say:'Some people plan every hour of their weekends, while others prefer to decide at the last minute. Which do you think is better, and why?',ans:45,model:'I think a little planning is better. If I have no plan at all, I often waste the morning on my phone. However, I plan only one activity a day, so there is still room for something unexpected.'},
+   {say:'Finally, do you think employers should give workers more free time, even if it reduces productivity? Why or why not?',ans:45,model:'I believe they should. Rested employees make fewer mistakes, so productivity may not fall very much. In addition, companies that respect free time keep their workers longer, and that saves money on hiring and training.'}]}]}]},
+
+ielts:{note:'Listening은 Part 1, Reading은 지문 1개로 줄였고, Writing과 Speaking은 실제 과제 수 그대로입니다. 전부 보면 1시간 40분쯤 걸려요.',secs:[
+ {n:'Listening',sc:'Listening',type:'audio',rule:'먼저 질문을 읽을 시간이 있고, 소리는 한 번만 나옵니다. 들으면서 답을 적으세요.',parts:[
+  {n:'Part 1 · Questions 1–10',dir:'Complete the notes below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.',pre:40,gap:6,items:[
+   {t:'Bike hire: customer notes',a:[['M','Good morning, Lakeside Bike Hire. How can I help?'],['W','Hello. I\'d like to hire some bikes for a family trip, please.'],['M','Of course. Can I take your surname?'],['W','It\'s Barlow. That\'s B, A, R, L, O, W.'],['M','Thank you. And when would you like them?'],['W','We were thinking of Friday, but the forecast isn\'t good, so let\'s say Saturday, the fourteenth of June.'],['M','Fine. How many bikes do you need?'],['W','Two for adults and one for a child. My son is nine.'],['M','He\'ll need a small one, then. We ask for his height. Do you know it?'],['W','He\'s one hundred and thirty-five centimetres.'],['M','Perfect. Now, adult bikes are eighteen pounds a day, and children\'s bikes are eleven.'],['W','Does that include helmets?'],['M','Helmets are free. Locks are two pounds each, and I\'d recommend taking one if you plan to stop at the castle.'],['W','OK, we\'ll take one lock. Is there a route you\'d suggest?'],['M','For families, the best one is the forest trail. It\'s flat, and there\'s a nice cafe halfway. The lake road is pretty, but it\'s busy with traffic.'],['W','Lovely. Where exactly are you?'],['M','We\'re behind the railway station, opposite the post office. Please bring some identification, such as a passport. A bank card isn\'t enough.'],['W','Right. And what time do we have to return the bikes?'],['M','We close at six, but we ask for the bikes back by half past five.'],['W','Great. See you on Saturday.']],
+    qs:[{q:'Surname:',t:['barlow'],e:'철자를 불러 줍니다. B-A-R-L-O-W'},{q:'Day of hire: ______ 14 June',t:['saturday','sat'],e:'금요일에서 토요일로 바꿨습니다. 고쳐 말하는 부분이 함정이에요.'},{q:'Child\'s height: ______ cm',t:['135'],e:'one hundred and thirty-five입니다.'},{q:'Adult bike, per day: £______',t:['18','eighteen'],e:'어른 18파운드, 어린이 11파운드입니다.'},{q:'Included free of charge:',t:['helmets','helmet'],e:'헬멧은 무료, 자물쇠는 2파운드입니다.'},{q:'A lock is recommended for a stop at the:',t:['castle'],e:'성에 들를 거면 자물쇠를 권했습니다.'},{q:'Best route for families: the ______ trail',t:['forest'],e:'호숫길은 차가 많다고 했습니다.'},{q:'Location: behind the railway ______',t:['station'],e:'기차역 뒤, 우체국 맞은편입니다.'},{q:'Must bring identification, e.g. a:',t:['passport'],e:'은행 카드로는 부족하다고 했습니다.'},{q:'Return bikes by: ______ p.m.',t:['5.30','5:30','530','half past five','half past 5','17:30'],e:'문은 6시에 닫지만 5시 30분까지 반납해야 합니다.'}]}]}]},
+ {n:'Reading',sc:'Reading',type:'free',min:20,rule:'실제 시험도 지문 하나에 20분쯤 씁니다.',parts:[{n:'Reading Passage 1 · Questions 1–13',dir:'Read the passage and answer the questions.',items:[
+   {t:'The Return of the Night Train',p:'A  For much of the twentieth century, the night train was an ordinary way to cross Europe. Passengers boarded after dinner, slept in narrow beds, and woke in another country. By the early 2000s, however, the service was in trouble. Budget airlines sold tickets for less than the price of a bed, and high-speed lines made daytime journeys shorter. One railway company after another closed its sleeping-car routes, and by 2016 only a handful remained.\n\nB  What happened next surprised the industry. When Germany\'s national railway gave up its sleeper trains, the Austrian operator bought many of the carriages and continued to run them under its own brand. Analysts expected a loss. Instead, passenger numbers grew within the first year. The company had noticed something its rivals had missed: people were not choosing night trains because they were cheap, but because they saved both a hotel bill and a day of holiday.\n\nC  Environmental concern has added to the demand. A journey by train typically produces a small fraction of the emissions of the same journey by air. In Sweden, a word for the shame of flying entered everyday speech, and bookings for overnight trains rose sharply. Several governments have since offered money to restart routes that had been closed for more than a decade.\n\nD  Running a night train is, nevertheless, a difficult business. A seat on a day train can be sold several times between the first station and the last, whereas a bed is sold only once a night. A carriage with beds holds perhaps a third as many people as one with seats. Staff must work through the night, sheets must be washed, and the train stands idle for most of the day. Track fees, which are charged by distance, are the same whether a train carries two hundred passengers or six hundred.\n\nE  There is also a shortage of equipment. Few factories have built sleeping cars in recent decades, and an order placed today may take four years or more to arrive. Many of the carriages now in service are over thirty years old and lack features that travellers expect, such as private showers and reliable internet. Some start-up companies have proposed renting out new carriages to several operators, which would spread the cost, although none has yet done so on a large scale.\n\nF  Supporters argue that the night train does not need to replace the aeroplane to be worthwhile. On routes of between 800 and 1,500 kilometres, it offers a genuine alternative: long enough for a full night\'s sleep, yet short enough to arrive for breakfast. Whether it can also make a steady profit without public support remains an open question.',
+    qs:[{q:'1. In the early 2000s, night trains were often more expensive than flying.',f:1,a:0,c:['TRUE','FALSE','NOT GIVEN'],e:'저가 항공권이 침대 값보다 쌌다고 했습니다(A).'},{q:'2. The Austrian operator built new carriages when it expanded.',f:1,a:1,c:['TRUE','FALSE','NOT GIVEN'],e:'독일 철도의 객차를 사들였습니다(B).'},{q:'3. Analysts correctly predicted the result of the Austrian company\'s decision.',f:1,a:1,c:['TRUE','FALSE','NOT GIVEN'],e:'손실을 예상했지만 승객이 늘었습니다(B).'},{q:'4. Most night-train passengers in Sweden are under thirty.',f:1,a:2,c:['TRUE','FALSE','NOT GIVEN'],e:'승객 나이에 대한 정보는 없습니다.'},{q:'5. Track fees depend on how many passengers a train carries.',f:1,a:1,c:['TRUE','FALSE','NOT GIVEN'],e:'거리로 매기며 승객 수와 무관합니다(D).'},
+     {q:'6. Which paragraph describes a delay in obtaining new equipment?',f:1,a:3,c:['A','C','D','E'],e:'주문하면 4년 이상 걸린다는 내용은 E에 있습니다.'},{q:'7. Which paragraph explains why passengers value night trains?',f:1,a:1,c:['A','B','D','F'],e:'호텔비와 하루를 아낀다는 설명은 B에 있습니다.'},{q:'8. Which paragraph mentions the distance for which night trains are most suitable?',f:1,a:3,c:['B','C','E','F'],e:'800–1,500km는 F에 나옵니다.'},
+     {q:'9. According to the writer, why is a bed less profitable than a seat?',c:['It can be sold only once each night.','It is booked too early.','It needs more electricity.','It is taxed at a higher rate.'],e:'좌석은 구간마다 여러 번 팔 수 있지만 침대는 하룻밤에 한 번뿐입니다(D).'},
+     {q:'10. A sleeping car carries about a ______ of the passengers of a seated car.',t:['third','1/3'],e:'perhaps a third as many people(D)'},{q:'11. Older carriages may not have private showers or reliable ______.',t:['internet'],e:'E 문단에 나옵니다. 한 단어로 씁니다.'},{q:'12. Start-up companies have suggested ______ new carriages to several operators.',t:['renting','renting out'],e:'renting out new carriages to several operators(E)'},{q:'13. It is unclear whether night trains can make a steady ______ without public support.',t:['profit'],e:'마지막 문장에 나옵니다(F).'}]}]}]},
+ {n:'Writing',type:'write',rule:'실제 시험은 두 과제를 합쳐 60분입니다. 여기서는 권장 시간인 20분과 40분으로 나눴어요.',parts:[
+  {n:'Writing Task 1',items:[{min:20,words:150,chart:{title:'Share of adults using each type of transport to travel to work (%)',cats:['Car','Bus','Train','Bicycle','On foot'],series:[['2005',[58,18,9,4,11]],['2025',[41,16,17,14,12]]]},p:'The chart below shows how adults in one city travelled to work in 2005 and 2025.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',model:'The bar chart compares the ways in which adults in one city travelled to work in 2005 and 2025.\n\nOverall, the car remained the most common choice in both years, although its share fell considerably. In contrast, travelling by train and by bicycle became much more popular, while the figures for buses and walking changed very little.\n\nIn 2005, well over half of adults (58%) drove to work. Twenty years later, the figure had dropped to 41%, a decrease of 17 percentage points. Bus use also declined, but only slightly, from 18% to 16%.\n\nThe largest increase was in cycling, which rose from just 4% to 14%. The proportion of people taking the train almost doubled, from 9% to 17%, so that by 2025 it had overtaken the bus. The share of people who walked was stable, at 11% in 2005 and 12% in 2025.\n\nIt is also noticeable that the differences between the categories became smaller over the period, as commuters moved away from cars towards a wider range of options.'}]},
+  {n:'Writing Task 2',items:[{min:40,words:250,p:'Write about the following topic:\n\nSome people believe that children should learn to manage money at school. Others think that this is the responsibility of parents.\n\nDiscuss both views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words.',model:'Whether money management should be taught in the classroom or at home is a matter of debate. While parents clearly have an important influence, I believe that schools should take the main responsibility, with families supporting what children learn.\n\nThose who favour parents argue that habits are formed at home. Children watch how adults shop, save and discuss bills, and they can practise with pocket money. Parents also know their own child\'s character and can introduce the topic at the right moment. In addition, some people feel that schools already have too many subjects and that time spent on budgeting would be taken from mathematics or languages.\n\nOn the other hand, there are strong reasons to teach the subject at school. The most important is fairness. Not every parent understands interest rates or feels confident about money, and children from such families are often the ones who need the knowledge most. A lesson at school reaches everyone. Moreover, trained teachers can present reliable information. In my own school, we spent a month running a small imaginary company, and it was there that I first understood the difference between income and profit.\n\nIn my opinion, the two approaches work best together, but school should come first. Basic ideas such as budgeting, saving and borrowing can be included in mathematics lessons, so no extra subject is required. Parents can then strengthen these ideas through everyday decisions.\n\nIn conclusion, although families shape attitudes to money, only schools can guarantee that all children receive the same foundation. For that reason, financial education should be part of the curriculum.'}]}]},
+ {n:'Speaking',type:'speak',rule:'시험관과 1:1로 이야기하는 시험입니다. Part 2만 준비 시간 1분이 있어요.',parts:[
+  {n:'Part 1 · Introduction and interview',dir:'The examiner asks you general questions about yourself.',items:[
+   {say:'Let\'s talk about where you live. What do you like most about your neighbourhood?',ans:30,model:'What I like most is the small market near my flat. The fruit is fresh, and the people who work there know my name, so it feels friendly.'},{say:'Do you think you will live there for a long time?',ans:30,model:'Probably not, to be honest. I\'d like to move closer to my office in a few years, because the journey takes over an hour each way.'},{say:'Now let\'s talk about weather. What kind of weather do you prefer?',ans:30,model:'I prefer cool, dry weather, especially in autumn. I can walk outside for hours without getting tired, and the sky is usually very clear.'},{say:'Does the weather ever affect your mood?',ans:30,model:'Yes, definitely. After several days of rain I tend to feel a bit low, so I try to meet friends or go to the gym instead of staying at home.'}]},
+  {n:'Part 2 · Long turn',dir:'You will have to talk about the topic for one to two minutes. You have one minute to think about what you are going to say. You can make some notes.',items:[
+   {say:'Describe a skill that took you a long time to learn. You will have one minute to prepare.',show:'Describe a skill that took you a long time to learn.\n\nYou should say:\n  • what the skill is\n  • why you wanted to learn it\n  • how you learned it\nand explain how you felt when you could finally do it.',prep:60,ans:120,model:'I\'d like to talk about learning to swim, which took me almost two years. I wanted to learn because my friends went to the sea every summer, and I was always the one sitting on the beach. At first I joined a class for adults. I was terrified of putting my face in the water, so for the first month I only practised breathing. After that I went twice a week before work. There were times when I wanted to give up, because everyone else seemed to improve faster. But one morning I reached the other end of the pool without stopping, and I almost couldn\'t believe it. I felt proud, and also relieved. Looking back, I think I learned patience as much as swimming.'}]},
+  {n:'Part 3 · Discussion',dir:'The examiner asks further questions connected to the topic in Part 2.',items:[
+   {say:'Why do you think some people give up when they are learning something new?',ans:60,model:'I think it\'s often because their expectations are unrealistic. They see experts online and forget how many years of practice are behind the result. If progress is slow, they assume they have no talent.'},{say:'Are practical skills as important as academic knowledge?',ans:60,model:'In my view, they are equally important, but schools tend to value academic knowledge more because it\'s easier to test. Yet skills such as cooking or repairing things save money and build confidence.'},{say:'How might technology change the way people learn skills in the future?',ans:60,model:'It will probably make practice safer and more personal. For example, trainee surgeons can already practise in virtual reality. However, I doubt it will replace teachers, because learners still need encouragement from a real person.'}]}]}]},
+
+toeicsp:{note:'실제 시험과 같은 11문항, 같은 준비·답변 시간입니다.',secs:[{n:'Speaking',type:'speak',rule:'준비 시간과 답변 시간이 자동으로 흘러갑니다. 신호음이 나면 답하세요.',parts:[
+  {n:'Questions 1–2 · Read a text aloud',dir:'In this part of the test, you will read aloud the text on the screen. You will have 45 seconds to prepare. Then you will have 45 seconds to read the text aloud.',items:[
+   {read:1,show:'Thank you for calling Parkview Dental Clinic. Our office is currently closed. If you would like to make an appointment, change an existing one, or speak with a nurse, please call back on weekdays between nine A.M. and six P.M. For emergencies, press one now, and you will be connected to our on-call dentist.',prep:45,ans:45},
+   {read:1,show:'Good evening, and welcome to Channel Nine News. Tonight, we will look at the new bridge, the summer music festival, and this weekend\'s weather. After more than three years of construction, the Riverton Bridge will finally open to traffic on Friday. City officials expect it to shorten the drive downtown by nearly twenty minutes.',prep:45,ans:45}]},
+  {n:'Questions 3–4 · Describe a picture',dir:'In this part of the test, you will describe the picture on your screen in as much detail as you can. You will have 45 seconds to prepare your response. Then you will have 30 seconds to speak about the picture.',items:[
+   {img:27,prep:45,ans:30,model:'This is a picture of a group of people working in a garden. In the foreground, a young woman wearing gloves is planting something in the soil. On the right, another woman with a straw hat is kneeling by the flowers. Behind them, a man is helping with some bricks. There are many colorful flowers around them. It looks like they are volunteering together on a sunny day.'},
+   {img:12,prep:45,ans:30,model:'This picture was taken in a meeting room. The first thing I see is a woman standing next to a large screen. She is pointing at some charts and giving a presentation. In the foreground, several people are sitting at a table and listening to her. One of them has a laptop. Overall, it seems like a business meeting about sales in each season.'}]},
+  {n:'Questions 5–7 · Respond to questions',dir:'In this part of the test, you will answer three questions. You will have three seconds to prepare after you hear each question. You will have 15 seconds to respond to Questions 5 and 6, and 30 seconds to respond to Question 7.',ctx:'Imagine that a U.S. marketing firm is doing research in your area. You have agreed to participate in a telephone interview about buying shoes.',items:[
+   {say:'How often do you buy shoes, and where do you usually buy them?',showq:1,prep:3,ans:15,model:'I buy shoes about twice a year, and I usually buy them at a department store near my office.'},{say:'When was the last time you bought shoes, and what kind did you buy?',showq:1,prep:3,ans:15,model:'The last time I bought shoes was two months ago. I bought a pair of black running shoes because my old ones were worn out.'},{say:'Would you prefer to buy shoes online or in a store? Why?',showq:1,prep:3,ans:30,model:'I would prefer to buy shoes in a store for two reasons. First, I can try them on and make sure they are comfortable. Second, I can ask the staff for advice. Once I bought shoes online, but they were too small, so I had to send them back. That\'s why I prefer a store.'}]},
+  {n:'Questions 8–10 · Respond using information provided',dir:'In this part of the test, you will answer three questions based on the information provided. You will have 45 seconds to read the information before the questions begin. You will have three seconds to prepare and 15 seconds to respond to Questions 8 and 9. You will hear Question 10 two times. You will have three seconds to prepare and 30 seconds to respond to Question 10.',read:45,table:{title:'Small Business Seminar · Grand Hotel, Saturday, October 3 · Fee: $40 (lunch included)',rows:[['9:00–9:30','Registration and coffee','Lobby'],['9:30–10:30','Talk: Finding Your First Customers','Anna Brooks'],['10:30–12:00','Workshop: Writing a Business Plan','David Lin'],['12:00–1:00','Lunch','Garden Room'],['1:00–2:30','Workshop: Social Media on a Small Budget','Rosa Vega'],['2:30–3:30','Talk: Managing Your Taxes (canceled)','Paul Stone']]},items:[
+   {say:'Hi, I\'m planning to attend the seminar on Saturday. What time does registration start, and how much is the fee?',prep:3,ans:15,model:'Registration starts at nine A.M. in the lobby, and the fee is forty dollars. Lunch is included in the price.'},{say:'I heard that there will be a talk on managing taxes in the afternoon. Is that right?',prep:3,ans:15,model:'I\'m sorry, but that talk has been canceled. The last session of the day will end at two thirty.'},{say:'I\'m mostly interested in the workshops. Can you give me all the details about the workshops?',twice:1,prep:3,ans:30,model:'Sure. There are two workshops. The first one is Writing a Business Plan, led by David Lin, from ten thirty to noon. The second one is Social Media on a Small Budget, led by Rosa Vega. It will be held from one to two thirty in the afternoon.'}]},
+  {n:'Question 11 · Express an opinion',dir:'In this part of the test, you will give your opinion about a specific topic. Be sure to say as much as you can in the time allowed. You will have 45 seconds to prepare. Then you will have 60 seconds to speak.',items:[
+   {say:'Do you agree or disagree with the following statement? New employees should work in the office rather than from home during their first year. Give reasons or examples to support your opinion.',showq:1,prep:45,ans:60,model:'I agree that new employees should work in the office during their first year. First, they can learn faster. When I started my first job, I sat next to a senior coworker, and I could ask small questions at any time. If I had been at home, I would have waited for an email. Second, it helps them build relationships. It is easier to work as a team when you have had lunch or coffee together. Working from home has advantages, such as saving time, but new workers can enjoy them later. For these reasons, I think the first year should be spent in the office.'}]}]}]},
+
+opic:{note:'사전 설문에서 고른 주제로 문제가 나옵니다. 실제처럼 질문은 소리로만 나오고, 전체 시간 안에서 원하는 만큼 답합니다.',survey:1,secs:[]}
+};
+/* OPIc: 설문에서 고른 주제 + 돌발 + 롤플레이 */
+const OP_TOPIC={
+ home:['집',['I would like to know about the place where you live. What does it look like? Describe your home in detail.','What do you usually do at home on weekdays and on weekends? Tell me about your routine.','Tell me about something unexpected that happened at your home. What was the problem, and how did you deal with it?']],
+ movie:['영화 보기',['You indicated in the survey that you enjoy watching movies. What kinds of movies do you like, and why?','Tell me what you usually do before and after you watch a movie at a theater.','Tell me about the most memorable movie you have seen. What was the story, and why do you remember it?']],
+ music:['음악 감상',['You indicated that you like listening to music. What kinds of music do you listen to? Who are your favorite singers or composers?','When and where do you usually listen to music? What devices do you use?','How did you first become interested in music? How has your taste changed since then?']],
+ park:['공원 가기',['You said that you like going to the park. Describe a park that you often visit. What does it look like?','What do you usually do at the park? Who do you go with?','Tell me about a memorable thing that happened to you at a park. When was it, and what made it special?']],
+ trip:['국내·해외여행',['You indicated that you like to travel. Tell me about a place you like to visit. What is it like there?','What do you do to get ready for a trip? What do you always pack?','Tell me about an unforgettable experience you had while traveling. What happened?']],
+ cafe:['카페 가기',['You said that you go to cafes. Describe your favorite cafe. Where is it, and what does it look like?','What do you usually do at a cafe? What do you order?','Tell me about the last time you went to a cafe. Who were you with, and what did you do?']],
+ walk:['걷기·조깅',['You indicated that you enjoy walking or jogging. Where do you usually go, and why do you like that place?','Tell me about your usual routine when you go walking or jogging. What do you do first?','Have you ever gotten hurt or had a problem while exercising? Tell me what happened.']]};
+const OP_SUR=[
+ ['재활용',['I would like to know how people recycle in your country. What items are recycled, and how?','Tell me how you recycle at home. What do you do, step by step?','Tell me about a problem you had with recycling. What happened, and how did you solve it?']],
+ ['휴대전화',['What do people in your country usually do with their phones? What apps are popular?','How do you use your phone on a typical day?','Compare the phone you use now with the first phone you had. How are they different?']],
+ ['날씨',['Tell me about the weather in your country. What is each season like?','What is the weather like today? What kind of clothes are you wearing?','Tell me about a time when bad weather caused a problem for you. What did you do?']]];
+const OP_ROLE=[
+ ['병원 예약',['I\'m going to give you a situation and ask you to act it out. You want to see a doctor this week. Call the clinic and ask three or four questions to make an appointment.','I\'m sorry, but there is a problem I need you to resolve. On the day of your appointment, you are stuck in heavy traffic and will be late. Call the clinic, explain the situation, and offer two or three alternatives.','That\'s the end of the situation. Have you ever missed or been late for an appointment? Tell me what happened and how you handled it.']],
+ ['친구와 여행',['I\'m going to give you a situation and ask you to act it out. Your friend has invited you on a weekend trip. Call your friend and ask three or four questions about the trip.','I\'m sorry, but there is a problem I need you to resolve. Something came up at work, and you cannot go on the trip. Call your friend, explain the situation, and suggest two or three alternatives.','That\'s the end of the situation. Have you ever had to cancel a plan at the last minute? Tell me about that experience from beginning to end.']]];
+const OP_ADV=['How have the homes in your country changed over the years? Compare the homes people lived in when you were a child with those of today.','What is one issue related to housing that people in your country are concerned about? Explain why it is a problem and what is being done about it.'];
+const OP_LV=['단어나 짧은 구로 말할 수 있어요.','기본적인 문장으로 나와 일상을 말할 수 있어요.','익숙한 주제로 간단한 대화를 이어 갈 수 있어요.','일상과 경험을 문장으로 연결해 말할 수 있어요.','대부분의 주제를 자세히 묘사하고 설명할 수 있어요.','의견과 추상적인 주제까지 길고 정확하게 말할 수 있어요.'];
+function opicForm(topics,lv){const it=(n,list)=>({n,items:list.map(say=>({say,free:1}))}),pick=shuffle(topics).slice(0,2),sur=shuffle(OP_SUR)[0],role=shuffle(OP_ROLE)[0],k=lv<3?2:3;
+  const parts=[it('자기소개',['Let\'s start the interview now. Tell me a little bit about yourself.']),it('설문 주제 · 집',OP_TOPIC.home[1].slice(0,k)),...pick.slice(0,1).map(t=>it('설문 주제 · '+OP_TOPIC[t][0],OP_TOPIC[t][1].slice(0,k))),it('돌발 주제 · '+sur[0],sur[1].slice(0,3)),it('롤플레이 · '+role[0],role[1])];
+  if(lv>=3)parts.push(it('마지막 질문',OP_ADV));else if(pick[1])parts.push(it('설문 주제 · '+OP_TOPIC[pick[1]][0],OP_TOPIC[pick[1]][1].slice(0,1)));
+  return {...FORMS.opic,secs:[{n:'OPIc Interview',type:'speak',min:40,rule:'질문은 한 번 더 들을 수 있어요. 답변 시간은 정해져 있지 않고 전체 40분 안에서 씁니다.',parts}]}}
+/* ---------- 실전 시험: 진행 화면. 앱 위를 덮는 전체 화면에서 시작부터 채점까지 간다 ---------- */
+let rt=null,opv={t:['movie','music','park'],lv:3};
+const RV={W:'airy',M:'rounded',N:'buttery'},AZ='ABCDEF';
+const nrm=s=>String(s||'').toLowerCase().replace(/[\s.,!]+/g,' ').trim(),wc=s=>(String(s||'').trim().match(/\S+/g)||[]).length;
+const tidy=w=>w.join(' ').replace(/ ([.?!,])/g,'$1');
+const qRight=q=>{const a=rt.ans[q.no];return a===undefined?false:q.w?tidy((a||[]).map(i=>q.tiles[i]))===tidy(q.w):q.t?q.t.some(x=>nrm(x)===nrm(a)):a===q.answer};
+const qEmpty=q=>{const a=rt.ans[q.no];return a===undefined||a===''||(Array.isArray(a)&&!a.length)};
+/* 영역을 화면 순서로 편다. 객관식 보기는 여기서 섞는다 */
+function rtBuild(id,F){let no=0;const steps=[],qs=[],opens=[];
+  F.secs.forEach(sec=>{sec={...sec};steps.push({k:'sec',sec});const free=[];
+    sec.parts.forEach(p=>{let items=p.items;
+      if(p.bank){const ids=shuffle(BANK[p.bank[0]].flatMap(u=>u.lessons).filter(L=>!p.bank[2].test(L.id)).flatMap(L=>L.q)).slice(0,p.bank[1]);items=ids.map(q=>({qs:[{q:q.q,c:q.c,a:q.a,e:q.e,id:q.id}]}))}
+      if(sec.type==='audio'||sec.type==='speak')steps.push({k:'part',sec,p});
+      if(p.read)steps.push({k:'read',sec,p});
+      items.forEach((it,n)=>{it={...it,body:it.p,p};   // body=지문·과제 글, p=파트
+        if(it.cloze)it.qs=[...it.cloze.matchAll(/(\w*)\{(\w+)\}/g)].map(m=>({q:m[1]+'_'.repeat(m[2].length),t:[m[2]],len:m[2].length,e:'완성하면 '+m[1]+m[2]+'입니다.'}));
+        if(it.qs)it.qs=it.qs.map(q=>{const r={...q,no:++no,sec,p,it};
+          if(q.c){const o=q.f?q.c.map((_,i)=>i):shuffle(q.c.map((_,i)=>i));r.choices=o.map(i=>q.c[i]);r.answer=o.indexOf(q.a||0)}
+          if(q.w)r.tiles=shuffle([...q.w.filter(w=>!/^[.?!]$/.test(w)),...(q.x||[])]),r.w=q.w.filter(w=>!/^[.?!]$/.test(w)),r.end=q.w[q.w.length-1];
+          qs.push(r);return r});
+        else{it.key=id+'-'+opens.length;it.num=n+1;opens.push(it)}
+        if(sec.type==='free')free.push(it);else steps.push({k:'item',sec,p,it})})});
+    if(free.length)steps.push({k:'free',sec,items:free})});
+  steps.push({k:'end'});
+  opens.forEach((it,i)=>it.ono=i+1);
+  return {steps,qs,opens}}
+const beep=()=>{try{const c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.28)}catch(e){}};
+const rtWait=s=>{const tok=rt.tok;return new Promise(r=>setTimeout(()=>r(!!rt&&rt.tok===tok),s*1000))};
+function rtTimer(sec,done){rt.stepEnd=sec?Date.now()+sec*1000:0;rt.stepAll=sec;rt.stepDone=done||null;rtTick()}
+const rtCount=sec=>new Promise(r=>{const tok=rt.tok;rtTimer(sec,()=>r(!!rt&&rt.tok===tok))});
+function rtTick(){if(!rt)return;const el=$('#rt-time'),bar=$('#rt-bar'),now=Date.now(),end=rt.stepEnd||rt.secEnd;
+  if(el){const left=Math.max(0,Math.ceil((end-now)/1000));el.textContent=end?`${rt.stepEnd&&rt.stepLabel?rt.stepLabel+' ':''}${Math.floor(left/60)}:${pad(left%60)}`:'';el.classList.toggle('low',!!end&&left<=(rt.stepEnd?5:60))}
+  if(bar)bar.style.width=rt.stepEnd&&rt.stepAll?Math.max(0,(rt.stepEnd-now)/rt.stepAll/10)+'%':'0';
+  if(rt.stepEnd&&now>=rt.stepEnd){const f=rt.stepDone;rt.stepEnd=0;rt.stepDone=null;f&&f()}
+  if(rt&&rt.secEnd&&now>=rt.secEnd){rt.secEnd=0;toast('영역 시간이 끝났어요.');rtNextSec()}}
+/* 소리: 안 되거나 막히면 대본을 글자로 보여 주고 읽을 시간을 준다 */
+async function rtPlay(lines,box){const tok=rt.tok,live=()=>!!rt&&rt.tok===tok,words=lines.reduce((n,l)=>n+wc(l[1]),0),est=words/2.4+lines.length*.7+1;
+  if(dict&&dict.active())await dict.stop().catch(()=>{});if(!live())return false;
+  if(tts&&!rt.mute){box.replaceChildren(h('p',{cls:'rt-play'},h('span',{cls:'rt-eq','aria-hidden':'true'},h('i'),h('i'),h('i')),'듣는 중'));let to;
+    try{await Promise.race([tts.speak(lines.map(([v,text])=>({text,voice:RV[v]})),{language:'en'}),new Promise((_,no)=>{to=setTimeout(()=>no(fail('slow')),est*2500+8000)})]);clearTimeout(to);if(live())box.replaceChildren();return live()}
+    catch(e){clearTimeout(to);if(!live())return false;if(['slow','not_granted','unavailable'].includes(e&&e.code)){rt.mute=true;tts.stop().catch(()=>{})}}}
+  box.replaceChildren(h('div',{cls:'rt-script'},h('b',{},'소리를 낼 수 없어 대본으로 대신합니다.'),lines.map(l=>h('p',{},l[1]))));
+  const ok=await rtWait(est);if(ok)box.replaceChildren();return ok}
+function rtStart(id){leaveMock();const F=id==='opic'?opicForm(opv.t,opv.lv):FORMS[id];
+  rt={id,name:examName(id),F,...rtBuild(id,F),i:-1,ans:{},text:{},flag:new Set(),tok:0,secEnd:0,stepEnd:0,omr:innerWidth>859&&(id==='toeic'||id==='teps')};
+  const el=h('div',{id:'rt',role:'dialog','aria-modal':'true','aria-label':rt.name+' 실전 시험'});document.body.append(el);document.documentElement.classList.add('rt-on');
+  rt.tick=setInterval(rtTick,250);rtGo(0)}
+function rtClose(){if(!rt)return;clearInterval(rt.tick);rt=null;if(tts)tts.stop().catch(()=>{});if(dict&&dict.active())dict.stop().catch(()=>{});dictTarget=null;const el=$('#rt');if(el)el.remove();document.documentElement.classList.remove('rt-on');route()}
+addEventListener('beforeunload',e=>{if(rt&&!rt.done)e.preventDefault()});
+async function rtGo(i){rt.tok++;rt.stepEnd=0;rt.stepDone=null;rt.stepLabel='';const tok=rt.tok;
+  await rtKeep();if(!rt||rt.tok!==tok)return;
+  rt.i=i;const s=rt.steps[i];({sec:rtSec,part:rtPart,read:rtRead,item:s.sec&&s.sec.type==='audio'?rtAudio:s.sec&&s.sec.type==='write'?rtWrite:rtSpeak,free:rtFree,end:rtEnd}[s.k])(s)}
+const rtNext=()=>rtGo(rt.i+1);
+function rtNextSec(){let i=rt.i+1;while(rt.steps[i].k!=='sec'&&rt.steps[i].k!=='end')i++;rt.secEnd=0;if(tts)tts.stop().catch(()=>{});rtGo(i)}
+/* 화면을 떠나기 전에 쓰던 답을 챙긴다. 받아쓰기는 마지막 말이 늦게 들어온다 */
+async function rtKeep(){const t=rt.ta;if(!t)return;rt.ta=null;if(dict&&dict.active())await Promise.race([dict.stop().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(rt)rt.text[t.key]=t.el.value;if(dictTarget&&dictTarget.ta===t.el)dictTarget=null}
+function rtShell(s,body,foot){let sure=0;const el=$('#rt'),quit=h('button',{cls:'rt-x',onclick:()=>{if(!sure){sure=1;quit.textContent='정말 그만두기';setTimeout(()=>{sure=0;quit.textContent='그만두기'},4000)}else rtClose()}},'그만두기');
+  el.replaceChildren(h('header',{cls:'rt-top'},h('div',{cls:'rt-name'},h('b',{},rt.name),h('span',{},s.sec?s.sec.n:'')),h('div',{cls:'rt-time',id:'rt-time',role:'timer'}),!rt.done&&quit,h('div',{cls:'rt-barw'},h('i',{id:'rt-bar'}))),h('main',{cls:'rt-main'},body),foot?h('footer',{cls:'rt-foot'},foot):'');
+  el.scrollTop=0;rtTick()}
+const rtBtn=(t,f,ghost,dis)=>h('button',{cls:'rt-btn'+(ghost?' ghost':''),type:'button',disabled:!!dis,onclick:f},t);
+const secMin=sec=>{const st=rt.steps.filter(s=>s.sec===sec&&s.k==='item');
+  if(sec.min)return sec.min;if(sec.type==='write')return st.reduce((n,s)=>n+s.it.min,0);
+  if(sec.type==='speak')return Math.ceil(st.reduce((n,s)=>n+(s.it.prep||0)+(s.it.ans||0)+wc(s.it.say)/2.4*(s.it.twice?2:1)+4,0)/60);
+  return Math.ceil(st.reduce((n,{it,p})=>n+wc((it.a||[]).map(l=>l[1]).join(' '))/2.4*(p.twice?2:1)+it.qs.length*p.gap+(p.hide?it.qs.reduce((m,q)=>m+wc(q.c.join(' ')),0)/2.4+6:0)+(p.pre||0)+3,0)/60)};
+function rtSec(s){const c=s.sec.type,talk=c==='speak',n=rt.steps.filter(x=>x.sec===s.sec);const snd=h('div'),ta=h('textarea',{cls:'rt-ta small',placeholder:'마이크를 켜고 말하면 여기에 글자로 나옵니다.','aria-label':'마이크 점검'}),hint=h('p',{class:'partial'});
+  const qn=rt.qs.filter(q=>q.sec===s.sec).length,on=n.filter(x=>x.k==='item'&&!x.it.qs).length;
+  rtShell(s,h('section',{cls:'rt-card'},h('h2',{},s.sec.n),h('p',{cls:'rt-facts'},[qn&&`${qn}문항`,on&&`${on}과제`,`약 ${secMin(s.sec)}분`].filter(Boolean).join(' · ')),h('p',{},s.sec.rule),
+    h('ul',{cls:'rt-list'},s.sec.parts.map(p=>h('li',{},p.n))),
+    (c==='audio'||talk)&&h('div',{cls:'rt-check'},h('h3',{},'시작 전 점검'),
+      h('div',{cls:'rt-rowx'},rtBtn('소리 들어 보기',()=>{rt.mute=false;rtPlay([['W','This is a sound check.'],['M','If you can hear both voices clearly, you are ready to begin.']],snd)},true)),snd,
+      talk&&(dict?[h('div',{cls:'rt-rowx'},micFor(ta,hint),h('span',{},'마이크 버튼을 누르고 말해 보세요. 시험 중에는 답변이 글자로 받아 적힙니다.')),ta,hint]:h('p',{},'이 화면에서는 음성 받아쓰기를 쓸 수 없어요. 소리 내어 답한 뒤 내용을 직접 적으면 됩니다.')))),
+    [rtBtn(s.sec.n.split(' · ')[0]+' 시작',()=>{if(tts)tts.stop().catch(()=>{});dictTarget=null;beep();if(s.sec.min)rt.secEnd=Date.now()+s.sec.min*60000;rtNext()})])}
+async function rtPart(s){const p=s.p;rtShell(s,h('section',{cls:'rt-card'},h('h2',{},p.n),p.dir&&[h('p',{cls:'rt-dir'},h('b',{},'Directions: '),p.dir)],p.ctx&&h('p',{cls:'rt-ctx'},p.ctx)),[rtBtn('계속',rtNext)]);
+  if(rt.id==='opic'){rtNext();return}
+  if(await rtCount(Math.min(20,Math.max(6,wc((p.dir||'')+(p.ctx||''))/3.2))))rtNext()}
+async function rtRead(s){rt.stepLabel='읽는 시간';rtShell(s,rtTable(s.p.table));if(await rtCount(s.p.read))rtNext()}
+const rtTable=t=>h('div',{cls:'rt-pass'},h('h3',{},t.title),h('div',{cls:'rt-scroll'},h('table',{},t.rows.map(r=>h('tr',{},r.map(c=>h('td',{},c)))))));
+function rtChart(c){const W=560,H=260,g=W/c.cats.length,mx=60,y=v=>H-34-v/mx*(H-58),ns='http://www.w3.org/2000/svg',el=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+  const svg=el('svg',{viewBox:`0 0 ${W+40} ${H}`,role:'img','aria-label':c.title});
+  for(let v=0;v<=mx;v+=20)svg.append(el('line',{x1:36,x2:W+36,y1:y(v),y2:y(v),class:'g'}),el('text',{x:30,y:y(v)+4,'text-anchor':'end'},v));
+  c.cats.forEach((n,i)=>{const x=40+i*g;svg.append(el('text',{x:x+g/2,y:H-14,'text-anchor':'middle'},n));c.series.forEach(([,d],k)=>{const b=g*.32,bx=x+g/2+(k?3:-b-3);svg.append(el('rect',{x:bx,y:y(d[i]),width:b,height:y(0)-y(d[i]),class:'s'+k}),el('text',{x:bx+b/2,y:y(d[i])-5,'text-anchor':'middle'},d[i]))})});
+  return h('figure',{cls:'rt-chart'},h('figcaption',{},c.title),h('p',{cls:'rt-leg'},c.series.map(([n],k)=>h('span',{cls:'s'+k},n))),svg)}
+/* 문항 하나. hide면 보기가 소리로만 나온다 */
+function rtQ(q,redraw,hide){const a=rt.ans[q.no],set=v=>{rt.ans[q.no]=v;redraw()};
+  if(q.w){const pick=a||[];return h('div',{cls:'rt-q'},h('p',{cls:'rt-qt'},h('b',{},q.no),' ',q.q),
+    h('div',{cls:'rt-slots','aria-label':'만든 문장'},pick.length?pick.map(i=>h('button',{type:'button',cls:'rt-tile on',onclick:()=>set(pick.filter(x=>x!==i))},q.tiles[i])):h('span',{},'아래 단어를 순서대로 누르세요'),h('span',{},q.end)),
+    h('div',{cls:'rt-tiles'},q.tiles.map((t,i)=>!pick.includes(i)&&h('button',{type:'button',cls:'rt-tile',onclick:()=>set([...pick,i])},t))))}
+  if(q.t)return h('label',{cls:'rt-q rt-fill'},h('span',{cls:'rt-qt'},h('b',{},/^\d+\./.test(q.q)?'':q.no),' ',q.q),rtInput(q));
+  return h('div',{cls:'rt-q',role:'radiogroup','aria-label':`${q.no}번`},h('p',{cls:'rt-qt'},h('b',{},/^\d+\./.test(q.q||'')?'':q.no),' ',hide?'듣고 고르세요.':q.q||''),
+    h('div',{cls:'rt-opts'+(hide?' row':'')},q.choices.map((c,i)=>h('button',{type:'button',role:'radio','aria-checked':String(a===i),'aria-label':hide?AZ[i]:null,cls:'rt-o'+(a===i?' on':''),onclick:()=>set(i)},h('i',{},AZ[i]),!hide&&h('span',{},c)))))}
+const rtInput=q=>{const i=h('input',{type:'text',autocomplete:'off',autocapitalize:'none',spellcheck:'false',maxlength:q.len||40,'aria-label':`${q.no}번 답`,oninput:()=>{rt.ans[q.no]=i.value;rtMarks()}});if(q.len)i.style.width=q.len+1.6+'ch';i.value=rt.ans[q.no]||'';return i};
+function rtPass(it){if(it.cloze){let n=0;const out=[];it.cloze.split(/(\w*\{\w+\})/).forEach(x=>{const m=x.match(/^(\w*)\{/);out.push(m?h('span',{cls:'rt-cz'},m[1],rtInput(it.qs[n++])):x)});return h('div',{cls:'rt-pass cz'},h('p',{},out))}
+  return it.body&&h('div',{cls:'rt-pass'},it.t&&h('h3',{},it.t),h('p',{},it.body))}
+async function rtAudio(s){const{it,p}=s,hide=!!p.hide,box=h('div',{cls:'rt-snd','aria-live':'polite'}),qbox=h('div',{cls:'rt-qs'}),skip=rtBtn('다음',()=>rtNext(),false,true);let shown=it.qs;
+  const draw=()=>qbox.replaceChildren(...shown.map(q=>rtQ(q,draw,hide)));
+  rtShell(s,[h('p',{cls:'rt-part'},p.n),it.img!=null&&h('img',{cls:'rt-img',src:`ill/${pad(it.img)}.webp`,alt:'문제 그림',width:720,height:540}),it.t&&h('h3',{},it.t),box,qbox],[h('span',{cls:'rt-note'},`문제 ${it.qs[0].no}${it.qs.length>1?'–'+it.qs[it.qs.length-1].no:''} / ${rt.qs.length}`),skip]);
+  if(hide)shown=[it.qs[0]];draw();
+  const spoken=q=>q.choices.map((c,i)=>['N',`${AZ[i]}. ${c}`]);
+  if(p.pre){rt.stepLabel='질문 읽기';if(!await rtCount(p.pre))return;rt.stepLabel=''}
+  if(it.a){if(!await rtPlay(p.twice?[...it.a,['N','Now listen again.'],...it.a]:it.a,box))return}
+  for(const[k,q]of it.qs.entries()){const last=k===it.qs.length-1;if(hide){shown=[q];draw()}
+    const l=[...(q.say||(p.readq&&!hide)?[['N',q.q]]:[]),...(hide?spoken(q):[])];
+    if(l.length){if(!await rtPlay(l,box))return}
+    else if(!last)continue;
+    if(last)skip.disabled=false;rt.stepLabel='답하는 시간';
+    if(!await rtCount(l.length?p.gap:p.gap*it.qs.length))return;rt.stepLabel=''}
+  rtNext()}
+/* 읽기 영역: 앞뒤 이동, 표시, OMR 답안지 */
+function rtFree(s){if(!s.at)s.at=0;const it=s.items[s.at],last=s.at===s.items.length-1,qs=s.items.flatMap(x=>x.qs),to=n=>{s.at=n;rtFree(s)};
+  const first=it.qs[0],fl=h('button',{type:'button',cls:'rt-btn ghost','aria-pressed':String(rt.flag.has(first.no)),onclick:()=>{rt.flag.has(first.no)?rt.flag.delete(first.no):rt.flag.add(first.no);fl.setAttribute('aria-pressed',String(rt.flag.has(first.no)));rtMarks()}},'★ 표시');
+  const qbox=h('div',{cls:'rt-qs'}),draw=()=>{qbox.replaceChildren(...(it.cloze?[]:it.qs.map(q=>rtQ(q,draw))));rtMarks()},pass=rtPass(it);
+  const go=h('button',{type:'button',cls:'rt-btn',onclick:()=>{const e=qs.filter(qEmpty).length;if(!go.dataset.sure){go.dataset.sure=1;go.textContent=e?`안 푼 문제 ${e}개, 그래도 제출`:'한 번 더 눌러 제출';setTimeout(()=>{if(go.isConnected){delete go.dataset.sure;go.textContent='영역 제출'}},4000);return}rtNextSec()}},'영역 제출');
+  const omr=h('details',{cls:'rt-omr',open:rt.omr},h('summary',{},'답안지'),h('div',{cls:'rt-omrg'},s.items.map((x,n)=>x.qs.map(q=>h('div',{cls:'rt-om','data-no':q.no},h('button',{type:'button',onclick:()=>to(n),'aria-label':`${q.no}번으로`},q.no),q.choices?q.choices.map((_,i)=>h('button',{type:'button',cls:'b','data-i':i,'aria-label':`${q.no}번 ${AZ[i]}`,onclick:()=>{rt.ans[q.no]=i;draw()}},AZ[i])):h('span',{cls:'w'}))))));
+  omr.addEventListener('toggle',()=>{rt.omr=omr.open});
+  rtShell(s,[h('p',{cls:'rt-part'},it.p.n||'',h('small',{},it.p.dir||'')),h('div',{cls:'rt-two'+(pass&&!it.cloze?' on':'')},pass,qbox),omr],[rtBtn('이전',()=>to(s.at-1),true,!s.at),fl,h('span',{cls:'rt-note'},`${first.no}${it.qs.length>1?'–'+it.qs[it.qs.length-1].no:''} / ${qs[qs.length-1].no}`),last?go:rtBtn('다음',()=>to(s.at+1))]);draw()}
+function rtMarks(){document.querySelectorAll('.rt-om').forEach(e=>{const q=rt.qs[e.dataset.no-1],a=rt.ans[q.no];e.classList.toggle('done',!qEmpty(q));e.classList.toggle('flag',rt.flag.has(q.no));e.querySelectorAll('.b').forEach(b=>b.classList.toggle('on',+b.dataset.i===a));const w=e.querySelector('.w');if(w)w.textContent=qEmpty(q)?'':'●'})}
+async function rtWrite(s){const it=s.it,cnt=h('span',{cls:'rt-note'}),ta=h('textarea',{cls:'rt-ta',spellcheck:'false',autocorrect:'off',placeholder:'여기에 영어로 쓰세요.','aria-label':'답안',oninput:()=>count()}),count=()=>{const n=wc(ta.value);cnt.textContent=`단어 ${n}개 / ${it.words}개 이상`;cnt.classList.toggle('ok',n>=it.words)};
+  ta.value=rt.text[it.key]||'';rtShell(s,[h('p',{cls:'rt-part'},s.p.n),h('div',{cls:'rt-two on'},h('div',{cls:'rt-pass'},it.chart&&rtChart(it.chart),h('p',{},it.body)),ta)],[cnt,rtBtn('제출하고 다음',()=>rtNext())]);
+  rt.ta={key:it.key,el:ta};count();if(await rtCount(it.min*60))rtNext()}
+async function rtSpeak(s){const{it,p}=s,opic=rt.id==='opic',box=h('div',{cls:'rt-snd','aria-live':'polite'}),state=h('p',{cls:'rt-state',role:'status'}),ta=h('textarea',{cls:'rt-ta small',placeholder:'말한 내용이 여기에 적힙니다. 직접 적어도 됩니다.','aria-label':'답변 받아쓰기'}),hint=h('p',{class:'partial'}),mic=micFor(ta,hint),rec=h('div',{cls:'rt-rec',hidden:true},h('div',{cls:'rt-rowx'},mic,h('span',{},'마이크')),ta,hint),next=rtBtn('답변 끝내기',()=>rtNext(),false,true);
+  const txt=it.show||(it.showq?it.say:''),again=it.free&&h('button',{type:'button',cls:'rt-btn ghost',onclick:async()=>{again.disabled=true;if(dict&&dict.active())await dict.stop().catch(()=>{});await rtPlay([['W',it.say]],box)}},'다시 듣기 (1회)');
+  rtShell(s,[h('p',{cls:'rt-part'},opic?'':p.n),it.img!=null&&h('img',{cls:'rt-img',src:`ill/${pad(it.img)}.webp`,alt:'묘사할 그림',width:720,height:540}),p.table&&rtTable(p.table),p.ctx&&h('p',{cls:'rt-ctx'},p.ctx),txt&&h('div',{cls:'rt-pass big'},h('p',{},txt)),box,state,rec],[h('span',{cls:'rt-note'},`Question ${it.ono} / ${rt.opens.length}`),again,next]);
+  if(again)again.disabled=true;
+  if(it.say){if(!await rtPlay(it.twice?[['W',it.say],['N','Now listen again.'],['W',it.say]]:[['W',it.say]],box))return}
+  if(it.prep){state.textContent='준비하세요';rt.stepLabel='준비';if(!await rtCount(it.prep))return}
+  rt.stepLabel='답변';state.textContent='지금 답하세요';state.classList.add('live');beep();rec.hidden=false;next.disabled=false;if(again)again.disabled=false;rt.ta={key:it.key,el:ta};
+  if(dict&&!rt.noMic){dictTarget={ta,hint,btn:mic};dict.start({language:'en'}).catch(e=>{if(e&&e.code==='not_granted')rt.noMic=true})}
+  if(it.free){rtTick();return}
+  if(await rtCount(it.ans)){beep();rtNext()}}
+/* 채점 */
+const bandOf=(n,t)=>(t.find(x=>n>=x[0])||[0,3.5])[1];
+const IELTS_B=[[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4]];
+function rtScores(){const by={};rt.qs.forEach(q=>{const b=by[q.sec.sc]||(by[q.sec.sc]={n:0,ok:0});b.n++;if(qRight(q))b.ok++});
+  const rows=Object.entries(by).map(([k,b])=>{const a=b.ok/b.n,r5=x=>Math.round(x/5)*5;let s=null;
+    if(rt.id==='toeic')s=Math.max(5,r5(a*495));if(rt.id==='teps')s=Math.round(a*(k==='어휘·문법'?120:240));
+    if(rt.id==='toefl'&&!/배열/.test(k))s=Math.round((1+a*5)*2)/2;if(rt.id==='ielts')s=bandOf(Math.round(a*40),IELTS_B);return {k,...b,s}});
+  const max={toeic:990,teps:600}[rt.id];return {rows,total:max?rows.reduce((n,r)=>n+r.s,0):null,max}}
+function rtEnd(){rt.done=true;rt.secEnd=0;if(tts)tts.stop().catch(()=>{});const sc=rtScores(),n=rt.qs.length,ok=rt.qs.filter(qRight).length,ans=rt.opens.filter(it=>wc(rt.text[it.key])),unit={ielts:'밴드 ',toefl:'레벨 '}[rt.id]||'';
+  if(!rt.saved){rt.saved=true;rt.qs.forEach(q=>{if(q.id)mark(q.id,qRight(q));else{bump('q');if(qRight(q))bump('ok')}});if(ans.length)bump('wr',ans.length);
+    if(n){S.exams.unshift({at:today(),n,ok,x:rt.id,r:1,s:sc.total?`${sc.total}점`:sc.rows.filter(r=>r.s!==null).map(r=>`${r.k} ${r.s}`).join(' · ')});S.exams=S.exams.slice(0,20);save()}}
+  const parts=[...new Set(rt.qs.map(q=>q.p))];let only=false;const list=h('div',{cls:'rt-rev'});
+  const row=q=>{const r=qRight(q),a=rt.ans[q.no],mine=qEmpty(q)?'답하지 않음':q.w?tidy(a.map(i=>q.tiles[i]))+q.end:q.t?a:q.choices[a];
+    return h('div',{cls:'rt-rq '+(r?'ok':'no')},h('p',{},h('b',{},q.no+' '+(r?'○':'✕')),' ',q.q||''),h('p',{},'내 답: ',mine),!r&&h('p',{},h('b',{},'정답: '),q.w?tidy(q.w)+q.end:q.t?(q.len?q.q.replace(/_+/,'')+q.t[0]:q.t[0]):q.choices[q.answer]),h('p',{cls:'rt-ex'},q.e))};
+  const draw=()=>list.replaceChildren(...parts.map(p=>{const its=[...new Set(rt.qs.filter(q=>q.p===p).map(q=>q.it))].map(it=>{const qs=it.qs.filter(q=>!only||!qRight(q));if(!qs.length)return null;const src=it.a||it.img!=null||it.body||it.cloze;
+      return h('div',{cls:'rt-ri'},src&&h('details',{},h('summary',{},it.a?'대본 보기':it.img!=null?'그림 보기':'지문 보기'),it.img!=null&&h('img',{cls:'rt-img',src:`ill/${pad(it.img)}.webp`,alt:'문제 그림',loading:'lazy'}),it.a&&[spk(()=>it.a.map(l=>l[1]).join(' '),'다시 듣기'),it.a.map(l=>h('p',{},h('b',{},{W:'W: ',M:'M: ',N:''}[l[0]]),l[1]))],it.body&&h('p',{cls:'rt-pre'},it.body),it.cloze&&h('p',{},it.cloze.replace(/[{}]/g,''))),qs.map(row))}).filter(Boolean);
+    const pq=rt.qs.filter(q=>q.p===p);return h('section',{},h('h3',{},p.n,h('small',{},` ${pq.filter(qRight).length}/${pq.length}`)),its.length?its:h('p',{},'틀린 문제가 없어요.'))}));
+  draw();const tog=h('button',{type:'button',cls:'rt-btn ghost','aria-pressed':'false',onclick:()=>{only=!only;tog.setAttribute('aria-pressed',String(only));draw()}},'틀린 문제만');
+  rtShell({},[h('section',{cls:'rt-card'},h('h2',{},rt.name+' 결과'),
+      sc.total!==null&&h('p',{cls:'rt-total'},h('b',{},sc.total),` / ${sc.max}`),
+      n>0&&h('div',{cls:'rt-sc'},sc.rows.map(r=>h('div',{},h('span',{},r.k),h('b',{},r.s!==null?unit+r.s:`${r.ok}/${r.n}`),h('small',{},`${r.ok}/${r.n} 정답`)))),
+      n>0&&h('p',{cls:'rt-note'},'점수는 정답률로 어림한 값입니다. 실제 시험은 회차마다 환산표가 다르고 문항 수도 더 많아요.'),
+      !n&&h('p',{},`${rt.opens.length}문항 중 ${ans.length}문항에 답변이 적혀 있어요. 아래에서 모범 답안과 비교하거나 AI 채점을 받아 보세요.`)),
+    n>0&&h('section',{},h('div',{cls:'rt-rowx'},h('h2',{},'문항별 복기'),tog),list),
+    rt.opens.length>0&&h('section',{cls:'rt-rev'},h('h2',{},'말하기·쓰기 답안'),rtGrade(),rt.opens.map(rtOpen))],[rtBtn('마치기',rtClose)])}
+const rtTask=it=>it.rep?'따라 말하기: '+it.say:it.read?'소리 내어 읽기: '+it.show:it.img!=null?'그림 묘사':it.body||it.show||it.say;
+function rtOpen(it){const mine=rt.text[it.key]||'';return h('div',{cls:'rt-rq'},h('p',{cls:'rt-pre'},h('b',{},it.ono+'. '),rtTask(it)),it.img!=null&&h('img',{cls:'rt-img',src:`ill/${pad(it.img)}.webp`,alt:'묘사한 그림',loading:'lazy'}),h('p',{cls:'rt-pre'},h('b',{},'내 답: '),mine||'적힌 답이 없어요.'),it.words&&h('p',{cls:'rt-ex'},`단어 ${wc(mine)}개 / 기준 ${it.words}개`),it.model&&h('details',{},h('summary',{},'모범 답안'),h('p',{cls:'rt-pre'},it.model),spk(it.model,'모범 답안 듣기')))}
+const RUBRIC={toeicsp:'TOEIC Speaking (0-200, levels such as IM, IH, AL)',opic:'OPIc / ACTFL (NL to AL: control of tenses, sentence vs paragraph length, detail, handling complications)',toefl:'TOEFL iBT 2026 (1-6 scale, half steps)',ielts:'IELTS band descriptors (0-9, half bands)'};
+function rtGrade(){const fb=feedbackBox(()=>{const d=rt.opens.filter(it=>wc(rt.text[it.key])>2);if(!d.length){toast('채점할 답변이 아직 없어요.');return null}
+    const each=Math.floor(9000/d.length);return `You are an experienced ${rt.name} rater. Rate a Korean learner's answers using ${RUBRIC[rt.id]}. Spoken answers are automatic transcripts: ignore punctuation and do not judge pronunciation.\n\n${d.map(it=>`[${it.ono}] ${it.min?'Writing':'Speaking'} task: ${rtTask(it).slice(0,500)}${it.img!=null&&it.model?' (what the picture shows: '+it.model.slice(0,200)+')':''}${p8910(it)}\nAnswer: ${rt.text[it.key].slice(0,each)}`).join('\n\n')}\n\nWrite in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n【예상 점수】 영역별 점수나 등급 범위와 근거 두 줄. 글로만 본 참고치라고 밝힐 것\n【문항별 한 줄 평】 문항 번호마다 한 줄\n【가장 먼저 고칠 것】 원문 → 교정문 형식으로 최대 5개, 이유 한 줄씩\n【다음 연습】 구체적인 연습 두 가지`},'AI 채점 받기');
+  return h('div',{},h('div',{cls:'rt-rowx'},fb.go,fb.stop),fb.out)}
+const p8910=it=>it.p.table?' (information given: '+it.p.table.title+'; '+it.p.table.rows.map(r=>r.join(', ')).join('; ')+')':'';
+/* 시험 탭의 "실전 시험" 첫 화면 */
+function drawReal(E,body){const F=E.id==='opic'?opicForm(opv.t,opv.lv):FORMS[E.id],keep=rt;rt={id:E.id,...rtBuild(E.id,F)};const secs=F.secs.map(s=>{const real=rt.steps.find(x=>x.k==='sec'&&x.sec.n===s.n).sec;return [s.n,[rt.qs.filter(q=>q.sec===real).length,rt.steps.filter(x=>x.sec===real&&x.k==='item'&&!x.it.qs).length],secMin(real)]});rt=keep;
+  const past=S.exams.filter(x=>x.r&&x.x===E.id).slice(0,5);
+  body.append(h('p',{class:'qtext'},`${E.name} 실전 시험 · 약 ${secs.reduce((n,s)=>n+s[2],0)}분`),h('p',{class:'small muted'},F.note),
+    h('div',{cls:'rt-plan'},secs.map(([n,[q,o],m])=>h('div',{},h('b',{},n),h('span',{},[q&&q+'문항',o&&o+'과제',m+'분'].filter(Boolean).join(' · '))))));
+  if(F.survey){const chip=(t,on,f)=>h('button',{class:'chip','aria-pressed':String(on),onclick:()=>{f();Exam()}},t);
+    body.append(h('h3',{},'Background Survey · 관심 주제 (2개 이상)'),h('div',{class:'row'},Object.entries(OP_TOPIC).filter(([k])=>k!=='home').map(([k,v])=>chip(v[0],opv.t.includes(k),()=>{opv.t=opv.t.includes(k)?opv.t.length>2?opv.t.filter(x=>x!==k):opv.t:[...opv.t,k]}))),
+      h('h3',{},'Self Assessment · 내 말하기 수준'),h('div',{class:'stack',style:'gap:6px'},OP_LV.map((t,i)=>{const r=h('input',{type:'radio',name:'oplv',onchange:()=>{opv.lv=i+1;Exam()}});r.checked=opv.lv===i+1;return h('label',{cls:'ck'},r,`${i+1}단계 · ${t}`)})))}
+  body.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>rtStart(E.id)},'실전 시험 시작')),
+    past.length>0&&h('div',{class:'stack',style:'gap:4px'},h('h3',{},'지난 실전 시험'),past.map(x=>h('p',{class:'small mono'},`${x.at} · ${x.ok}/${x.n}${x.s?' · '+x.s:''}`)))||'',
+    h('p',{class:'small muted'},'중간에 그만두면 저장되지 않아요. 조용한 곳에서 이어폰을 끼고 시작하세요. 문제는 직접 만든 연습 문제이며 실제 기출이 아닙니다.'))}
+
 /* words */
 let wd={deck:'toeic',queue:null,flip:false};
 function Words(){
@@ -5311,7 +5779,7 @@ function Words(){
     h('div',{class:'row'},decks.map(x=>h('button',{class:'chip','aria-pressed':String(x.id===D.id),onclick:()=>{wd={deck:x.id,queue:null,flip:false};Words()}},`${x.name} · ${dueCount(x)}`))),
     area,
     h('section',{class:'sheet'},h('h3',{},'사전'),h('p',{class:'small muted'},'모든 덱의 단어를 한 번에 찾습니다. 입력이 없으면 일부만 보여요.'),dq,dl),
-    h('section',{class:'sheet'},h('h3',{},'주제로 내 단어장 만들기'),h('p',{class:'small muted'},'주제를 적으면 Claude가 내 난이도에 맞는 단어 10개를 골라 \'내 단어\' 덱에 넣어 줍니다. 비워 두면 설정한 목적에 맞춰 고릅니다.'),h('div',{class:'row'},h('div',{class:'grow'},topic),mk),st,
+    h('section',{class:'sheet'},h('h3',{},'주제로 내 단어장 만들기'),h('p',{class:'small muted'},'주제를 적으면 '+AIN+'가 내 난이도에 맞는 단어 10개를 골라 \'내 단어\' 덱에 넣어 줍니다. 비워 두면 설정한 목적에 맞춰 고릅니다.'),h('div',{class:'row'},h('div',{class:'grow'},topic),mk),st,
       S.custom.length>0&&h('div',{class:'row'},h('button',{class:'btn ghost small',id:'clr',onclick:e=>{const b=e.currentTarget;if(b.dataset.sure){S.custom=[];save();wd={deck:'toeic',queue:null,flip:false};Words()}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 내 단어를 모두 지워요'}}},'내 단어 비우기'))),
     aiNote());
 }
@@ -5326,7 +5794,7 @@ function Talk(){
     const set=t=>{if(role==='user'){b.textContent=t;return}const [r,f]=splitReply(t);b.textContent=r||'…';fbEl.hidden=!f;fbEl.textContent=f};
     set(text);log.append(row);row.scrollIntoView({block:'nearest'});return set};
   const started=chat.turns.length>0;
-  if(!started)log.append(h('div',{class:'sheet'},h('p',{},'상황과 수준을 고르고 시작을 누르면 Claude가 먼저 영어로 말을 겁니다.'),h('p',{class:'small muted'},'내가 답할 때마다 문장 교정이나 더 자연스러운 표현이 답변 아래에 붙습니다. 마이크 버튼이 보이면 말로 입력할 수도 있어요.')));
+  if(!started)log.append(h('div',{class:'sheet'},h('p',{},'상황과 수준을 고르고 시작을 누르면 '+AIN+'가 먼저 영어로 말을 겁니다.'),h('p',{class:'small muted'},'내가 답할 때마다 문장 교정이나 더 자연스러운 표현이 답변 아래에 붙습니다. 마이크 버튼이 보이면 말로 입력할 수도 있어요.')));
   else chat.turns.forEach((t,i)=>{if(i>0)addMsg(t.role,t.content)});
   const ta=h('textarea',{id:'talk-input',placeholder:'영어로 답해 보세요 (Enter로 보내기)',disabled:!started});
   const hint=h('p',{class:'partial'});
@@ -5387,7 +5855,7 @@ function illust(term,meaning){if(S.illust===false)return null;
   if(ILLF[term]){box.append(h('img',{alt:`${term}의 뜻을 나타낸 그림`,src:ILLF[term],loading:'lazy'}));return box}
   const show=svg=>box.replaceChildren(h('img',{alt:`${term}의 뜻을 나타낸 그림`,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}));
   if(ILL[term]){show(ILL[term]);return box}
-  if(!sample)return null;
+  if(!sample||WEB)return null;   // 웹앱은 하루 횟수가 정해져 있어 그림에는 쓰지 않는다
   box.textContent='그림 그리는 중…';
   (illBusy[term]||(illBusy[term]=illDraw(term,meaning).finally(()=>{delete illBusy[term]}))).then(show,()=>{box.hidden=true});
   return box}
