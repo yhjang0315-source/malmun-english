@@ -22,8 +22,6 @@
   const err = code => Object.assign(new Error(code), { code });
   const SERVER = 'https://unote-q7w3m8.yhjang0315.workers.dev';   // 계정 서버 주소. 비어 있으면 로그인해도 이 기기에만 저장한다
 
-  const AI_ON = false;   // 서버에 /ai 가 배포되면 켠다
-
   const makeMcp = () => SERVER ? {
     async callTool(_server, name, input) {
       let r;
@@ -38,7 +36,7 @@
 
   /* 답은 SSE로 조금씩 온다. 생각 과정(reasoning)은 버리고 본문만 모은다 */
   const makeSample = () => {
-    if (!SERVER || !AI_ON) return null;
+    if (!SERVER) return null;
     const ask = async (input, { signal, onText } = {}) => {
       let acct = ''; try { acct = JSON.parse(localStorage.getItem('malmun-acct')).id; } catch (e) {}
       let text = '', truncated = false, res;
