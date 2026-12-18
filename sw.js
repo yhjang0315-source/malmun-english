@@ -1,6 +1,6 @@
 /* 말문 English 웹앱: 오프라인 캐시.
  * 앱 화면(index.html)은 네트워크 우선(새 버전이 바로 반영), 그림·아이콘·글꼴은 캐시 우선. */
-const CACHE = 'malmun-v1';
+const CACHE = 'malmun-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
