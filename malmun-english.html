@@ -5596,6 +5596,8 @@ function Words(){
 
 /* talk */
 let chat={scn:'free',level:'중급',turns:[],busy:false,ctl:null};
+// 작은 모델은 대화가 길어지면 맨 앞의 형식 지시를 잊으므로 마지막 말에 다시 붙인다
+const REMIND='\n\n[Format reminder, not part of the conversation: after your English reply, add a line with only ---, then the Korean feedback on the message above. Check verb tense, subject-verb agreement, articles and prepositions. If anything is wrong, write "교정: " with the full corrected sentence and a short reason in Korean; otherwise write "좋아요:" with one natural alternative.]';
 function splitReply(t){const m=t.split(/\n\s*-{3,}\s*\n?/);return [m[0].trim(),(m[1]||'').trim()]}
 function Talk(){
   const log=h('div',{class:'log','aria-live':'polite'});
@@ -5612,7 +5614,7 @@ function Talk(){
   const ask=async()=>{
     chat.busy=true;send.disabled=true;stop.hidden=false;chat.ctl=new AbortController();
     const set=addMsg('assistant','생각하는 중…');
-    try{const r=await sample([{role:'user',content:rules()},...chat.turns.slice(-21)],{cache:false,modelTier:'quick',signal:chat.ctl.signal,onText:({text})=>set(text)});
+    try{const r=await sample([{role:'user',content:rules()},...chat.turns.slice(-21).map((t,i,a)=>i===a.length-1&&t.content!=='(start)'?{...t,content:t.content+REMIND}:t)],{cache:false,modelTier:'quick',signal:chat.ctl.signal,onText:({text})=>set(text)});
       chat.turns.push({role:'assistant',content:r.text})}
     catch(e){const m=aiError(e);if(e&&e.text&&e.code!=='refused'){chat.turns.push({role:'assistant',content:e.text});set(e.text)}else{set(m||'멈췄어요.');if(chat.turns.length&&chat.turns[chat.turns.length-1].role==='user'){const last=chat.turns.pop();if(chat.turns.length)ta.value=last.content}}if(m)toast(m)}
     finally{chat.busy=false;send.disabled=false;stop.hidden=true;if(!chat.turns.length)Talk()}
@@ -5640,7 +5642,7 @@ const KINDS=[['일상 문장','everyday sentences or a diary entry'],['업무 �
 function Write(){
   const ta=h('textarea',{id:'write-input',style:'min-height:180px',placeholder:'고치고 싶은 영어 글을 붙여 넣으세요. 한국어가 섞여 있어도 됩니다.\n예: I am work in marketing team since 3 years.'});
   const fb=feedbackBox(()=>{const a=ta.value.trim();if(a.length<3){toast('고칠 글을 먼저 적어 주세요.');return null}
-    return `A Korean learner wrote the text below as ${KINDS[wr.kind][1]}. Correct it.${who()}\n\nText:\n${a.slice(0,6000)}\n\nAnswer in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n【교정문】 the full corrected English text (translate any Korean parts into natural English)\n【바뀐 부분】 원문 → 교정 형식으로 중요한 것만 최대 6개, 각각 이유 한 줄\n【더 자연스러운 표현】 원어민이 쓸 만한 대안 1~2개와 뉘앙스 설명`},'첨삭 받기',()=>bump('wr'));
+    return `A Korean learner wrote the text below as ${KINDS[wr.kind][1]}. Correct it.${who()}\n\nText:\n${a.slice(0,6000)}\n\nAnswer in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n【교정문】 the full corrected English text (translate any Korean parts into natural English)\n【바뀐 부분】 중요한 것만 최대 6개. 한 줄에 하나씩 "원문 → 교정: 이유" 형식. 【교정문】에서 실제로 바꾼 것만 적고 같은 항목을 반복하지 말 것. 이유는 쉬운 한국어로 짧게, 확실한 문법 규칙만 쓸 것\n【더 자연스러운 표현】 원어민이 쓸 만한 대안 1~2개와 뉘앙스 설명`},'첨삭 받기',()=>bump('wr'));
   view.replaceChildren(
     h('section',{class:'sheet print'},
       h('h2',{},'영어 글 첨삭'),
