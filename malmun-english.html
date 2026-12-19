@@ -4884,8 +4884,21 @@ function planAll(){const ps=myGoals().map(plan),seen=new Set(),out=[];
 const view=$('#view');
 const allDecks=()=>S.custom.length?[...DECKS,{id:'custom',name:'내 단어',cards:S.custom}]:DECKS;
 const cid=(d,c)=>d.id+':'+c[0];
+/*@words*/
+const NEW_A_DAY=10,GAPS=[0,1,3,7,14,30,60];   // 단어장마다 하루에 처음 보는 단어 수, 맞힐 때마다 늘어나는 복습 간격(일)
+const nextCard=(p,ok,day,plus)=>{const box=ok?Math.min(((p||{}).box||0)+1,GAPS.length-1):0;return {box,due:plus(GAPS[box]),first:p?p.first:day}};
+const dueIds=(ids,cards,day)=>{const left=Math.max(0,NEW_A_DAY-ids.filter(id=>cards[id]&&cards[id].first===day).length);
+  return [...ids.filter(id=>cards[id]&&cards[id].due<=day),...ids.filter(id=>!cards[id]).slice(0,left)]};
+const spellKey=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const spellOk=(a,b)=>spellKey(a)===spellKey(b);
+const spellHint=t=>t.split(' ').map(w=>w.replace(/[\p{L}\p{N}]+/gu,x=>x[0]+'\u00a0_'.repeat(x.length-1))).join(' \u00a0\u00a0');
+const meanParts=m=>m.split(/[,;]/).map(x=>x.trim()).filter(Boolean);
+const wrongPicks=(c,pool)=>{const used=new Set(meanParts(c[1])),out=[];for(const x of pool){const p=meanParts(x[1]);if(p.some(y=>used.has(y)))continue;p.forEach(y=>used.add(y));out.push(x);if(out.length===3)break}return out};
+/*@end*/
 const isDue=id=>!S.cards[id]||S.cards[id].due<=today();
-const dueCount=d=>d.cards.filter(c=>isDue(cid(d,c))).length;
+const dueCards=d=>{const by=new Map(d.cards.map(c=>[cid(d,c),c]));return dueIds([...by.keys()],S.cards,today()).map(id=>by.get(id))};
+const dueCount=d=>dueCards(d).length;
+const gradeCard=(d,c,ok)=>{const id=cid(d,c);S.cards[id]=nextCard(S.cards[id],ok,today(),addDays)};
 
 function Home(){
   const d=S.days[today()]||{q:0,ok:0,w:0,t:0,wr:0};
@@ -4925,7 +4938,7 @@ function Home(){
     h('section',{class:'doors'},
       h('a',{class:'door',href:'#exam'},h('b',{},'시험 준비'),h('span',{class:'small muted'},'TOEIC · 토익스피킹 · OPIc · TOEFL · IELTS · TEPS')),
       h('a',{class:'door',href:'#lib'},h('b',{},'자료함'),h('span',{class:'small muted'},'문제지와 정리노트에 필기하고 PDF로 받기')),
-      h('a',{class:'door',href:'#words'},h('b',{},'단어장'),h('span',{class:'small muted'},`오늘 복습할 카드 ${due}장`)),
+      h('a',{class:'door',href:'#words'},h('b',{},'단어장'),h('span',{class:'small muted'},`오늘 볼 카드 ${due}장`)),
       h('a',{class:'door',href:'#talk'},h('b',{},'회화'),h('span',{class:'small muted'},'상황을 골라 '+AIN+'와 영어로 대화하고 바로 교정받기')),
       h('a',{class:'door',href:'#write'},h('b',{},'첨삭'),h('span',{class:'small muted'},'내가 쓴 영어 문장·이메일 고쳐 받기')),
       h('a',{class:'door',href:'#plan'},h('b',{},'공부 계획'),h('span',{class:'small muted'},S.plan?'오늘 할 일과 주차별 일정':'시험 날짜에 맞춰 일정 세우기')),
@@ -5587,13 +5600,48 @@ function drawReal(E,body){const F=E.id==='opic'?opicForm(opv.t,opv.lv):FORMS[E.i
 
 /* words */
 let wd={deck:'toeic',queue:null,flip:false};
+const QUIZ=[['mean','뜻 고르기'],['listen','듣고 맞히기'],['spell','철자 쓰기']];
+function startQuiz(D,kind,cards){
+  const seen=c=>S.cards[cid(D,c)]?0:1,others=allDecks().flatMap(d=>d===D?[]:d.cards);
+  const pick=cards||shuffle(D.cards).sort((a,b)=>seen(a)-seen(b)).slice(0,10);   // 공부한 단어부터, 모자라면 새 단어로 채운다
+  wd.quiz={D,kind,i:0,ans:null,miss:[],qs:shuffle(pick).map(c=>({c,opts:kind==='spell'?null:shuffle([c,...wrongPicks(c,[...shuffle(D.cards),...shuffle(others)])])}))};
+  Words();if(kind==='listen')say(wd.quiz.qs[0].c[0])}
+function drawQuiz(){
+  const z=wd.quiz,{D,kind}=z,q=z.qs[z.i],name=QUIZ.find(x=>x[0]===kind)[1],quit=()=>{wd.quiz=null;wd.queue=null;wd.flip=false;Words()};
+  if(!q){const n=z.qs.length,ok=n-z.miss.length;
+    view.replaceChildren(h('section',{class:'sheet'},h('span',{class:'label'},`${D.name} · ${name}`),h('p',{class:'qtext'},`${n}문제 중 ${ok}문제 정답`),
+      h('p',{class:'muted'},z.miss.length?'틀린 단어는 오늘 카드에 다시 나옵니다.':'전부 맞혔어요.'),
+      z.miss.map(c=>h('div',{class:'review'},h('div',{class:'row'},h('b',{class:'en grow'},c[0]),spk(c[0])),h('p',{class:'small'},c[1]),h('p',{class:'small muted'},c[2]))),
+      h('div',{class:'row'},z.miss.length>0&&h('button',{class:'btn',onclick:()=>startQuiz(D,kind,z.miss)},`틀린 단어만 다시 (${z.miss.length})`),
+        h('button',{class:'btn ghost',onclick:()=>startQuiz(D,kind)},'새 퀴즈'),h('button',{class:'btn ghost',onclick:quit},'단어장으로'))));return}
+  const c=q.c,done=z.ans!==null,right=done&&(kind==='spell'?spellOk(z.ans,c[0]):z.ans===c);
+  const answer=a=>{z.ans=a;const ok=kind==='spell'?spellOk(a,c[0]):a===c;
+    if(!ok)z.miss.push(c);
+    if(!ok||isDue(cid(D,c)))gradeCard(D,c,ok);   // 아직 복습일이 아닌 단어를 맞혔을 때는 간격을 더 늘리지 않는다
+    bump('w');Words();$('#quiz-next').focus()};
+  const next=()=>{z.i++;z.ans=null;Words();const n=z.qs[z.i];if(n&&kind==='listen')say(n.c[0])};
+  const inp=kind==='spell'&&!done&&h('input',{type:'text',id:'quiz-in','aria-label':'영어로 쓰기',placeholder:'영어로 쓰기',autocomplete:'off',autocapitalize:'off',autocorrect:'off',spellcheck:'false',maxlength:'80'});
+  view.replaceChildren(h('section',{class:'sheet'},
+    h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'label'},`${name} ${z.i+1} / ${z.qs.length}`),h('button',{class:'btn ghost small',onclick:quit},'그만하기')),
+    kind==='spell'?[h('p',{class:'qtext'},c[1]),!done&&h('p',{class:'en muted'},spellHint(c[0]))]
+      :h('div',{class:'row'},kind==='mean'||q.peek||done?h('p',{class:'qtext en'},c[0]):h('p',{class:'qtext'},'잘 듣고 뜻을 고르세요.'),spk(c[0],'다시 듣기')),
+    kind==='listen'&&!done&&!q.peek&&h('div',{class:'row'},h('button',{class:'btn ghost small',onclick:()=>{q.peek=true;Words()}},'소리가 안 들려요. 글자로 보기')),
+    inp?h('form',{class:'stack',onsubmit:e=>{e.preventDefault();if(inp.value.trim())answer(inp.value.trim())}},inp,h('div',{class:'row'},h('button',{class:'btn',type:'submit'},'확인'),h('button',{class:'btn ghost',type:'button',onclick:()=>answer('')},'모르겠어요')))
+      :q.opts&&h('div',{class:'opts'},q.opts.map((o,i)=>h('button',{class:'opt'+(done&&o===c?' right':'')+(done&&o===z.ans&&!right?' wrong':''),disabled:done,onclick:()=>answer(o)},h('i',{},'ABCD'[i]),h('span',{},o[1])))),
+    done&&[h('p',{class:'verdict '+(right?'ok':'no')},right?'정답입니다':'오답입니다'),
+      kind==='spell'&&[!right&&z.ans&&h('p',{class:'small muted'},'내가 쓴 답: '+z.ans),h('div',{class:'row'},h('b',{class:'en'},c[0]),spk(c[0]))],
+      h('p',{class:'small'},c[2]),
+      h('div',{class:'row'},h('button',{class:'btn',id:'quiz-next',onclick:next},z.i+1<z.qs.length?'다음 단어':'결과 보기')),
+      ILLF[c[0]]&&illust(c[0],c[1])]));
+  if(inp)inp.focus()}
 function Words(){
+  if(wd.quiz)return drawQuiz();
   const decks=allDecks();const D=decks.find(x=>x.id===wd.deck)||decks[0];wd.deck=D.id;
-  if(!wd.queue)wd.queue=D.cards.filter(c=>isDue(cid(D,c)));
-  const c=wd.queue[0];const area=h('div',{class:'stack'});
-  if(!c){area.append(h('div',{class:'sheet'},h('p',{class:'qtext'},'이 덱은 오늘 복습을 마쳤어요.'),h('p',{class:'muted'},'맞힌 카드는 1일, 3일, 7일, 14일 간격으로 다시 나옵니다.'),h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{wd.queue=shuffle(D.cards);wd.flip=false;Words()}},'전체 다시 보기'))))}
+  if(!wd.queue)wd.queue=dueCards(D);
+  const c=wd.queue[0],more=D.cards.filter(c=>!S.cards[cid(D,c)]);const area=h('div',{class:'stack'});
+  if(!c){area.append(h('div',{class:'sheet'},h('p',{class:'qtext'},'이 단어장은 오늘 카드를 마쳤어요.'),h('p',{class:'muted'},`새 단어는 단어장마다 하루 ${NEW_A_DAY}장씩 나옵니다. 맞힌 카드는 1일, 3일, 7일, 14일, 30일, 60일 간격으로 다시 나옵니다.`),h('div',{class:'row'},more.length>0&&h('button',{class:'btn',onclick:()=>{wd.queue=more.slice(0,NEW_A_DAY);wd.flip=false;Words()}},`새 단어 더 하기 (${more.length}장 남음)`),h('button',{class:'btn',onclick:()=>{wd.queue=shuffle(D.cards);wd.flip=false;Words()}},'전체 다시 보기'))))}
   else{
-    const grade=ok=>{const id=cid(D,c),box=ok?Math.min(((S.cards[id]||{}).box||0)+1,4):0;S.cards[id]={box,due:addDays([0,1,3,7,14][box])};wd.queue.shift();if(!ok)wd.queue.push(c);wd.flip=false;bump('w');Words()};
+    const grade=ok=>{gradeCard(D,c,ok);wd.queue.shift();if(!ok)wd.queue.push(c);wd.flip=false;bump('w');Words()};
     area.append(
       h('p',{class:'small muted mono'},`남은 카드 ${wd.queue.length}장`),
       h('button',{class:'card',onclick:()=>{wd.flip=!wd.flip;Words()},'aria-label':'카드 뒤집기'},
@@ -5621,6 +5669,8 @@ function Words(){
   view.replaceChildren(
     h('div',{class:'row'},decks.map(x=>h('button',{class:'chip','aria-pressed':String(x.id===D.id),onclick:()=>{wd={deck:x.id,queue:null,flip:false};Words()}},`${x.name} · ${dueCount(x)}`))),
     area,
+    h('section',{class:'sheet'},h('h3',{},'단어 퀴즈'),h('p',{class:'small muted'},`${D.name} 단어장에서 공부한 단어부터 10개를 냅니다. 틀린 단어는 오늘 카드에 다시 나와요.`),
+      h('div',{class:'row'},QUIZ.map(([k,t])=>h('button',{class:'btn ghost'+(k==='listen'?' need-tts':''),onclick:()=>startQuiz(D,k)},t)))),
     h('section',{class:'sheet'},h('h3',{},'사전'),h('p',{class:'small muted'},'모든 덱의 단어를 한 번에 찾습니다. 입력이 없으면 일부만 보여요.'),dq,dl),
     h('section',{class:'sheet'},h('h3',{},'주제로 내 단어장 만들기'),h('p',{class:'small muted'},'주제를 적으면 '+AIN+'가 내 난이도에 맞는 단어 10개를 골라 \'내 단어\' 덱에 넣어 줍니다. 비워 두면 설정한 목적에 맞춰 고릅니다.'),h('div',{class:'row'},h('div',{class:'grow'},topic),mk),st,
       S.custom.length>0&&h('div',{class:'row'},h('button',{class:'btn ghost small',id:'clr',onclick:e=>{const b=e.currentTarget;if(b.dataset.sure){S.custom=[];save();wd={deck:'toeic',queue:null,flip:false};Words()}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 내 단어를 모두 지워요'}}},'내 단어 비우기'))),
@@ -5823,7 +5873,7 @@ function route(){const r=ROUTES[location.hash.slice(1)]?location.hash.slice(1):'
   if(dict&&dict.active())dict.stop().catch(()=>{});
   document.body.classList.toggle('paper',r==='paper');if(r!=='paper')pvTurn++;if(r!=='lib'&&r!=='paper')lib.exam=null;
   document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.tab===(r==='paper'?'lib':r);b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});scrollTo(0,0);
-  if(r==='words')wd.queue=null;
+  if(r==='words'){wd.queue=null;wd.quiz=null}
   if(r!=='exam')leaveMock();if(r!=='plan')pd=null;
   ROUTES[r]();}
 addEventListener('hashchange',route);
