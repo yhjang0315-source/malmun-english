@@ -1,4 +1,4 @@
-// 자가 점검: node web/check.mjs  (두 기기 기록 합치기, 단어 복습 간격과 퀴즈)
+// 자가 점검: node web/check.mjs  (기록 합치기와 백업, 단어 복습 간격과 퀴즈, 눌러 담기, 실전 시험 2회차)
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const src = fs.readFileSync(new URL('../malmun-english.html', import.meta.url), 'utf8');
@@ -27,4 +27,32 @@ assert.deepEqual(W.dueIds(ids, seen, '2026-01-02'), ['c0', 'c2', ...ids.slice(3,
 assert.ok(W.spellOk('its a deal', "It's a deal.")); assert.ok(W.spellOk('What a rip off', 'What a rip-off.')); assert.ok(!W.spellOk('', 'confirm')); assert.ok(!W.spellOk('confrim', 'confirm'));
 assert.ok(!W.spellHint('confirm').includes('onfirm'));
 assert.deepEqual(W.wrongPicks(['a', '구매하다; 구매'], [['b', '구매'], ['c', '예약'], ['d', '예약, 약속'], ['e', '점검'], ['f', '이전']]).map(x => x[0]), ['c', 'e', 'f']);
+
+const readBackup = new Function(src.split('/*@merge*/')[1].split('/*@end*/')[0] + ';return readBackup')();
+const pack = (state, ink) => JSON.stringify({ app: 'malmun-english', v: 1, state, ink });
+const good = { at: 5, days: { '2026-01-02': { q: 3, ok: 2 } }, cards: { 'toeic:deadline': { box: 2, due: '2026-01-05' } }, custom: [['clinic', '진료소', '']], plan: { exam: 'toeic', weeks: 8, mins: 30, days: [1, 2], start: '2026-01-01' }, sheets: { q1: { id: 'q1', kind: 'q', exam: 'toeic', title: 't', at: 3, ans: {}, qs: [['t1', [2, 0, 1, 3]]] } } };
+const ink = { q1: { at: 3, pages: { 0: [{ t: 'pen', c: '#000000', w: 9, p: [1, 2] }] } } };
+assert.deepEqual(readBackup(pack(good, ink)), { state: good, ink });
+for (const t of ['', 'x', '[]', '{}', '{"app":"other","state":{}}', '{"app":"malmun-english"}']) assert.equal(readBackup(t), null);
+const junk = readBackup('{"app":"malmun-english","state":{"days":{"__proto__":{"q":1},"x":{"q":1},"2026-01-01":{"q":"9"}},"cards":{"a":null},"custom":[["a"],[1,2,3]],"exams":[{"at":"2026-01-01","n":0,"ok":0}],"sheets":{"a":{"id":"b","at":1,"del":true}},"customAccent":"red;x","plan":{"days":[9]},"evil":1},"ink":{"a":{"at":1,"pages":{}}}}');
+assert.deepEqual(junk, { state: { at: 0, days: {}, cards: {}, custom: [], exams: [], sheets: {} }, ink: {} });
+
+const T = new Function(src.split('/*@tap*/')[1].split('/*@end*/')[0] + ';return {wordAt,wordForms}')();
+const txt = 'We met Dr. Lee. The shipment wasn\'t late! It arrived early.';
+assert.deepEqual(T.wordAt(txt, txt.indexOf('ship') + 2), { w: 'shipment', ex: 'The shipment wasn\'t late!' });
+assert.equal(T.wordAt(txt, 3).ex, 'We met Dr. Lee.'); assert.equal(T.wordAt('Ms. Park is in.\nOK', 5).ex, 'Ms. Park is in.');
+assert.equal(T.wordAt(txt, txt.indexOf('wasn') + 1).w, 'wasn\'t'); assert.equal(T.wordAt('한글만 있어요', 2), null);
+for (const [a, b] of [['shipped', 'ship'], ['companies', 'company'], ['reimbursed', 'reimburse'], ['Deadlines', 'deadline']]) assert.ok(T.wordForms(a).includes(b), a);
+
+// 2회차는 1회차와 영역·파트·문항 수·보기 수가 같아야 한다
+const X = new Function(src.split('/* ---------- 실전 시험: 문제')[1].replace(/^[\s\S]*?\*\//, '').split('/* OPIc: 설문')[0] + ';return {FORMS,FORMS2,form2}')();
+const shape = f => f.secs.map(s => s.parts.map(p => p.bank ? 'bank' : p.items.map(i => i.qs ? i.qs.map(q => q.c ? q.c.length : q.w ? 'w' : 't') : i.cloze ? i.cloze.split('{').length : 'open')));
+for (const id of Object.keys(X.FORMS).filter(x => x !== 'opic')) {
+  const two = X.form2(id); assert.deepEqual(shape(two), shape(X.FORMS[id]), id);
+  for (const p of two.secs.flatMap(s => s.parts)) for (const it of p.items || []) {
+    if (it.img != null) assert.ok(fs.existsSync(new URL(`../ill/${String(it.img).padStart(2, '0')}.webp`, import.meta.url)));
+    for (const q of it.qs || []) { assert.ok(q.e); if (q.c) { assert.equal(new Set(q.c).size, q.c.length); assert.ok((q.a || 0) < q.c.length); } }
+    if (!it.qs && !it.cloze && !it.rep && !it.read) assert.ok(it.model);
+  }
+}
 console.log('ok');
