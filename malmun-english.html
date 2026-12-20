@@ -65,7 +65,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .stat{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
 .stat.streak{background:var(--seal-soft);color:var(--seal)}
 .stat.xp{background:var(--gold-soft);color:var(--gold-ink)}
-.stat svg{width:14px;height:14px}
+.stat :is(svg,.gi){width:14px;height:14px}
 
 /* ---------- daily goal ---------- */
 .goal{margin:16px 18px 0;padding:14px 16px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow)}
@@ -90,7 +90,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 .node:nth-child(3){transform:translateX(52px)}
 .node button{width:72px;height:72px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow),inset 0 -5px 0 var(--line);display:grid;place-items:center;transition:transform .15s}
 .node button:active{transform:translateY(3px);box-shadow:var(--shadow)}
-.node button svg{width:30px;height:30px}
+.node button :is(svg,.gi){width:30px;height:30px}
 .node.done button{background:var(--ok);box-shadow:var(--shadow),inset 0 -5px 0 var(--ok-deep);color:#fff}
 .node.perfect button{background:var(--violet);box-shadow:var(--shadow),inset 0 -5px 0 var(--violet-deep);color:#fff}
 .node.perfect .label{color:var(--violet)}
@@ -108,7 +108,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;l
 /* ---------- tabs ---------- */
 .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--surface);border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
-.tabs button svg{width:24px;height:24px}
+.tabs button :is(svg,.gi){width:24px;height:24px}
 .tabs button.on{color:var(--accent)}
 
 /* ---------- glossary / review ---------- */
@@ -407,7 +407,7 @@ pre.code{margin:0 0 18px;padding:12px 14px;background:var(--surface2);border:1px
 .helped span{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--surface2)}
 /* ---------- summary notes ---------- */
 .note-open{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;padding:10px;border-radius:12px;background:var(--surface2);font-weight:700;font-size:14px;color:var(--ink)}
-.note-open svg{width:18px;height:18px;color:var(--accent)}
+.note-open :is(svg,.gi){width:18px;height:18px;color:var(--accent)}
 #s-note .lesson-top h2{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note-bar{padding:0 18px 12px;display:flex;flex-direction:column;gap:8px}
 .note-bar .row2 a{text-decoration:none}
@@ -563,7 +563,7 @@ pre.code{margin:0 0 18px;padding:12px 14px;background:var(--surface2);border:1px
 .sw { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; padding: 8px 4px; border-radius: 12px; }
 .sw:hover, .sw.on { background: var(--surface2); }
 .sw-dot { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); box-shadow: var(--shadow); position: relative; display: grid; place-items: center; color: var(--surface); flex: none; }
-.sw-dot svg { width: 18px; height: 18px; }
+.sw-dot :is(svg,.gi) { width: 18px; height: 18px; }
 .sw.on .sw-dot::after { content: "✓"; position: absolute; right: -5px; top: -5px; width: 19px; height: 19px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--surface); }
 .sw-name { font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.3; }
 .sw.on .sw-name { color: var(--ink); font-weight: 700; }
@@ -679,7 +679,7 @@ pre.code{margin:0 0 18px;padding:12px 14px;background:var(--surface2);border:1px
 :root[data-style="puppy"] .stat { border: 2px solid #161616; }
 :root[data-style="puppy"] .tabs { border-top: 3px solid #161616; }
 :root[data-style="puppy"] .tabs button.on { color: #161616; }
-:root[data-style="puppy"] .tabs button.on svg { background: #FFD43B; border-radius: 10px; box-shadow: 0 0 0 2px #161616; padding: 2px; }
+:root[data-style="puppy"] .tabs button.on :is(svg,.gi) { background: #FFD43B; border-radius: 10px; box-shadow: 0 0 0 2px #161616; padding: 2px; }
 
 :root[data-art="puppy"] #art-deco i:nth-child(1) { -webkit-mask-image: none; mask-image: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Ccircle%20cx%3D'20'%20cy%3D'20'%20r%3D'17'%20fill%3D'%23F39A3C'%20stroke%3D'%231B1B1B'%20stroke-width%3D'2.4'%2F%3E%3Cpath%20d%3D'M3%2020h34M20%203v34M8%208c6%206%206%2018%200%2024M32%208c-6%206-6%2018%200%2024'%20fill%3D'none'%20stroke%3D'%231B1B1B'%20stroke-width%3D'2'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }
 :root[data-art="puppy"] #art-deco i:nth-child(2) { -webkit-mask-image: none; mask-image: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2052%2036'%3E%3Cpath%20d%3D'M20%206h24a6%206%200%200%201%200%2012H33v4a12%2012%200%201%201-13-16z'%20fill%3D'%23F0C419'%20stroke%3D'%231B1B1B'%20stroke-width%3D'2.4'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'17'%20cy%3D'19'%20r%3D'5'%20fill%3D'%23fff'%20stroke%3D'%231B1B1B'%20stroke-width%3D'2.2'%2F%3E%3Cpath%20d%3D'M44%208V4'%20stroke%3D'%231B1B1B'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }
@@ -787,7 +787,7 @@ pre.code{margin:0 0 18px;padding:12px 14px;background:var(--surface2);border:1px
 :root[data-style="cloud"] .bar i { background: linear-gradient(90deg, #A8D8F7, #6CB3E6); }
 :root[data-style="cloud"] .bar.gold i { background: linear-gradient(90deg, #F7DDB6, #C98B4E); }
 :root[data-style="cloud"] .tabs button.on { color: var(--accent-deep); }
-:root[data-style="cloud"] .tabs button.on svg { background: #E2F2FE; border-radius: 12px; padding: 2px; box-shadow: 0 0 0 2px #fff; }
+:root[data-style="cloud"] .tabs button.on :is(svg,.gi) { background: #E2F2FE; border-radius: 12px; padding: 2px; box-shadow: 0 0 0 2px #fff; }
 
 :root[data-art="cloud"] #art-deco i:nth-child(1) { -webkit-mask-image: none; mask-image: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2044'%3E%3Cdefs%3E%3Cfilter%20id%3D'a'%20x%3D'-25%25'%20y%3D'-25%25'%20width%3D'150%25'%20height%3D'150%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.7'%20numOctaves%3D'2'%20seed%3D'9'%20result%3D't'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20in2%3D't'%20scale%3D'2'%20xChannelSelector%3D'R'%20yChannelSelector%3D'G'%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D'url(%23a)'%3E%3Cpath%20d%3D'M16%2038a11%2011%200%200%201-1-22%2014%2014%200%200%201%2026-4%2011%2011%200%200%201%2015%2010%209%209%200%200%201-2%2016z'%20fill%3D'%23fff'%20stroke%3D'%23C9E6F8'%20stroke-width%3D'2.6'%20stroke-linejoin%3D'round'%2F%3E%3Cg%20fill%3D'%23F9B8CE'%20opacity%3D'.75'%3E%3Cellipse%20cx%3D'20'%20cy%3D'27'%20rx%3D'4.5'%20ry%3D'3'%2F%3E%3Cellipse%20cx%3D'44'%20cy%3D'27'%20rx%3D'4.5'%20ry%3D'3'%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / contain no-repeat; }
 :root[data-art="cloud"] #art-deco i:nth-child(2) { -webkit-mask-image: none; mask-image: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2046%2046'%3E%3Cdefs%3E%3Cfilter%20id%3D'b'%20x%3D'-25%25'%20y%3D'-25%25'%20width%3D'150%25'%20height%3D'150%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.7'%20numOctaves%3D'2'%20seed%3D'9'%20result%3D't'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20in2%3D't'%20scale%3D'2'%20xChannelSelector%3D'R'%20yChannelSelector%3D'G'%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D'url(%23b)'%3E%3Ccircle%20cx%3D'23'%20cy%3D'23'%20r%3D'19'%20fill%3D'%23F8E3C4'%20stroke%3D'%23DDB183'%20stroke-width%3D'2.6'%2F%3E%3Cpath%20d%3D'M23%2023m-2%200a2%202%200%201%201%204%200a5.5%205.5%200%201%201-11%200a9%209%200%201%201%2018%200a12.5%2012.5%200%201%201-25%200'%20fill%3D'none'%20stroke%3D'%23D19A66'%20stroke-width%3D'2.8'%20stroke-linecap%3D'round'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / contain no-repeat; }
@@ -1322,7 +1322,7 @@ pre.code{margin:0 0 18px;padding:12px 14px;background:var(--surface2);border:1px
   color: #fff; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%20200'%3E%20%3Cdefs%3E%20%3Cfilter%20id%3D'rel'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.045'%20numOctaves%3D'5'%20seed%3D'8'%20result%3D'n'%2F%3E%20%3CfeDiffuseLighting%20in%3D'n'%20surfaceScale%3D'2.6'%20lighting-color%3D'%23f2f0ea'%20result%3D'l'%3E%3CfeDistantLight%20azimuth%3D'225'%20elevation%3D'52'%2F%3E%3C%2FfeDiffuseLighting%3E%20%3CfeComposite%20in%3D'l'%20in2%3D'SourceGraphic'%20operator%3D'in'%2F%3E%3C%2Ffilter%3E%20%3Cfilter%20id%3D'mare'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.012'%20numOctaves%3D'4'%20seed%3D'40'%2F%3E%20%3CfeColorMatrix%20type%3D'matrix'%20values%3D'0%200%200%200%20.32%20%200%200%200%200%20.32%20%200%200%200%200%20.36%20%208%200%200%200%20-4.6'%2F%3E%3C%2Ffilter%3E%20%3ClinearGradient%20id%3D'cr'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%234e4c54'%20stop-opacity%3D'.7'%2F%3E%3Cstop%20offset%3D'.55'%20stop-color%3D'%238d8a90'%20stop-opacity%3D'.3'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23f4f2ec'%20stop-opacity%3D'.55'%2F%3E%3C%2FlinearGradient%3E%20%3ClinearGradient%20id%3D'crim'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%233c3a40'%20stop-opacity%3D'.45'%2F%3E%3Cstop%20offset%3D'.5'%20stop-color%3D'%23fbfaf6'%20stop-opacity%3D'.1'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23fbfaf6'%20stop-opacity%3D'.7'%2F%3E%3C%2FlinearGradient%3E%20%3CclipPath%20id%3D'c'%3E%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D'night'%20x1%3D'.12'%20y1%3D'.08'%20x2%3D'.94'%20y2%3D'.96'%3E%3Cstop%20offset%3D'.42'%20stop-color%3D'%23000'%20stop-opacity%3D'0'%2F%3E%3Cstop%20offset%3D'.66'%20stop-color%3D'%23000'%20stop-opacity%3D'.42'%2F%3E%3Cstop%20offset%3D'.84'%20stop-color%3D'%23000'%20stop-opacity%3D'.78'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23000'%20stop-opacity%3D'.92'%2F%3E%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D'sh'%20cx%3D'30%25'%20cy%3D'28%25'%20r%3D'92%25'%3E%20%3Cstop%20offset%3D'0'%20stop-color%3D'%23fff'%20stop-opacity%3D'.2'%2F%3E%20%3Cstop%20offset%3D'.28'%20stop-color%3D'%23fff'%20stop-opacity%3D'0'%2F%3E%20%3Cstop%20offset%3D'.48'%20stop-color%3D'%23000'%20stop-opacity%3D'.14'%2F%3E%20%3Cstop%20offset%3D'.68'%20stop-color%3D'%23000'%20stop-opacity%3D'.58'%2F%3E%20%3Cstop%20offset%3D'.86'%20stop-color%3D'%23000'%20stop-opacity%3D'.86'%2F%3E%20%3Cstop%20offset%3D'1'%20stop-color%3D'%23000'%20stop-opacity%3D'.94'%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Cg%20clip-path%3D'url(%23c)'%3E%20%3Crect%20width%3D'200'%20height%3D'200'%20fill%3D'%23b9b7b2'%20filter%3D'url(%23rel)'%2F%3E%20%3Crect%20width%3D'200'%20height%3D'200'%20filter%3D'url(%23mare)'%20opacity%3D'.75'%2F%3E%20%3Ccircle%20cx%3D'70'%20cy%3D'72'%20r%3D'14'%20fill%3D'url(%23cr)'%2F%3E%3Ccircle%20cx%3D'70'%20cy%3D'72'%20r%3D'14'%20fill%3D'none'%20stroke%3D'url(%23crim)'%20stroke-width%3D'2.3'%2F%3E%3Ccircle%20cx%3D'124'%20cy%3D'58'%20r%3D'9'%20fill%3D'url(%23cr)'%2F%3E%3Ccircle%20cx%3D'124'%20cy%3D'58'%20r%3D'9'%20fill%3D'none'%20stroke%3D'url(%23crim)'%20stroke-width%3D'1.5'%2F%3E%3Ccircle%20cx%3D'118'%20cy%3D'120'%20r%3D'18'%20fill%3D'url(%23cr)'%2F%3E%3Ccircle%20cx%3D'118'%20cy%3D'120'%20r%3D'18'%20fill%3D'none'%20stroke%3D'url(%23crim)'%20stroke-width%3D'3.0'%2F%3E%3Ccircle%20cx%3D'60'%20cy%3D'132'%20r%3D'10'%20fill%3D'url(%23cr)'%2F%3E%3Ccircle%20cx%3D'60'%20cy%3D'132'%20r%3D'10'%20fill%3D'none'%20stroke%3D'url(%23crim)'%20stroke-width%3D'1.7'%2F%3E%3Ccircle%20cx%3D'148'%20cy%3D'96'%20r%3D'7'%20fill%3D'url(%23cr)'%2F%3E%3Ccircle%20cx%3D'148'%20cy%3D'96'%20r%3D'7'%20fill%3D'none'%20stroke%3D'url(%23crim)'%20stroke-width%3D'1.2'%2F%3E%3Ccircle%20cx%3D'92'%20cy%3D'104'%20r%3D'6'%20fill%3D'url(%23cr)'%2F%3E%3Ccircle%20cx%3D'92'%20cy%3D'104'%20r%3D'6'%20fill%3D'none'%20stroke%3D'url(%23crim)'%20stroke-width%3D'1.0'%2F%3E%3Ccircle%20cx%3D'138'%20cy%3D'150'%20r%3D'8'%20fill%3D'url(%23cr)'%2F%3E%3Ccircle%20cx%3D'138'%20cy%3D'150'%20r%3D'8'%20fill%3D'none'%20stroke%3D'url(%23crim)'%20stroke-width%3D'1.3'%2F%3E%20%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%20fill%3D'url(%23sh)'%2F%3E%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%20fill%3D'url(%23night)'%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E") center / 112% no-repeat; background-color: transparent;
   box-shadow: 0 0 18px rgba(220,218,212,.28);
 }
-:root[data-art="space"] .node button svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(0,0,0,.6)); }
+:root[data-art="space"] .node button :is(svg,.gi) { filter: drop-shadow(0 1px 2px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(0,0,0,.6)); }
 :root[data-art="space"] .node.done button { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%20200'%3E%20%3Cdefs%3E%20%3CradialGradient%20id%3D'oc'%20cx%3D'38%25'%20cy%3D'36%25'%20r%3D'72%25'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%233f8fd8'%2F%3E%3Cstop%20offset%3D'.6'%20stop-color%3D'%231b4f9a'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%230b2458'%2F%3E%3C%2FradialGradient%3E%20%3Cfilter%20id%3D'land'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.014'%20numOctaves%3D'5'%20seed%3D'12'%2F%3E%20%3CfeColorMatrix%20type%3D'matrix'%20values%3D'0%200%200%200%20.27%20%200%200%200%200%20.43%20%200%200%200%200%20.19%20%2011%200%200%200%20-5.9'%2F%3E%3C%2Ffilter%3E%20%3Cfilter%20id%3D'desert'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.02'%20numOctaves%3D'4'%20seed%3D'31'%2F%3E%20%3CfeColorMatrix%20type%3D'matrix'%20values%3D'0%200%200%200%20.62%20%200%200%200%200%20.5%20%200%200%200%200%20.3%20%200%2012%200%200%20-7.4'%2F%3E%3C%2Ffilter%3E%20%3Cfilter%20id%3D'cl'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.018%20.05'%20numOctaves%3D'4'%20seed%3D'5'%2F%3E%20%3CfeColorMatrix%20type%3D'matrix'%20values%3D'0%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200%201%20%200%200%205%200%20-2.55'%2F%3E%3C%2Ffilter%3E%20%3CclipPath%20id%3D'c'%3E%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D'night'%20x1%3D'.12'%20y1%3D'.08'%20x2%3D'.94'%20y2%3D'.96'%3E%3Cstop%20offset%3D'.42'%20stop-color%3D'%23000'%20stop-opacity%3D'0'%2F%3E%3Cstop%20offset%3D'.66'%20stop-color%3D'%23000'%20stop-opacity%3D'.42'%2F%3E%3Cstop%20offset%3D'.84'%20stop-color%3D'%23000'%20stop-opacity%3D'.78'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23000'%20stop-opacity%3D'.92'%2F%3E%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D'sh'%20cx%3D'30%25'%20cy%3D'28%25'%20r%3D'92%25'%3E%20%3Cstop%20offset%3D'0'%20stop-color%3D'%23fff'%20stop-opacity%3D'.2'%2F%3E%20%3Cstop%20offset%3D'.28'%20stop-color%3D'%23fff'%20stop-opacity%3D'0'%2F%3E%20%3Cstop%20offset%3D'.48'%20stop-color%3D'%23000'%20stop-opacity%3D'.14'%2F%3E%20%3Cstop%20offset%3D'.68'%20stop-color%3D'%23000'%20stop-opacity%3D'.58'%2F%3E%20%3Cstop%20offset%3D'.86'%20stop-color%3D'%23000'%20stop-opacity%3D'.86'%2F%3E%20%3Cstop%20offset%3D'1'%20stop-color%3D'%23000'%20stop-opacity%3D'.94'%2F%3E%20%3C%2FradialGradient%3E%20%3CradialGradient%20id%3D'atm'%20r%3D'50%25'%3E%3Cstop%20offset%3D'.88'%20stop-color%3D'%236fb6ff'%20stop-opacity%3D'0'%2F%3E%3Cstop%20offset%3D'.915'%20stop-color%3D'%239fd0ff'%20stop-opacity%3D'.4'%2F%3E%3Cstop%20offset%3D'.97'%20stop-color%3D'%239fd0ff'%20stop-opacity%3D'0'%2F%3E%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'100'%20fill%3D'url(%23atm)'%2F%3E%20%3Cg%20clip-path%3D'url(%23c)'%3E%20%3Crect%20width%3D'200'%20height%3D'200'%20fill%3D'url(%23oc)'%2F%3E%20%3Crect%20width%3D'200'%20height%3D'200'%20filter%3D'url(%23land)'%2F%3E%20%3Crect%20width%3D'200'%20height%3D'200'%20filter%3D'url(%23desert)'%20opacity%3D'.8'%2F%3E%20%3Crect%20width%3D'200'%20height%3D'200'%20filter%3D'url(%23cl)'%20opacity%3D'.85'%2F%3E%20%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%20fill%3D'url(%23sh)'%2F%3E%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%20fill%3D'url(%23night)'%2F%3E%20%3C%2Fg%3E%20%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%20fill%3D'none'%20stroke%3D'%23bfe0ff'%20stroke-opacity%3D'.3'%20stroke-width%3D'.8'%2F%3E%20%3C%2Fsvg%3E") center / 112% no-repeat; box-shadow: 0 0 22px rgba(110,180,255,.45); }
 :root[data-art="space"] .node.perfect button { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%20200'%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D'b'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23c9a47e'%2F%3E%3Cstop%20offset%3D'.07'%20stop-color%3D'%23e6d3b6'%2F%3E%3Cstop%20offset%3D'.12'%20stop-color%3D'%23a8764c'%2F%3E%3Cstop%20offset%3D'.17'%20stop-color%3D'%23ecdfc8'%2F%3E%3Cstop%20offset%3D'.23'%20stop-color%3D'%23c29066'%2F%3E%3Cstop%20offset%3D'.3'%20stop-color%3D'%23f1e6d2'%2F%3E%3Cstop%20offset%3D'.36'%20stop-color%3D'%23b98458'%2F%3E%3Cstop%20offset%3D'.42'%20stop-color%3D'%238c5a38'%2F%3E%3Cstop%20offset%3D'.47'%20stop-color%3D'%23e9d7bc'%2F%3E%3Cstop%20offset%3D'.53'%20stop-color%3D'%23f3e9d6'%2F%3E%3Cstop%20offset%3D'.58'%20stop-color%3D'%23c7976b'%2F%3E%3Cstop%20offset%3D'.64'%20stop-color%3D'%23e4ceae'%2F%3E%3Cstop%20offset%3D'.7'%20stop-color%3D'%23a47048'%2F%3E%3Cstop%20offset%3D'.76'%20stop-color%3D'%23e8d6ba'%2F%3E%3Cstop%20offset%3D'.83'%20stop-color%3D'%23b98a60'%2F%3E%3Cstop%20offset%3D'.9'%20stop-color%3D'%23dcc4a2'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23a98260'%2F%3E%3C%2FlinearGradient%3E%20%3Cfilter%20id%3D'sw'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.012%20.06'%20numOctaves%3D'3'%20seed%3D'4'%20result%3D'n'%2F%3E%20%3CfeDisplacementMap%20in%3D'SourceGraphic'%20in2%3D'n'%20scale%3D'12'%20xChannelSelector%3D'R'%20yChannelSelector%3D'G'%2F%3E%3C%2Ffilter%3E%20%3Cfilter%20id%3D'tx'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.04%20.18'%20numOctaves%3D'3'%20seed%3D'9'%2F%3E%20%3CfeColorMatrix%20type%3D'matrix'%20values%3D'0%200%200%200%20.35%20%200%200%200%200%20.22%20%200%200%200%200%20.12%20%201.4%200%200%200%20-.62'%2F%3E%3C%2Ffilter%3E%20%3CradialGradient%20id%3D'grs'%20cx%3D'50%25'%20cy%3D'50%25'%20r%3D'50%25'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23b24a2c'%2F%3E%3Cstop%20offset%3D'.6'%20stop-color%3D'%23c8653f'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23e2b894'%20stop-opacity%3D'0'%2F%3E%3C%2FradialGradient%3E%20%3CclipPath%20id%3D'c'%3E%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D'night'%20x1%3D'.12'%20y1%3D'.08'%20x2%3D'.94'%20y2%3D'.96'%3E%3Cstop%20offset%3D'.42'%20stop-color%3D'%23000'%20stop-opacity%3D'0'%2F%3E%3Cstop%20offset%3D'.66'%20stop-color%3D'%23000'%20stop-opacity%3D'.42'%2F%3E%3Cstop%20offset%3D'.84'%20stop-color%3D'%23000'%20stop-opacity%3D'.78'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23000'%20stop-opacity%3D'.92'%2F%3E%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D'sh'%20cx%3D'30%25'%20cy%3D'28%25'%20r%3D'92%25'%3E%20%3Cstop%20offset%3D'0'%20stop-color%3D'%23fff'%20stop-opacity%3D'.2'%2F%3E%20%3Cstop%20offset%3D'.28'%20stop-color%3D'%23fff'%20stop-opacity%3D'0'%2F%3E%20%3Cstop%20offset%3D'.48'%20stop-color%3D'%23000'%20stop-opacity%3D'.14'%2F%3E%20%3Cstop%20offset%3D'.68'%20stop-color%3D'%23000'%20stop-opacity%3D'.58'%2F%3E%20%3Cstop%20offset%3D'.86'%20stop-color%3D'%23000'%20stop-opacity%3D'.86'%2F%3E%20%3Cstop%20offset%3D'1'%20stop-color%3D'%23000'%20stop-opacity%3D'.94'%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Cg%20clip-path%3D'url(%23c)'%3E%20%3Cg%20filter%3D'url(%23sw)'%3E%3Crect%20x%3D'-10'%20y%3D'-10'%20width%3D'220'%20height%3D'220'%20fill%3D'url(%23b)'%2F%3E%3C%2Fg%3E%20%3Crect%20width%3D'200'%20height%3D'200'%20filter%3D'url(%23tx)'%2F%3E%20%3Cellipse%20cx%3D'128'%20cy%3D'124'%20rx%3D'18'%20ry%3D'10'%20fill%3D'url(%23grs)'%2F%3E%20%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%20fill%3D'url(%23sh)'%2F%3E%3Ccircle%20cx%3D'100'%20cy%3D'100'%20r%3D'90'%20fill%3D'url(%23night)'%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E") center / 112% no-repeat; box-shadow: 0 0 0 2px rgba(255,214,140,.55), 0 0 28px rgba(255,200,120,.55); }
 :root[data-art="space"] .unit-head { box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 22%, transparent); }
@@ -2190,7 +2190,7 @@ pre.code{margin:0 0 18px;padding:12px 14px;background:var(--surface2);border:1px
 :root[data-art="palette"] .node.done button { background-image: url("img/blob-ochre.png") !important; filter: hue-rotate(75deg) saturate(.9); color: #fff; }
 :root[data-art="palette"] .node.perfect button { background-image: url("img/blob-red.png") !important; filter: hue-rotate(-60deg); color: #fff; }
 :root[data-art="palette"] .node.locked button { background-image: url("img/blob-brown.png") !important; filter: grayscale(.9) opacity(.75); color: #eee; }
-:root[data-art="palette"] .node button svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+:root[data-art="palette"] .node button :is(svg,.gi) { filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 :root[data-art="palette"] .node { filter: drop-shadow(0 6px 6px rgba(58,46,37,.28)); }
 /* 학습·시험대비 타일: 물감 사진을 뒤에 깔고 글씨는 어두운 띠 위에 */
 :root[data-art="palette"] .mode { background-image: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.35)), url("img/blob-ochre.png") !important; background-size: auto, cover !important; background-position: center, center 40% !important; background-blend-mode: normal !important; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
@@ -2280,7 +2280,7 @@ pre.code{margin:0 0 18px;padding:12px 14px;background:var(--surface2);border:1px
 :root[data-art="palette"] .node.done button { background-color: var(--ok) !important; color: #fff !important; }
 :root[data-art="palette"] .node.perfect button { background-color: var(--gold, #E0A82E) !important; color: #fff !important; }
 :root[data-art="palette"] .node.locked button { background-color: var(--surface2) !important; color: var(--lock) !important; background-blend-mode: overlay !important; }
-:root[data-art="palette"] .node button svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+:root[data-art="palette"] .node button :is(svg,.gi) { filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
 :root[data-art="palette"] .node { filter: none; }
 :root[data-art="palette"] .opt, :root[data-art="palette"] .search, :root[data-art="palette"] .chip { position: relative; border: none !important; box-shadow: none !important; background: color-mix(in srgb, var(--surface) 92%, transparent) !important; border-radius: 12px !important; }
 :root[data-art="palette"] .opt::after, :root[data-art="palette"] .search::after { content: "" !important; display: block !important; position: absolute; inset: -7px -9px -8px -8px; background: color-mix(in srgb, var(--accent) 85%, var(--ink)); -webkit-mask-box-image: url("img/pl-frame.png") 34% 22% 36% 22% / 16px 38px 16px 38px stretch; opacity: .9; pointer-events: none; z-index: 0; }
@@ -2864,7 +2864,7 @@ pre.code{margin:0 0 18px;padding:12px 14px;background:var(--surface2);border:1px
 :root:root[data-art="seodang"] .tabs::before { display: none !important; }
 :root:root[data-art="seodang"] .tabs button { color: #F3EAD7 !important; opacity: 1 !important; text-shadow: none !important; }
 :root:root[data-art="seodang"] .tabs button.on { color: #FFF8EE !important; background: rgba(162,53,42,.85) !important; border-radius: 3px; }
-:root:root[data-art="seodang"] .tabs button svg { color: inherit !important; }
+:root:root[data-art="seodang"] .tabs button :is(svg,.gi) { color: inherit !important; }
 /* 학습/시험대비 타일: 한지 + 문살, 고른 쪽은 주홍(학습)·쪽빛(시험대비) 굵은 테두리 */
 :root:root:root[data-art="seodang"] .mode { background-color: var(--surface) !important; background-image: linear-gradient(color-mix(in srgb, var(--sd-frame) 16%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--sd-frame) 16%, transparent) 1px, transparent 1px), url("img/sd-fiber.png") !important; background-size: 22px 22px, 22px 22px, 640px 640px !important; border: 2px solid var(--sd-frame) !important; border-radius: 2px !important; box-shadow: 0 2px 8px rgba(70,50,25,.12) !important; clip-path: none !important; --cbg: rgb(250,245,234); }
 :root:root:root[data-art="seodang"] .mode::before, :root:root:root[data-art="seodang"] .mode::after { display: none !important; }
@@ -3116,7 +3116,7 @@ button.st-cell { cursor: pointer; font: inherit; }
 @supports not (backdrop-filter: blur(4px)) { .topbar { background: var(--ground); } .tabs { background: var(--surface); } }
 /* ===== 아래 탭: 8개가 폰 폭에 들어가도록 ===== */
 .tabs button { font-size: 10.5px; letter-spacing: -.02em; }
-.tabs button svg { width: 22px; height: 22px; }
+.tabs button :is(svg,.gi) { width: 22px; height: 22px; }
 
 /* ===== 노트 모아보기 ===== */
 #notes-kind { margin: 6px 0 4px; }
@@ -3140,7 +3140,7 @@ button.st-cell { cursor: pointer; font: inherit; }
 .lesson-top .timer{font-size:13px;font-weight:700;color:var(--seal);font-variant-numeric:tabular-nums;background:var(--seal-soft);padding:3px 8px;border-radius:999px}
 button.brand{background:none;padding:0;text-align:left;cursor:pointer;color:inherit;min-width:0}
 button.brand:hover h1{text-decoration:underline;text-underline-offset:3px}
-.stat.report svg{width:14px;height:14px}
+.stat.report :is(svg,.gi){width:14px;height:14px}
 .home-left .picker{margin-inline:18px}
 .resume-card{margin:12px 18px 0;display:flex;flex-direction:column;gap:8px;border:2px dashed var(--accent)}
 .rs-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -3363,7 +3363,7 @@ button.brand:hover h1{text-decoration:underline;text-underline-offset:3px}
 .topbar .brand{flex-direction:row;align-items:center;gap:10px}
 .m-brandtxt{display:flex;flex-direction:column;align-items:flex-start}
 .m-mark{width:38px;height:38px;flex:none;display:block}
-.m-mark svg{width:100%;height:100%;display:block}
+.m-mark :is(svg,.gi){width:100%;height:100%;display:block}
 .m-mark.big{width:72px;height:72px}
 /* 단어·표현 그림 */
 .illust{display:grid;place-items:center;width:100%;max-width:340px;aspect-ratio:4/3;margin:0 auto;border-radius:12px;background:var(--surface2);font-size:12px;color:var(--muted);overflow:hidden}
@@ -3420,7 +3420,7 @@ textarea,input[type=text]{width:100%}
 textarea{min-height:110px;resize:vertical;line-height:1.6}
 summary{cursor:pointer;color:var(--accent);font-weight:600}
 .icon{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:36px;height:36px;display:inline-grid;place-items:center;padding:0;flex:none;color:var(--ink)}
-.icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon :is(svg,.gi){width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icon.live{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 body:not(.has-tts) .need-tts, body:not(.has-mic) .need-mic{display:none}
 .out{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--accent);padding:4px 0 4px 14px;font-size:15px}
@@ -3778,7 +3778,7 @@ mark{background:var(--gold-soft);color:var(--ink);padding:0 3px;border-radius:3p
 @media (max-width:480px){.lib-row{grid-template-columns:1fr}.lib-row .act{justify-content:flex-start}}
 .ink-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ink-b{min-width:38px;height:38px;padding:0 9px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;display:inline-grid;place-items:center}
-.ink-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ink-b :is(svg,.gi){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ink-b.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
 .ink-b i{width:20px;height:20px;border-radius:50%;display:block;border:1px solid rgba(128,128,128,.5)}
 @media (max-width:560px){.ink-bar{flex-wrap:nowrap;overflow-x:auto;min-width:0;flex:1 1 0;padding:2px}.ink-bar>*{flex:none}.pp-bar>.row{min-width:0}}
@@ -3887,6 +3887,23 @@ html.rt-on{overflow:hidden}
 .rt-plan{display:flex;flex-direction:column}.rt-plan div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.rt-plan span{color:var(--muted);white-space:nowrap}
 @media(max-width:420px){.rt-top{gap:8px;padding-left:12px;padding-right:12px}.rt-time{font-size:16px}.rt-foot{padding-left:12px;padding-right:12px}#rt .rt-btn{padding:9px 12px}}
 #toast{z-index:90}
+/* ===== WebGL 그림 (GL이 켜졌을 때만) ===== */
+#glbg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
+.glb #glbg{display:block}
+:where(.gi){width:24px;height:24px;fill:var(--gf,#000);stroke:var(--gk,none);stroke-width:var(--gw,1)}
+.gi{box-sizing:border-box}
+.gfx{position:fixed;z-index:95;pointer-events:none}
+:root:root:root:root:root.glb body{background-image:none!important}
+:root:root:root:root:root.glb :is(#app,.screen){background:transparent!important}
+:root:root:root:root:root.glb :is(body,#app)::before,:root:root:root:root:root.glb :is(body,#app)::after,:root:root:root:root:root.glb #art-deco{display:none!important}
+.gw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gl .bar,.gl .heatgrid,.gchart{position:relative}
+:root:root:root.gl .bar>i{background:none!important}
+.gl .heatgrid .heat{background:none!important;opacity:1}
+.gchart{aspect-ratio:600/260}.gchart span{position:absolute;transform:translate(-50%,-50%);font-size:13px;line-height:1;white-space:nowrap}
+:root:root:root .art-thumb.glt::before,:root:root:root .art-thumb.glt::after{display:none!important}
+@media(max-width:420px){.gchart span{font-size:10px}}
+@media print{#glbg,.gfx{display:none!important}}
 </style>
 
 <div class="app" id="app">
@@ -3915,6 +3932,322 @@ html.rt-on{overflow:hidden}
 <button id="stopbar" class="big-btn slim" hidden>읽기 멈추기</button>
 <div id="toast" class="toast" role="status" hidden></div>
 
+<script>/*@gl*/
+/* ===================== 그림: WebGL =====================
+배경(그림 테마 25종), 아이콘, 그래프, 진도 막대, 카드 뒤집기, 정답 효과를 셰이더로 그린다.
+글자와 입력칸은 HTML이다. WebGL2가 안 되거나 그림 파일을 못 읽으면 예전 CSS·SVG 그림이 그대로 보인다. */
+const GL=(()=>{
+const HEAD=`#version 300 es
+precision highp float;precision highp int;
+in vec2 v;out vec4 o;
+uniform vec2 R,XR;uniform float T,S;
+uniform vec3 G,C,I,A,M,OK,SE,GO,VI;uniform sampler2D X;
+float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec2 h2(vec2 p){return vec2(h1(p),h1(p+41.7));}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+17.1;a*=.5;}return s;}
+float fl(float d){return clamp(.5-d*S,0.,1.);}
+float st(float d,float w){return fl(abs(d)-w);}
+float sg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,e=b-a;return length(q-e*clamp(dot(q,e)/dot(e,e),0.,1.));}
+float bx(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
+mat2 ro(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+float star(vec2 p,float r){p.x=abs(p.x);float a=atan(p.x,-p.y),k=6.2831853/5.;a=abs(mod(a+k*.5,k)-k*.5);vec2 q=length(p)*vec2(sin(a),cos(a)),e=vec2(0,r),f=vec2(sin(k*.5),cos(k*.5))*r*.45;vec2 d=f-e;float s=d.x*(q.y-e.y)-d.y*(q.x-e.x);return sg(q,e,f)*(s>0.?1.:-1.);}
+float heart(vec2 p,float r){p=vec2(abs(p.x),-p.y)/r+vec2(0,.5);return r*(p.x+p.y>1.?length(p-vec2(.25,.75))-.35355:sqrt(min(dot(p-vec2(0,1),p-vec2(0,1)),dot(p-.5*max(p.x+p.y,0.),p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y));}
+vec4 cover(vec2 p){float k=max(R.x/XR.x,R.y/XR.y);vec2 u=(p-R*.5)/(XR*k)+.5;return texture(X,u);}
+`;
+/* 그림 테마마다 바탕 하나. p는 왼쪽 위가 0인 화면 좌표(px), T는 초 */
+const SC={
+none:`float n=fb(p/420.+vec2(T*.03,T*.02)),m=fb(p/300.-vec2(T*.02,-T*.025)+9.);vec3 c=mix(G,mix(G,A,.13),smoothstep(.42,.8,n));return mix(c,mix(G,C,.8),smoothstep(.45,.8,m)*.7);`,
+doodle:`vec3 c=mix(G,C,.45)*(1.-.05*fb(p/60.));vec2 w=p+vec2(ns(p/37.),ns(p/41.+5.))*2.5;
+ vec2 g=abs(mod(w,26.)-13.);c=mix(c,mix(G,A,.35),max(fl(abs(g.x-13.)-.4),fl(abs(g.y-13.)-.4))*.45);
+ c=mix(c,SE,st(w.x-34.,.6)*.4);
+ vec2 id=floor(p/128.),q=mod(p,128.)-64.;float r=h1(id+3.);q=ro((r-.5)*.8+sin(T*.6+r*9.)*.05)*(q-(h2(id)-.5)*36.);q+=(vec2(ns(p/9.+floor(T*2.)*7.),ns(p/9.+90.+floor(T*2.)*7.))-.5)*1.8;
+ int k=int(h1(id+8.)*8.);float s=17.+9.*h1(id+5.),d;
+ if(k==0)d=abs(star(q,s));else if(k==1)d=abs(heart(q,s*1.5));
+ else if(k==2){float a=atan(q.y,q.x),l=length(q);d=abs(mod(l-a*s*.05/.314,s*.2*1.57)-s*.157)+max(l-s,0.);}
+ else if(k==3){d=min(abs(length(q)-s),min(length(q-vec2(-.35,-.25)*s)-1.6,length(q-vec2(.35,-.25)*s)-1.6));float l=length(q-vec2(0,.05*s));if(q.y>.15*s)d=min(d,abs(l-.55*s));}
+ else if(k==4)d=min(sg(q,vec2(-s,s*.4),vec2(s,-s*.4)),min(sg(q,vec2(s,-s*.4),vec2(s*.4,-s*.5)),sg(q,vec2(s,-s*.4),vec2(s*.6,s*.15))));
+ else if(k==5)d=abs(min(min(length(q)-s*.6,length(q-vec2(s*.6,s*.2))-s*.45),length(q+vec2(s*.6,-s*.2))-s*.45));
+ else if(k==6)d=abs(bx(q,vec2(s*.8,s*.55)));else d=abs(q.y-sin(q.x*.35)*5.)+max(abs(q.x)-s,0.);
+ vec3 k3=k==0?GO:k==1?SE:k==4?VI:k==5?A:I;return mix(c,k3,fl(d-.9)*step(h1(id+1.),.8)*.5);`,
+palette:`vec2 w=p+vec2(fb(p/150.+T*.05),fb(p/150.-T*.05+7.))*14.-7.;vec4 t=cover(w);vec3 c=t.rgb+mix(vec3(1),G,.3)*(1.-t.a);float s=fb(p/90.+T*.03);return c+(.06*smoothstep(.55,.75,s));`,
+sticker:`float a=p.x/R.x*.6+p.y/R.y*.6+.15*sin(T*.15+p.x/R.x*3.);vec3 c=mix(vec3(.80,.72,.93),vec3(.98,.80,.88),smoothstep(0.,.5,a));c=mix(c,vec3(.75,.90,.86),smoothstep(.5,1.1,a));c=mix(c,G,.25);
+ vec2 q=mod(p+vec2(T*4.,T*3.),44.)-22.;return mix(c,vec3(1),fl(length(q)-2.6)*.4);`,
+pixel:`vec2 u=floor(p/4.)*4.;vec3 c=mix(G,C,.5);vec2 g=mod(u,48.);c=mix(c,mix(I,A,.4),step(min(g.x,g.y),1.)*.18);vec2 id=floor(p/48.);return mix(c,A,step(.96,h1(id+floor(T*.7)))*.12);`,
+graffiti:`vec3 t=cover(p).rgb;vec3 c=mix(t,vec3(.62,.60,.63),.35)*mix(vec3(1),G,.35);
+ for(int i=0;i<7;i++){float f=float(i);vec2 q=p-h2(vec2(f,3.))*R;float r=50.+80.*h1(vec2(f,7.)),a=atan(q.y,q.x),d=length(q)+18.*ns(vec2(a*2.5,f*9.));vec3 k=i%4==0?A:i%4==1?vec3(.91,.12,.55):i%4==2?vec3(.55,.75,.12):GO;
+  float m=smoothstep(r,r*.45,d)*(.75+.25*step(.35,h1(floor(p*1.2))));vec2 e=abs(vec2(mod(q.x+90.,26.)-13.,0));float dr=fl(e.x-1.8)*step(0.,q.y)*step(q.y,r*.7+50.*h1(vec2(floor((q.x+90.)/26.),f)))*step(abs(q.x),r*.5);
+  c=mix(c,k,max(m*.6,dr*.6));}return c*(1.-.35*length(p/R-.5));`,
+scifi:`vec3 c=mix(G,A,.05);vec2 q=p-R*vec2(.5,.62);float hz=step(0.,q.y);float z=q.y/(R.y*.38);vec2 w=vec2(q.x/(z+.12)/70.,1./(z+.12)*2.2+T*.35);vec2 f=abs(fract(w)-.5);
+ float ln=max(smoothstep(.46,.5,f.x),smoothstep(.44,.5,f.y));c=mix(c,A,hz*ln*.38*smoothstep(0.,.35,z));c=mix(c,A,exp(-abs(q.y)/26.)*.25);
+ vec2 s=mod(p,64.)-32.;c=mix(c,A,(1.-hz)*fl(min(bx(s,vec2(5,.5)),bx(s,vec2(.5,5))))*.28);
+ c+=A*.05*smoothstep(26.,0.,abs(p.y-mod(T*70.,R.y+200.)+100.));
+ vec2 r=p-vec2(R.x*.9,R.y*.3);float a=atan(r.y,r.x),l=length(r);c=mix(c,A,(st(l-62.,1.)*step(0.,sin(a*3.+T))+st(l-48.,2.5)*step(.2,sin(a*5.-T*1.4)))*.4);return c;`,
+code:`vec3 c=mix(G,C,.35);float L=24.,row=floor(p.y/L),y=mod(p.y,L)-L*.5;c=mix(c,G*.97,step(p.x,44.));c=mix(c,M,st(p.x-44.,.5)*.8);c=mix(c,I,fl(bx(vec2(p.x-30.,y),vec2(5.+2.*step(9.,row),3.5))-1.)*.18);
+ float ty=mod(floor(T*1.2),R.y/L+14.),x=62.+24.*floor(h1(vec2(row,2.))*4.);float bl=step(.14,h1(vec2(row,5.)));
+ for(int i=0;i<6;i++){float f=float(i),w=14.+70.*h1(vec2(row,f+9.));float on=row<ty?1.:row>ty?0.:step(p.x,62.+fract(T*1.2)*400.);vec3 k=h1(vec2(f,row))<.3?A:h1(vec2(f,row))<.5?VI:h1(vec2(f,row))<.7?OK:h1(vec2(f,row))<.85?GO:I;
+  c=mix(c,k,fl(bx(vec2(p.x-x-w*.5,y),vec2(w*.5,3.2))-2.)*bl*step(f,1.+h1(vec2(row,77.))*5.)*(.10+.22*on));x+=w+9.;}
+ if(row==ty)c=mix(c,A,.05+fl(bx(vec2(p.x-62.-fract(T*1.2)*400.,y),vec2(1,9)))*.8);
+ float mr=floor(p.y/5.),mxx=p.x-R.x+70.;if(mxx>0.){c=mix(c,G*.97,.6);c=mix(c,h1(vec2(mr,1.))<.5?A:GO,step(mxx,8.+50.*h1(vec2(mr,4.)))*step(mod(p.y,5.),2.6)*.28);}return c;`,
+seodang:`vec4 t=cover(p);vec3 c=t.rgb+vec3(.93,.885,.79)*(1.-t.a);float m=fb(vec2(p.x/260.-T*.05,p.y/80.+3.));float b=smoothstep(.2,.6,p.y/R.y)*smoothstep(1.02,.6,p.y/R.y);return mix(c,vec3(.94,.90,.81),smoothstep(.42,.75,m)*b*.75);`,
+blueprint:`vec3 c=mix(G,A,.16);vec2 g=abs(mod(p,20.)-10.),g2=abs(mod(p,100.)-50.);c=mix(c,C,max(fl(abs(g.x-10.)-.3),fl(abs(g.y-10.)-.3))*.35);c=mix(c,C,max(fl(abs(g2.x-50.)-.6),fl(abs(g2.y-50.)-.6))*.5);float m=0.;
+ for(int i=0;i<3;i++){float f=float(i),r=i==0?92.:i==1?58.:40.,n=i==0?23.:i==1?14.:10.;vec2 k=R*vec2(.86,.46)+(i==0?vec2(0):i==1?vec2(-118,-98):vec2(-92,108));vec2 q=ro(T*.12*(i==0?1.:-23./n)+f*.12)*(p-k);float a=atan(q.y,q.x),l=length(q);
+  m=max(m,st(l-r-5.*smoothstep(-.35,.35,cos(a*n)),.8));m=max(m,st(l-r*.72,.5));m=max(m,st(l-r*.2,.9));float s=abs(mod(a,1.2566)-.6283);m=max(m,st((l*sin(s))-r*.07,.5)*step(r*.22,l)*step(l,r*.72)*step(s,.7));vec2 e=abs(p-k);m=max(m,max(fl(e.x-.3)*step(e.y,r+18.),fl(e.y-.3)*step(e.x,r+18.))*step(.3,fract((p.x+p.y)/14.))*.7);}
+ vec2 q=p-vec2(R.x*.10,R.y*.62);m=max(m,st(bx(q,vec2(70,44)),.8));m=max(m,st(length(q)-26.,.7));m=max(m,st(sg(q,vec2(-70,64),vec2(70,64)),.5));m=max(m,fl(sg(q,vec2(-70,64),vec2(-60,60))-.5));m=max(m,fl(sg(q,vec2(70,64),vec2(60,68))-.5));
+ q=p-vec2(R.x-110.,R.y-104.);float b=bx(q,vec2(92,32));m=max(m,st(b,1.));m=max(m,step(b,0.)*max(fl(abs(abs(q.y)-11.)-.4),fl(abs(q.x-10.)-.4)));m=max(m,st(bx(p-R*.5,R*.5-6.),.8));return mix(c,A,m*.5);`,
+transit:`vec3 c=mix(G,C,.4);float rv=R.y*.34+46.*sin(p.x/190.)+14.*sin(p.x/70.);c=mix(c,vec3(.45,.68,.92),fl(abs(p.y-rv)-24.)*.28);c=mix(c,OK,smoothstep(.62,.66,fb(p/170.+4.))*.14);
+ for(int i=0;i<5;i++){float f=float(i);bool ve=i>2;vec2 q=ve?p.yx:p,Q=ve?R.yx:R;vec3 k=i==0?A:i==1?SE:i==2?OK:i==3?GO:VI;float y0=Q.y*(i==0?.14:i==1?.80:i==2?.52:i==3?.07:.93),x0=Q.x*(.25+.12*f),H=(i==0?60.:i==1?-70.:i==2?54.:i==3?44.:-52.);
+  float y=y0+sign(H)*clamp(q.x-x0,0.,abs(H)),sl=(q.x>x0&&q.x<x0+abs(H))?.707:1.,d=abs(q.y-y)*sl;c=mix(c,C,fl(d-5.5));c=mix(c,k,fl(d-3.6)*.62);
+  float sx=(floor(q.x/150.)+.5)*150.,sy=y0+sign(H)*clamp(sx-x0,0.,abs(H)),e=length(q-vec2(sx,sy));c=mix(c,C,fl(e-8.));c=mix(c,I,st(e-7.,1.2)*.6);
+  for(int j=0;j<4;j++){float tx=mod(T*38.*(i%2==0?1.:-1.)+f*260.-float(j)*17.,Q.x+160.)-80.,tt=y0+sign(H)*clamp(tx-x0,0.,abs(H));bool bd=tx>x0&&tx<x0+abs(H);vec2 u=q-vec2(tx,tt);if(bd)u=ro(sign(H)*-.785)*u;c=mix(c,k*.75,fl(bx(u,vec2(6.,4.5))-1.5));c=mix(c,C,fl(bx(u,vec2(3.,1.6)))*.9);}}return c;`,
+rain:`vec3 b=mix(vec3(.045,.055,.095),A,.06);vec3 c=b*(1.25-.5*p.y/R.y);float w=52.,id=floor(p.x/w),hh=R.y*(.22+.3*h1(vec2(id,1.)));if(p.y>R.y-hh){c=b*.75;vec2 q=vec2(mod(p.x,w),p.y),u=mod(q,vec2(13,17));float on=step(.62,h1(vec2(id*9.+floor(q.x/13.),floor(q.y/17.)+floor(T*.08+h1(floor(q/vec2(13,17))))))); c+=vec3(.95,.72,.35)*on*step(3.,u.x)*step(u.x,9.)*step(4.,u.y)*step(u.y,12.)*.22*step(4.,q.x)*step(q.x,48.);}
+ for(int i=0;i<10;i++){float f=float(i);vec2 k=vec2(h1(vec2(f,2.)),.35+.6*h1(vec2(f,4.)))*R+vec2(sin(T*.1+f)*16.,0);float r=20.+36.*h1(vec2(f,6.)),d=length(p-k);vec3 l=i%4==0?vec3(1,.75,.3):i%4==1?vec3(.75,.35,1):i%4==2?vec3(1,.35,.35):A;c+=l*(smoothstep(r,r-5.,d)*.13+smoothstep(r-5.,r,d)*smoothstep(r+3.,r,d)*.10);}
+ for(int j=0;j<2;j++){float s=j==0?62.:34.;vec2 u=vec2(p.x/s,p.y/(s*4.)-T*(j==0?.16:.28));float cx=floor(u.x);u.y+=h1(vec2(cx,j));vec2 q=fract(u)-vec2(.5+.3*(h1(vec2(cx,floor(u.y)))-.5),.8);q*=vec2(s,s*4.);float r=j==0?4.5:2.6,d=length(q);float tr=fl(abs(q.x)-r*.35)*step(q.y,0.)*smoothstep(-s*2.2,0.,q.y);c+=vec3(.6,.72,.85)*tr*.10;c=mix(c,vec3(.55,.68,.82)*(.5+.5*smoothstep(r,-r,q.y)),fl(d-r)*.55);c+=fl(length(q+r*.35)-r*.25)*.4;}
+ vec2 sid=floor(p/22.),sq=mod(p,22.)-11.-(h2(sid)-.5)*12.;c+=vec3(.6,.75,.9)*fl(length(sq)-1.6*h1(sid+2.))*.22;return c;`,
+pixelscape:`float P=6.;vec2 u=floor(p/P)*P;float ho=R.y-60.;float t=u.y/R.y;vec3 sk=mix(mix(G,A,.10),mix(G,GO,.16),floor(t*9.)/9.);vec3 c=sk;vec2 s=u-vec2(R.x*.84,R.y*.26);c=mix(c,GO,step(length(s),42.)*.9);float sa=atan(s.y,s.x);c=mix(c,GO,step(52.,length(s))*step(length(s),66.)*step(.72,cos(sa*8.+floor(T)*.39))*.7);
+ vec2 k=vec2(u.x+floor(T*6./P)*P,u.y);for(int i=0;i<3;i++){float f=float(i);vec2 q=vec2(mod(k.x*(.6+.3*f)+f*330.,620.)-310.,u.y-R.y*(.15+.13*f));q=floor(q/P)*P;float d=min(min(bx(q,vec2(54,9)),bx(q-vec2(-8,-12),vec2(30,9))),bx(q-vec2(14,-18),vec2(14,9)));c=mix(c,C,step(d,0.)*.95);}
+ float m1=ho-R.y*.20-abs(mod(u.x+80.,460.)-230.)*.62+R.y*.06;if(u.y>m1){c=mix(G,A,.28);if(u.y<m1+36.+12.*step(.5,h1(vec2(u.x,1.))))c=mix(C,G,.3);}
+ float m2=ho-120.-floor(ns(vec2(u.x/90.,3.))*60./P)*P;if(u.y>m2)c=mix(G,A,.5);
+ float m3=ho-58.-floor(ns(vec2(u.x/38.,8.))*34./P)*P-step(.5,mod(u.x/P,3.)/3.)*P;if(u.y>m3)c=mix(A,I,.25);
+ vec2 hq=vec2(mod(u.x,390.)-195.,u.y-(ho-32.));float hb=step(abs(hq.x),30.)*step(abs(hq.y),18.),rf=step(abs(hq.x),48.-(-hq.y-18.)*1.6*-1.-(-hq.y-18.)*3.2)*step(hq.y,-18.)*step(-42.,hq.y);c=mix(c,mix(A,I,.6),max(hb,rf));c=mix(c,GO,step(abs(abs(hq.x)-15.),5.)*step(abs(hq.y+2.),6.));
+ if(u.y>ho-16.)c=mix(mix(A,I,.5),A,step(.5,h1(u/P))*.3);return c;`,
+radar:`vec3 c=mix(G,A,.04);vec2 h=p/34.,r=vec2(1,1.7320508),a=mod(h,r)-r*.5,b=mod(h-r*.5,r)-r*.5,q=dot(a,a)<dot(b,b)?a:b;q=abs(q);float e=.5-max(q.x,dot(q,normalize(r)));c=mix(c,A,smoothstep(.035,.0,e)*.16);
+ vec2 z=p-vec2(R.x*.5,R.y*.58);float l=length(z),rr=min(max(R.x*.44,190.),R.y*.52),an=atan(z.y,z.x);for(int i=1;i<5;i++)c=mix(c,A,st(l-rr*float(i)/4.,.6)*.5);c=mix(c,A,max(fl(abs(z.x)-.4),fl(abs(z.y)-.4))*step(l,rr)*.35);
+ c=mix(c,A,step(rr,l)*step(l,rr+(abs(fract(an/6.2831853*12.+.5)-.5)<.04?14.:7.))*step(abs(fract(an/6.2831853*72.+.5)-.5)*l*.087,.9)*.5);
+ float sw=mod(an-T*.7,6.2831853)/6.2831853;c=mix(c,A,step(l,rr)*pow(sw,6.)*.42);
+ for(int i=0;i<6;i++){float f=float(i);float ba=h1(vec2(f,3.))*6.283,bl=rr*(.2+.7*h1(vec2(f,8.)));vec2 k=vec2(cos(ba),sin(ba))*bl;float ag=pow(mod(ba-T*.7,6.2831853)/6.2831853,3.);c=mix(c,SE,(fl(length(z-k)-3.5)+st(length(z-k)-9.*(1.6-ag),.6)*.6)*ag);}return c;`,
+chalk:`vec3 b=mix(vec3(.125,.17,.16),A,.05);vec3 c=b+.035*(fb(p/vec2(160.,30.))-.5)+.05*smoothstep(.5,.8,fb(p/240.+2.));float g=.35+.65*step(.32,h1(floor(p*1.3)))*(.6+.6*ns(p/2.5));vec2 w=p+(vec2(ns(p/13.),ns(p/13.+50.))-.5)*2.4;float m=0.;
+ vec2 q=w-vec2(R.x*.09,R.y*.30);m=max(m,fl(min(min(sg(q,vec2(-42,36),vec2(42,36)),sg(q,vec2(-42,36),vec2(-10,-38))),sg(q,vec2(-10,-38),vec2(42,36)))-1.3));m=max(m,st(length(q-vec2(-3,13))-20.,1.));
+ q=w-vec2(R.x*.90,R.y*.28);m=max(m,fl(min(abs(q.x)+max(abs(q.y)-46.,0.),abs(q.y)+max(abs(q.x)-60.,0.))-1.2));m=max(m,fl(abs(q.y+30.*sin(q.x*.1-T*.5))*.4-.6)*step(abs(q.x),56.));
+ q=w-vec2(R.x*.5,R.y-118.);vec2 t=q+vec2(120,0);m=max(m,fl(min(min(abs(t.x-12.),abs(t.x+12.))+max(abs(t.y)-34.,0.),min(abs(t.y-12.),abs(t.y+12.))+max(abs(t.x)-34.,0.))-1.1));m=max(m,st(length(t+24.)-7.,1.));m=max(m,st(length(t)-7.,1.));m=max(m,fl(min(sg(t,vec2(17,17),vec2(31,31)),sg(t,vec2(31,17),vec2(17,31)))-1.1));
+ t=q-vec2(10,0);m=max(m,fl(min(min(min(sg(t,vec2(-8,-34),vec2(-8,-10)),sg(t,vec2(8,-34),vec2(8,-10))),min(sg(t,vec2(-8,-10),vec2(-28,30)),sg(t,vec2(8,-10),vec2(28,30)))),min(sg(t,vec2(-28,30),vec2(28,30)),sg(t,vec2(-12,-34),vec2(12,-34))))-1.2));for(int i=0;i<3;i++){float f=float(i);m=max(m,st(length(t-vec2(f*8.-8.,22.-mod(T*9.+f*14.,40.)))-2.5-f,.8)*.8);}
+ t=q-vec2(135,0);m=max(m,st(star(t,32.),1.2));
+ c=mix(c,vec3(.93,.94,.90),m*g*.50);float e=min(min(p.x,R.x-p.x),min(p.y-54.,R.y-60.-p.y));vec3 wd=mix(vec3(.42,.26,.13),vec3(.55,.36,.19),fb(p/vec2(60.,6.)));return mix(c,wd,fl(e-10.));`,
+score:`vec3 c=mix(G,vec3(.97,.95,.89),.6)*(1.-.04*fb(p/50.));float H=150.,sy=floor(p.y/H),y=mod(p.y,H)-70.+5.*sin(p.x/160.+T*.35+sy);float m=0.;for(int i=-2;i<3;i++)m=max(m,fl(abs(y-float(i)*9.)-.45)*.55);
+ float w=58.,x=p.x+T*9.*(mod(sy,2.)<1.?1.:-1.)+sy*31.,id=floor(x/w),f=mod(x,w)-w*.5;float n=floor(h1(vec2(id,sy))*9.)-4.,k=h1(vec2(id+3.,sy)),ny=-n*4.5;vec2 q=vec2(f,y-ny);if(mod(id,5.)<.5){m=max(m,fl(abs(f)-.8)*step(abs(y),18.)*.8);}else{vec2 e=ro(.35)*q;float hd=(length(e*vec2(.72,1.))-4.4);m=max(m,k<.25?st(hd,1.1):fl(hd));float up=ny>0.?1.:-1.;m=max(m,fl(bx(q-vec2(5.2*up,-15.*up),vec2(.6,15.))));if(k>.6)m=max(m,fl(sg(q,vec2(5.2*up,-30.*up),vec2(5.2*up+9.,-19.*up))-1.3));}
+ c=mix(c,mix(I,A,.35),m*.42);return c;`,
+led:`vec3 b=mix(vec3(.02,.027,.03),A,.02);float P=8.;vec2 id=floor(p/P),q=mod(p,P)-P*.5;float d=fl(length(q)-2.7),hi=0.;vec3 k=A;float rows=floor(R.y/P),bt=rows-8.;float col=floor(id.x/2.);float lv=2.+9.*pow(ns(vec2(col*.35,T*2.2)),1.5)+4.*ns(vec2(col*1.7,T*4.));float up=bt-id.y;if(up>=0.&&up<lv&&mod(id.x,2.)<1.9){hi=.75;k=up>9.?SE:up>5.?GO:OK;}
+ float y0=bt-30.;vec2 u=vec2(mod(id.x+floor(T*9.),XR.x),id.y-y0);if(u.y>=0.&&u.y<XR.y){float t=texelFetch(X,ivec2(u),0).a;if(t>.45){hi=.8;k=A;}}
+ return b+k*d*(hi+.045)+k*hi*.10;`,
+aqua:`float t=p.y/R.y;vec3 s=mix(mix(C,vec3(.65,.88,.95),.5),mix(A,vec3(.25,.55,.70),.45),t*.75);vec3 c=mix(s,G,.28);vec2 w=p/90.+vec2(T*.12,T*.08);float a=ns(w+ns(w*1.3+T*.15)*1.6);c+=.11*pow(1.-abs(a*2.-1.),7.)*(1.2-t);float ry=p.x+p.y*.55;c+=.07*smoothstep(.55,.95,ns(vec2(ry/70.+T*.1,2.)))*(1.-t);
+ for(int i=0;i<11;i++){float f=float(i),di=i%2==0?1.:-1.,sz=.7+.8*h1(vec2(f,5.));vec2 k=vec2(mod(di*T*(12.+14.*h1(vec2(f,1.)))+h1(vec2(f,2.))*R.x*1.3,R.x+120.)-60.,R.y*(.14+.62*h1(vec2(f,3.)))+6.*sin(T+f));vec2 q=(p-k)/sz;q.x*=di;q.y+=sin(q.x*.12-T*5.+f)*1.6*smoothstep(12.,-20.,q.x);float b=length(q*vec2(.5,1.))-8.;float tl=max(abs(q.y)-(-q.x-13.)*.8,max(-q.x-25.,q.x+13.));vec3 fc=i%3==0?GO:i%3==1?mix(A,I,.3):SE;c=mix(c,fc,fl(min(b,tl))*.42);c=mix(c,C,fl(length(q-vec2(9,-2))-1.5)*.9);}
+ for(int i=0;i<14;i++){float f=float(i);vec2 k=vec2(h1(vec2(f,11.))*R.x+8.*sin(T*1.3+f),R.y-mod(T*(18.+16.*h1(vec2(f,12.)))+f*77.,R.y+40.));float r=3.+8.*h1(vec2(f,13.)),d=length(p-k);c=mix(c,vec3(1),(st(d-r,.8)*.5+fl(d-r)*.10+fl(length(p-k+r*.35)-r*.2)*.6));}
+ float sa=R.y-84.-10.*ns(vec2(p.x/120.,1.));for(int i=0;i<3;i++){float f=float(i),cw=86.+30.*f,ci=floor(p.x/cw),x0=(ci+.5+.5*(h1(vec2(ci,f))-.5))*cw,hh=70.+120.*h1(vec2(ci,f+4.)),yy=(sa+14.-p.y)/hh;if(yy>0.&&yy<1.){float sx=x0+sin(yy*5.+T*.9+ci+f)*11.*yy;c=mix(c,mix(OK,A,.35),fl(abs(p.x-sx)-(1.-yy)*6.*(.6+.4*sin(yy*26.)))*.45);}}
+ if(p.y>sa)c=mix(mix(vec3(.93,.84,.64),G,.25),vec3(.75,.63,.42),.25*step(.8,h1(floor(p/2.))));return c;`,
+stamp:`vec3 c=mix(G,vec3(.96,.94,.89),.55)*(1.-.05*fb(p/40.));vec2 lo=vec2(0,54),hi=vec2(R.x,R.y-60.);float e=min(min(p.x,R.x-p.x),min(p.y-lo.y,hi.y-p.y));float s=mod(p.x+p.y,48.);vec3 k=s<14.?SE:s>=24.&&s<38.?A:C;c=mix(c,k,fl(e-9.)*.9);
+ for(int i=0;i<3;i++){float f=float(i);vec2 k0=i==0?vec2(R.x*.91,R.y*.70):i==1?vec2(R.x*.08,R.y*.40):vec2(R.x*.84,R.y*.83);vec2 q=ro((i==0?.14:i==1?-.18:-.10)+.02*sin(T*.5+f))*(p-k0);vec2 b=vec2(36,45);float d=bx(q,b);vec2 pe=mod(q+5.,10.)-5.;float hole=min(abs(q.x)>b.x-5.?length(vec2(abs(q.x)-b.x,pe.y)):99.,abs(q.y)>b.y-5.?length(vec2(pe.x,abs(q.y)-b.y)):99.)-3.;d=max(d,-hole);c=mix(c,vec3(0),fl(d-3.)*.06);c=mix(c,C,fl(d));vec3 ic=i==0?A:i==1?SE:GO;vec2 j=q+vec2(0,4);float pic=fl(bx(j,vec2(27,31)));c=mix(c,mix(ic,C,.45),pic);if(i==0){c=mix(c,C,pic*fl(star(j,18.)));}else if(i==1){c=mix(c,C,pic*fl(heart(j,30.)));}else{c=mix(c,mix(ic,I,.35),pic*step(6.-abs(mod(j.x+12.,34.)-17.)*1.1+8.,j.y+6.));c=mix(c,C,pic*fl(length(j-vec2(12,-16))-6.));}}
+ vec2 q=ro(-.2)*(p-vec2(R.x*.80,R.y*.66));float r=length(q),ik=.4+.6*ns(p/5.);c=mix(c,I,(st(r-36.,1.)+st(r-25.,.7)+fl(bx(q,vec2(22,1.)))*.7)*ik*.4);if(q.x>38.&&q.x<130.)c=mix(c,I,st(mod(q.y+4.*sin(q.x*.14)+35.,14.)-7.,.8)*step(abs(q.y),30.)*ik*.36);
+ float pl=mod(T*26.,R.x+300.)-150.;vec2 a=ro(.12)*(p-vec2(pl,R.y*.22-pl*.06));c=mix(c,mix(A,I,.2),fl(min(max(abs(a.y)-(18.-a.x)*.22,max(-a.x-18.,a.x-18.)),99.))*.5);if(a.x<-22.&&a.x>-230.)c=mix(c,A,fl(abs(a.y)-.7)*step(.5,fract(a.x/12.))*.4);return c;`,
+news:`vec3 c=mix(G,vec3(.95,.94,.91),.6)*(1.-.05*fb(p/30.));float W=max(R.x/floor(R.x/176.+.5),120.),ci=floor(p.x/W),x=mod(p.x,W)-12.,cw=W-24.,y=p.y+ci*57.+T*3.,bi=floor(y/250.),by=mod(y,250.);float m=0.;if(h1(vec2(ci,bi))<.36&&by<120.){vec2 u=vec2(x,by);if(x>0.&&x<cw&&by>4.){vec2 g=ro(.785)*p/4.6,f=fract(g)-.5;float v0=fb(vec2(ci*9.+x/46.,bi*7.+by/46.))*1.25*(.6+.5*by/120.);m=fl((length(f)-v0*.62)*4.6)*.5;}}
+ else{float L=11.,r=floor(by/L),ly=mod(by,L);float hd=step(r,1.)+step(120./L,r)*step(r,121./L+1.);float w=cw*(h1(vec2(r,ci+bi*3.))<.16?.35+.5*h1(vec2(r,ci)):1.);m=step(0.,x)*step(x,hd>0.?cw*.8:w)*step(3.,ly)*step(ly,hd>0.?10.:5.6)*(hd>0.?.42:.17)*(.6+.4*step(.16,fract(x*.037+h1(vec2(r,ci)))));}
+ c=mix(c,I,m);c=mix(c,I,fl(abs(mod(p.x,W)-W+.5)-.5)*.25);return c;`,
+retroos:`vec3 c=mix(G,A,.22);vec2 u=floor(p/2.);c=mix(c,mix(G,C,.3),mod(u.x+u.y,2.)*.75);
+ for(int i=0;i<3;i++){float f=float(i);vec2 k=i==0?vec2(R.x-140.,R.y*.62):i==1?vec2(R.x-210.,R.y*.80):vec2(150.,R.y*.80),b=i==0?vec2(120,70):i==1?vec2(100,56):vec2(110,60);vec2 q=p-k;c=mix(c,I,fl(bx(q-3.,b))*.8);c=mix(c,C,fl(bx(q,b)));c=mix(c,I,st(bx(q,b),.9));float ty=q.y+b.y;if(bx(q,b)<0.){if(ty<18.){c=mix(c,I,step(mod(ty,4.),1.)*step(3.,ty)*step(abs(abs(q.x)-b.x*.65),b.x*.28)*.8);c=mix(c,I,st(bx(q+vec2(b.x-11.,b.y-9.),vec2(4.5)),.6));}c=mix(c,I,fl(abs(ty-18.)-.6));float r=floor((ty-26.)/11.);if(ty>26.&&ty<b.y*2.-10.)c=mix(c,I,step(-b.x+12.,q.x)*step(q.x,-b.x+12.+(b.x*1.5)*(.4+.6*h1(vec2(r,f))))*step(mod(ty-26.,11.),2.)*step(r,mod(T*1.2+f*3.,14.))*.55);}}
+ for(int i=0;i<4;i++){vec2 q=floor((p-vec2(34.,R.y*.42+float(i)*52.))/2.)*2.;float d=i==0?min(bx(q,vec2(14,9)),bx(q+vec2(7,11),vec2(6,3))):i==1?bx(q,vec2(10,13)):i==2?bx(q,vec2(12,12)):min(bx(q-vec2(0,2),vec2(9,11)),bx(q+vec2(0,12),vec2(12,1.5)));c=mix(c,C,fl(d));c=mix(c,I,st(d,1.1));if(i==1)c=mix(c,I,step(abs(q.x),6.)*step(mod(q.y+20.,6.),1.)*step(d,-2.));if(i==2)c=mix(c,I,fl(bx(q+vec2(0,6),vec2(6,4))));if(i==3)c=mix(c,I,step(mod(q.x+20.,6.),1.)*step(d,-3.)*step(-6.,q.y));}
+ vec2 q=p-vec2(R.x*.5+sin(T*.31)*R.x*.42,R.y*.72+cos(T*.23)*R.y*.13);q=floor(q/2.)*2.;float cu=max(max(-q.x,q.x-q.y),q.x*.9+q.y-22.);c=mix(c,C,fl(cu-2.));return mix(c,I,fl(cu));`,
+topo:`vec2 q=p/300.+vec2(T*.006,0);float h=fb(q)+.35*fb(q*.5+6.);float f=h*16.,w=max(fwidth(f),.0001);vec3 c=mix(mix(G,vec3(.62,.80,.86),.45),mix(G,A,.28),smoothstep(.3,.85,h));c=mix(c,mix(G,OK,.25),smoothstep(.62,.75,h)*.6);float e=abs(fract(f+.5)-.5)/w/S;c=mix(c,A,smoothstep(1.3,.3,e)*(mod(floor(f+.5),5.)<.5?.55:.26));
+ float ty=R.y*.70+60.*sin(p.x/130.)+26.*sin(p.x/47.);c=mix(c,SE,fl(abs(p.y-ty)*.75-1.5)*step(.45,fract(p.x/13.-T*.4))*.65);vec2 k=p-vec2(R.x-74.,R.y*.30);float l=length(k);vec2 n=ro(.12*sin(T*.8))*k;c=mix(c,C,fl(l-34.)*.75);c=mix(c,I,st(l-34.,.9)*.6);float nd=abs(n.x)*3.2+abs(n.y)-27.;c=mix(c,n.y<0.?SE:I,fl(nd*.3)*.8);vec2 g=abs(mod(p,180.)-90.);return mix(c,I,max(fl(abs(g.x-90.)-.3),fl(abs(g.y-90.)-.3))*.16);`,
+film:`vec3 c=mix(G,vec3(.90,.87,.82),.45)*(.94+.09*fb(p/3.))*(1.-.04*fb(p/90.));c+=vec3(.95,.45,.15)*.20*smoothstep(.45,.95,fb(p/R.x*2.2+vec2(T*.05,3.)))*smoothstep(.5,0.,min(p.x,R.x-p.x)/R.x);
+ for(int i=0;i<2;i++){float an=i==0?-.16:.30;vec2 k=i==0?vec2(R.x*.5,R.y*.66):vec2(R.x*.95,R.y*.5);vec2 q=ro(i==0?.16:1.32)*(p-k);q.x+=T*(i==0?7.:-5.);float d=abs(q.y)-52.;if(d<1.){vec3 s=vec3(.10,.08,.065);vec2 ho=vec2(mod(q.x,18.)-9.,abs(q.y)-43.);float hl=fl(bx(ho,vec2(4.2,3.))-1.2);float id=floor(q.x/92.);vec2 fr=vec2(mod(q.x,92.)-46.,q.y);float ff=fl(bx(fr,vec2(41,32)));float hz=fr.y-6.-12.*ns(vec2(fr.x/19.+id*7.,id));vec3 im=mix(mix(vec3(.96,.66,.32),vec3(.80,.36,.20),(fr.y+32.)/64.),vec3(.30,.14,.09),step(0.,hz));im=mix(im,vec3(1,.88,.6),fl(length(fr-vec2(20.*(h1(vec2(id,2.))-.5)*2.,-10))-7.));s=mix(s,im,ff);vec3 bg=c;c=mix(c,mix(s,bg,hl),fl(d)*.94);}}
+ for(int i=0;i<2;i++){vec2 k=i==0?vec2(R.x*.075,R.y*.74):vec2(R.x*.90,R.y*.78);vec2 q=ro((i==0?.16:-.12)+.015*sin(T*.7+float(i)))*(p-k);c=mix(c,vec3(0),fl(bx(q-4.,vec2(46,56))-3.)*.14);c=mix(c,vec3(.98,.97,.94),fl(bx(q,vec2(46,56))));vec2 j=q+vec2(0,9);float a=fl(bx(j,vec2(39,38)));float hh=j.y-8.-16.*ns(vec2(j.x/15.+float(i)*9.,4.));vec3 im=i==0?mix(vec3(.98,.72,.40),vec3(.75,.40,.32),j.y/60.+.5):mix(vec3(.35,.55,.80),vec3(.85,.80,.85),j.y/60.+.5);im=mix(im,i==0?vec3(.33,.16,.12):vec3(.16,.24,.36),step(0.,hh));c=mix(c,im,a);c=mix(c,vec3(.25),fl(bx(q-vec2(0,44.+2.*sin(q.x*.5)),vec2(22,.6)))*.6);}
+ float s=step(.9995,h1(floor(p/2.)+floor(T*8.)));return c-s*.25;`,
+green:`vec3 c=mix(mix(G,OK,.10),mix(G,OK,.26),p.y/R.y);c+=.05*smoothstep(.5,.9,ns(vec2((p.x+p.y*.5)/110.+T*.04,1.)));float x=p.x-R.x*.5,ba=max(R.x*.5,300.);float m=0.;for(int i=1;i<5;i++)m=max(m,st(length(vec2(x,(p.y-R.y)*.95))-ba*float(i)*.30-40.,1.6));float an=atan(p.y-R.y,x);m=max(m,st(sin(an*8.)*length(vec2(x,p.y-R.y))*.125,1.1)*step(p.y,R.y));c=mix(c,C,m*.55);
+ for(int i=0;i<3;i++){float f=float(i),cw=58.+22.*f,ci=floor(p.x/cw),L=60.+150.*h1(vec2(ci,f+2.)),y=p.y-54.,yy=y/L;if(yy>=0.&&yy<1.04){float vx=(ci+.5)*cw+sin(yy*4.+T*.7+ci*2.+f)*9.*yy;float d=p.x-vx;c=mix(c,mix(OK,I,.2),fl(abs(d)-.8)*.5);float k=floor(y/15.),ly=mod(y,15.)-7.5,sd=mod(k,2.)<1.?1.:-1.;vec2 q=ro(sd*.6)*vec2(d-sd*7.,ly);c=mix(c,mix(OK,k==floor(L/30.)?GO:A,.25),fl(length(q*vec2(.55,1.))-3.4)*.55);}}
+ float sh=R.y-74.;for(int i=0;i<5;i++){float f=float(i);float px=R.x*.5+(f-2.)*68.;vec2 q=p-vec2(px,sh-17.);float sw=sin(T*.9+f)*.05;float d=99.;for(int j=-2;j<3;j++){float g=float(j);vec2 r=ro(-g*.42+sw*(1.+abs(g)))*(q+vec2(0,17));float ll=34.+8.*h1(vec2(f,g))-abs(g)*4.;r.y+=ll*.5;d=min(d,(length(r*vec2(i%2==0?3.2:1.9,1.))-ll*.5)*.5);}c=mix(c,mix(OK,I,.12+.06*f),fl(d)*.85);float pt=max(abs(q.x)-(17.-(q.y+17.)*.16),abs(q.y)-17.);vec3 pc=i%3==0?vec3(.80,.46,.30):i%3==1?mix(A,C,.3):vec3(.90,.72,.52);c=mix(c,pc,fl(pt));c=mix(c,pc*.86,fl(bx(q+vec2(0,14),vec2(19.5,4.))));}
+ if(p.y>sh)c=mix(vec3(.62,.42,.26),vec3(.50,.32,.19),fb(p/vec2(70.,5.)));return c;`,
+space:`vec2 d=(p-R*.5)*(1.-.03*sin(T*.05))+R*.5;vec3 c=cover(d).rgb*.92;for(int i=0;i<3;i++){float s=34.+30.*float(i);vec2 q=p+vec2(T*(1.+float(i)),0),id=floor(q/s),f=mod(q,s)-s*(.2+.6*h2(id+float(i)*31.));float b=h1(id+7.),tw=.5+.5*sin(T*(1.+3.*b)+b*50.);c+=mix(vec3(.75,.85,1),vec3(1,.85,.7),b)*step(.55,b)*tw*(exp(-dot(f,f)/(1.2+b*1.6))+.35*exp(-abs(f.x)*1.2-abs(f.y)*.22)*step(.93,b)+.35*exp(-abs(f.y)*1.2-abs(f.x)*.22)*step(.93,b));}
+ float n=floor(T/9.),t=fract(T/9.)*9.;vec2 a=vec2(h1(vec2(n,1.))*R.x*.7,h1(vec2(n,2.))*R.y*.4)+vec2(520,210)*t;vec2 q=ro(-.384)*(p-a);if(t<1.6&&q.x<0.&&q.x>-190.)c+=vec3(.8,.9,1)*exp(-abs(q.y)*1.1)*(1.+q.x/190.);return c;`
+};
+const IMG={palette:()=>'img/pl-bg-'+(innerWidth<innerHeight?'p':'l')+'.webp',seodang:()=>'img/sd-bg-'+(innerWidth<innerHeight?'p':'l')+'.webp',space:()=>'img/space-gpt.jpg',graffiti:()=>'img/concrete.jpg',led:()=>'text:LET\'S SPEAK ENGLISH   *   SAY IT OUT LOUD   *   '};
+const L=s=>s.split(' ');
+const SPR={sticker:['st-sheet',L('00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 26 27 28 29 30 31 33 34 35 36 37 38 39 40 41 42 44 45 47 48 49 51 52 54 55 56 57 58 59'),54,84,.75],
+  pixel:['pm-sheet',L('00 01 03 04 05 06 08 09 10 11 13 14 15 16 18 19 20 21 23 25 26 28 30 31'),26,60,.6],graffiti:['gf-elems',L('00 01 02 03 04 05 06'),14,150,.7]};
+const STILL=new Set(['pixel','palette']);   // 거의 움직이지 않는 테마는 느리게 그린다
+
+/* ---------- 그리는 기계 하나: 프로그램·그림 보관 ---------- */
+const QUAD=`#version 300 es
+in vec2 a;out vec2 v;uniform vec4 q;uniform float r;uniform vec2 R0;void main(){v=a;vec2 p=(a-.5)*q.zw;float c=cos(r),s=sin(r);p=mat2(c,s,-s,c)*p+q.xy;gl_Position=vec4(p.x/R0.x*2.-1.,1.-p.y/R0.y*2.,0,1);v.y=1.-a.y;v=vec2(a.x,a.y);}`;
+const FSQ=`#version 300 es
+in vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a*2.-1.,0,1);}`;
+function mk(cv,lost){
+  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});if(!gl)return null;
+  let progs={},tex={},cur=null;
+  const boot=()=>{progs={};tex={};cur=null;const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)};
+  boot();
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost(true)});cv.addEventListener('webglcontextrestored',()=>{boot();lost(false)});
+  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x};
+  return{gl,cv,use(id,vs,fs){let p=progs[id];
+      if(!p){const g=gl.createProgram(),V=sh(gl.VERTEX_SHADER,vs),F=sh(gl.FRAGMENT_SHADER,fs);gl.attachShader(g,V);gl.attachShader(g,F);gl.bindAttribLocation(g,0,'a');gl.linkProgram(g);
+        if(!gl.getProgramParameter(g,gl.LINK_STATUS)&&!gl.isContextLost())throw Error('shader '+id+': '+(gl.getShaderInfoLog(V)||'')+(gl.getShaderInfoLog(F)||'')+gl.getProgramInfoLog(g));
+        p=progs[id]={g,u:{}}}
+      cur=p;gl.useProgram(p.g)},
+    set(o){for(const k in o){const l=k in cur.u?cur.u[k]:cur.u[k]=gl.getUniformLocation(cur.g,k);if(l===null)continue;const x=o[k];
+      typeof x==='number'?gl.uniform1f(l,x):gl['uniform'+x.length+'fv'](l,x)}},
+    int(k,n){gl.uniform1i(gl.getUniformLocation(cur.g,k),n)},arr(k,a){gl.uniform4fv(gl.getUniformLocation(cur.g,k),a)},
+    quad(){gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
+    tex(src,ready,bad){let t=tex[src];
+      if(!t){t=tex[src]={ok:false,w:1,h:1};const put=im=>{try{t.t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t.t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);t.w=im.width;t.h=im.height;gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);t.ok=true;ready&&ready()}catch(e){t.bad=true;bad&&bad()}};
+        if(src.startsWith('text:')){const c=document.createElement('canvas'),x=c.getContext('2d'),f='bold 13px monospace';x.font=f;c.width=Math.ceil(x.measureText(src.slice(5)).width);c.height=13;x.font=f;x.textBaseline='middle';x.fillText(src.slice(5),0,7);put(c)}
+        else{const im=new Image();im.onload=()=>put(im);im.onerror=()=>{t.bad=true;bad&&bad()};im.src=new URL(src,document.baseURI).href}}
+      if(t.bad&&bad)bad();if(t.ok)gl.bindTexture(gl.TEXTURE_2D,t.t);return t},
+    raw(canvas){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);for(const[k,x]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);return t}};
+}
+const dpr=()=>Math.min(devicePixelRatio||1,2),calm=matchMedia('(prefers-reduced-motion: reduce)');
+let bgDown=false,fxDown=false;
+const Bc=document.createElement('canvas'),Gc=document.createElement('canvas');
+const B=mk(Bc,x=>{bgDown=x;sync()}),F=B&&mk(Gc,x=>{fxDown=x;if(!x){document.querySelectorAll('.gi,.gw').forEach(c=>c._s='');kick()}});
+if(!B||!F)return null;
+const root=document.documentElement;root.classList.add('gl');Bc.id='glbg';Bc.setAttribute('aria-hidden','true');
+
+/* ---------- 색: CSS 변수를 셰이더 값으로 ---------- */
+const px1=document.createElement('canvas');px1.width=px1.height=1;const pxc=px1.getContext('2d',{willReadFrequently:true}),seen={};
+const rgba=c=>{if(seen[c])return seen[c];pxc.clearRect(0,0,1,1);pxc.fillStyle='#000';pxc.fillStyle=c;pxc.fillRect(0,0,1,1);const d=pxc.getImageData(0,0,1,1).data;return seen[c]=[d[0]/255,d[1]/255,d[2]/255,d[3]/255]};
+const probe=document.createElement('i');probe.hidden=true;let pal=null;
+const cvar=n=>{probe.style.color=`var(${n})`;return rgba(getComputedStyle(probe).color)};
+const colors=()=>pal||(pal=Object.fromEntries(Object.entries({G:'--ground',C:'--surface',I:'--ink',A:'--accent',M:'--line',OK:'--ok',SE:'--seal',GO:'--gold',VI:'--violet'}).map(([k,n])=>[k,cvar(n).slice(0,3)])));
+
+/* ---------- 배경 ---------- */
+let art='none',last=0,raf=0,scale=1,slow=0;const bad={},place={};
+function spots(a,W,H,n){const key=[a,W,H,n].join();if(place[key])return place[key];const[,ids,cnt,base]=SPR[a],rnd=seeded(today()+':'+a),out=[],sm=W<600?.7:1;
+  for(let t=0;t<4000&&out.length<(n||cnt);t++){const s=base*sm*(.7+rnd()*.75),x=rnd()*W,y=n?rnd()*H:60+rnd()*(H-120),mid=Math.min(x,W-x)/W;if(!n&&rnd()>(mid<.14?1:mid<.26?.5:.2))continue;if(out.some(q=>Math.hypot(q.x-x,q.y-y)<(q.s+s)*.48))continue;out.push({x,y,s,id:ids[Math.floor(rnd()*ids.length)],r:(rnd()-.5)*.9,k:rnd()*6})}
+  return place[key]=out}
+const SPF=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D X;uniform float al;void main(){o=texture(X,vec2(v.x,1.-v.y))*al;}`;
+function scene(r,a,W,H,S,t,ready,fail,few){const gl=r.gl,src=IMG[a]&&IMG[a]();gl.activeTexture(gl.TEXTURE0);
+  r.use('s-'+a,FSQ,HEAD+`vec3 sc(vec2 p){${SC[a]}}void main(){o=vec4(clamp(sc(vec2(v.x,1.-v.y)*R),0.,1.),1);}`);
+  let x=null;if(src){x=r.tex(src,ready,fail);if(!x.ok)return false}
+  r.set({R:[W,H],S,T:t,XR:x?[x.w,x.h]:[1,1],...colors()});r.int('X',0);r.quad();
+  if(SPR[a]){const[name,,,,al]=SPR[a];for(const q of spots(a,W,H,few)){const x=r.tex('img/'+name+'-'+q.id+'.png',ready);if(!x.ok)continue;r.use('spr',QUAD,SPF);
+    const k=q.s/Math.max(x.w,x.h);r.set({q:[q.x,q.y+Math.sin(t*.8+q.k)*3,x.w*k*1.2,x.h*k*1.2],r:-q.r-Math.sin(t*.6+q.k)*.05,R0:[W,H],al:few?1:al+.2});r.quad()}}
+  return true}
+const usable=()=>!bgDown&&!bad[art];
+function sync(){root.classList.toggle('glb',usable());if(usable())draw(performance.now(),true)}
+const still=()=>calm.matches||document.hidden||!!document.getElementById('rt')?.childElementCount;
+function draw(now,force){
+  if(!usable()||!Bc.isConnected)return;const W=innerWidth,H=innerHeight,k=Math.min(dpr(),1.5)*scale*(art==='none'?.5:1),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+  if(Bc.width!==w||Bc.height!==h){Bc.width=w;Bc.height=h}
+  B.gl.viewport(0,0,w,h);
+  try{if(!scene(B,art,W,H,k,calm.matches?3:now/1000%3600,()=>draw(performance.now(),true),()=>{if(!bad[art]){bad[art]=true;root.classList.remove('glb')}})&&force){const g=colors().G;B.gl.clearColor(...g,1);B.gl.clear(B.gl.COLOR_BUFFER_BIT)}}
+  catch(e){console.error(e);bad[art]=true;root.classList.remove('glb');return}
+  loop()}
+function loop(){if(raf||still()||!usable())return;raf=requestAnimationFrame(function f(t){raf=0;if(still()||!usable())return;
+  const gap=t-last,want=art==='none'?66:STILL.has(art)?120:33;if(gap>=want-4){
+    // 느린 기기: 두 배 넘게 밀리면 해상도를 낮추고, 그래도 느리면 멈춘 그림으로 둔다
+    if(last&&gap<2000){slow=gap>want*2.2?slow+1:Math.max(0,slow-.5);if(slow>12){slow=0;if(scale>.4)scale*=.7;else return}}
+    last=t;draw(t)}else raf=requestAnimationFrame(f)})}
+function theme(a){art=SC[a]?a:'none';pal=null;slow=0;scale=1;last=0;if(!Bc.isConnected)document.body.append(Bc,probe);sync();document.querySelectorAll('.gi,.gw').forEach(c=>c._s='');document.querySelectorAll('.art-thumb canvas').forEach(c=>c.remove());kick()}
+addEventListener('resize',()=>draw(performance.now(),true));document.addEventListener('visibilitychange',()=>{last=0;loop()});calm.addEventListener('change',()=>{draw(performance.now(),true);loop()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>theme(art));
+
+/* ---------- 작은 그림: 화면 밖에서 그려 각 칸에 옮긴다 ---------- */
+function stamp(cv,w,h,fn){if(fxDown||w<1||h<1)return;if(Gc.width<w)Gc.width=w;if(Gc.height<h)Gc.height=h;if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
+  const gl=F.gl;gl.viewport(0,0,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);fn(gl);
+  const c=cv.getContext('2d');c.clearRect(0,0,w,h);c.drawImage(Gc,0,Gc.height-h,w,h,0,0,w,h)}
+const anims=new Set();let araf=0;
+function play(fn){const st=performance.now();anims.add({fn,st});if(!araf)araf=requestAnimationFrame(function f(t){for(const a of[...anims])if(a.fn(Math.max(0,t-a.st)/1000)===false)anims.delete(a);araf=anims.size?requestAnimationFrame(f):0})}
+
+/* 아이콘: SVG 선을 짧은 선분으로 펴고, 셰이더가 선분까지의 거리로 획과 면을 칠한다 */
+const MAXN=110,ICF=`#version 300 es
+precision highp float;precision highp int;in vec2 v;out vec4 o;uniform vec4 P[${MAXN}],K,V;uniform int N,FL;uniform float W,Z;
+void main(){vec2 p=V.xy+vec2(v.x,1.-v.y)*V.zw;float d=1e9;int w=0;for(int i=0;i<N;i++){vec2 a=P[i].xy,b=P[i].zw,e=b-a,q=p-a;d=min(d,length(q-e*clamp(dot(q,e)/max(dot(e,e),1e-6),0.,1.)));float c=e.x*q.y-e.y*q.x;if(a.y<=p.y){if(b.y>p.y&&c>0.)w++;}else if(b.y<=p.y&&c<0.)w--;}
+d=FL==1?(w!=0?-d:d):d-W;o=vec4(K.rgb*K.a,K.a)*clamp(.5-d*Z,0.,1.);}`;
+const NS='http://www.w3.org/2000/svg',flat={};
+function flatten(d){if(flat[d])return flat[d];const subs=[];let x=0,y=0,sx=0,sy=0,s=null,m;const re=/([a-zA-Z])([^a-zA-Z]*)/g,CNT={m:2,l:2,h:1,v:1,c:6,s:4,q:4,a:7,z:0};
+  const to=(X,Y)=>{s.p.push([x,y,X,Y]);x=X;y=Y};
+  while((m=re.exec(d))){let c=m[1];const n=(m[2].match(/-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/g)||[]).map(Number),k=CNT[c.toLowerCase()];
+    if(k===0){if(x!==sx||y!==sy)to(sx,sy);s.z=true;continue}
+    for(let i=0;i<n.length;i+=k){const a=n.slice(i,i+k),rel=c===c.toLowerCase(),lc=c.toLowerCase();
+      if(lc==='m'){x=a[0]+(rel?x:0);y=a[1]+(rel?y:0);sx=x;sy=y;subs.push(s={p:[],z:false});c=rel?'l':'L';continue}
+      if(s.z){subs.push(s={p:[],z:false});sx=x;sy=y}
+      if(lc==='l')to(a[0]+(rel?x:0),a[1]+(rel?y:0));else if(lc==='h')to(a[0]+(rel?x:0),y);else if(lc==='v')to(x,a[0]+(rel?y:0));
+      else{const e=document.createElementNS(NS,'path');e.setAttribute('d',`M${x} ${y}${c}${a.join(' ')}`);const len=e.getTotalLength(),q=Math.max(3,Math.min(9,Math.ceil(len/1.6)));for(let j=1;j<=q;j++){const t=e.getPointAtLength(len*j/q);to(t.x,t.y)}}}}
+  return flat[d]=subs}
+const num=(e,k)=>+e.getAttribute(k)||0;
+function shapeD(e){const t=e.tagName;if(t==='path')return e.getAttribute('d');
+  if(t==='circle'){const x=num(e,'cx'),y=num(e,'cy'),r=num(e,'r');return`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`}
+  if(t==='rect'){const x=num(e,'x'),y=num(e,'y'),w=num(e,'width'),h=num(e,'height'),r=num(e,'rx');return r?`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${2*r-w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r-h}a${r} ${r} 0 0 1 ${r} ${-r}z`:`M${x} ${y}h${w}v${h}h${-w}z`}
+  if(t==='text')return'M21.2 36L26 23.4L30.8 36M22.9 32.2h6.2M41.2 27.2v8.8M41.2 31.6a3.6 4 0 1 0 -7.2 0a3.6 4 0 1 0 7.2 0';   // 앱 아이콘의 "Aa"
+  return''}
+function iconize(svg){if(svg.closest('.rt-chart')||!svg.isConnected)return;const c=document.createElement('canvas'),g=k=>svg.getAttribute(k);
+  c._v=(g('viewBox')||'0 0 24 24').split(/[ ,]+/).map(Number);
+  c._sh=[...svg.children].map(e=>{const tx=e.tagName==='text';return{subs:flatten(shapeD(e)),fill:tx?'none':e.getAttribute('fill'),stroke:tx?e.getAttribute('fill'):e.getAttribute('stroke'),w:tx?2.7:+e.getAttribute('stroke-width')||0,op:+(e.getAttribute('opacity')||1)}});
+  c.className='gi '+(svg.getAttribute('class')||'');for(const[k,n]of[['fill','--gf'],['stroke','--gk'],['stroke-width','--gw']])if(g(k))c.style.setProperty(n,g(k));
+  if(g('aria-label')){c.setAttribute('role','img');c.setAttribute('aria-label',g('aria-label'))}else c.setAttribute('aria-hidden','true');
+  svg.replaceWith(c);size.observe(c)}
+function paintIcon(c){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const cs=getComputedStyle(c),sig=[w,h,cs.color,cs.fill,cs.stroke,cs.strokeWidth,dpr()].join('|');if(c._s===sig)return;c._s=sig;
+  const k=dpr(),pw=parseFloat(cs.paddingLeft)||0,W=Math.round((w-2*pw)*k),H=Math.round((h-2*pw)*k),vb=c._v,z=Math.min(W/vb[2],H/vb[3]);
+  const col=s=>!s||s==='none'?null:s==='currentColor'?rgba(cs.color):s.startsWith('var(')?cvar(s.slice(4,-1)):rgba(s);
+  stamp(c,W,H,gl=>{F.use('icon',FSQ,ICF);F.set({V:[vb[0]+(vb[2]-W/z)/2,vb[1]+(vb[3]-H/z)/2,W/z,H/z],Z:z});
+    for(const s of c._sh){const go=(seg,K,fl,wd)=>{for(let i=0;i<seg.length;i+=MAXN){const part=seg.slice(i,i+MAXN);F.int('N',part.length);F.int('FL',fl);F.arr('P',new Float32Array(part.flat()));F.set({K:[K[0],K[1],K[2],K[3]*s.op],W:wd/2});F.quad()}};
+      const f=col(s.fill||cs.fill),k2=col(s.stroke||cs.stroke);
+      if(f&&f[3])go(s.subs.flatMap(u=>{const p=u.p;if(!p.length)return[];const a=p[0],b=p[p.length-1];return u.z?p:[...p,[b[2],b[3],a[0],a[1]]]}),f,1,0);
+      if(k2&&k2[3])go(s.subs.flatMap(u=>u.p),k2,0,s.w||parseFloat(cs.strokeWidth)||1)}})}
+
+/* 막대·칸: 모서리 둥근 네모 여러 개. list=[x,y,w,h,r,색] (화면 px) */
+const RCF=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform vec4 q,K;uniform float rad,Z,sh;void main(){vec2 p=(vec2(v.x,1.-v.y)-.5)*q.zw,d=abs(p)-q.zw*.5+rad+.5/Z;float e=length(max(d,0.))+min(max(d.x,d.y),0.)-rad;vec3 c=K.rgb*(1.+.14*(.5-v.y)*-1.)+.10*smoothstep(.5,1.,v.y)+.22*exp(-pow((v.x-sh)*7.,2.));o=vec4(clamp(c,0.,1.)*K.a,K.a)*clamp(.5-e*Z,0.,1.);}`;
+const rects=(cv,w,h,list,sh=-9)=>stamp(cv,Math.round(w*dpr()),Math.round(h*dpr()),()=>{F.use('rect',QUAD,RCF);for(const[x,y,a,b,r,K]of list)if(a>0&&b>0){F.set({q:[x+a/2,y+b/2,a,b],r:0,R0:[w,h],K,rad:Math.min(r,a/2,b/2),Z:dpr(),sh});F.quad()}});
+const ease=t=>1-Math.pow(1-Math.min(1,t),3);
+function grow(c,sec,fn){if(calm.matches){fn(1,-9);return}const id=c._run=(c._run||0)+1;play(t=>{if(c._run!==id||!c.isConnected)return false;fn(ease(t/sec),t/sec*1.5-.2);return t<sec})}
+function layer(el){let c=el.querySelector(':scope>.gw');if(!c){c=document.createElement('canvas');c.className='gw';c.setAttribute('aria-hidden','true');el.prepend(c);size.observe(c)}return c}
+function paintBar(el){const i=el.querySelector(':scope>i');if(!i)return;const c=layer(el),w=el.clientWidth,h=el.clientHeight;if(!w)return;const to=parseFloat(i.style.width)/100||0,K=cvar(el.classList.contains('gold')?'--gold':'--accent'),sig=[w,h,to,K].join();if(c._s===sig)return;const from=c._s?c._to||0:0;c._s=sig;c._to=to;
+  grow(c,.8,(k,s)=>rects(c,w,h,[[0,0,w*(from+(to-from)*k),h,h/2,K]],s))}
+function paintHeat(el){const c=layer(el),w=el.clientWidth,h=el.clientHeight;if(!w)return;const A=cvar('--accent'),E=cvar('--surface2'),sig=[w,h,A,E].join();if(c._s===sig)return;c._s=sig;const cells=[...el.querySelectorAll('.heat')].map(i=>[i.offsetLeft-el.offsetLeft*(i.offsetParent===el?0:1),i.offsetTop-el.offsetTop*(i.offsetParent===el?0:1),i.offsetWidth,+i.className.slice(-1)]);
+  grow(c,.9,k=>rects(c,w,h,cells.map(([x,y,s,l],n)=>{const z=Math.max(0,Math.min(1,k*2-n/30)),r=s*z;return[x+(s-r)/2,y+(s-r)/2,r,r,4,l?[A[0],A[1],A[2],[0,.4,.7,1][l]]:E]})))}
+/* IELTS 그래프: 막대와 눈금은 WebGL, 숫자와 이름은 글자 */
+function chart(c){const W=600,H=260,g=560/c.cats.length,mx=60,y=v=>H-34-v/mx*(H-58),box=h('div',{cls:'gchart',role:'img','aria-label':c.title+'. '+c.series.map(([n,d])=>n+': '+c.cats.map((k,i)=>k+' '+d[i]).join(', ')).join('. ')}),cv=document.createElement('canvas');cv.className='gw';box.append(cv);
+  const tx=(x,t,s,cl)=>box.append(h('span',{cls:cl||'','aria-hidden':'true',style:`left:${x/W*100}%;top:${t/H*100}%`},String(s))),bars=[];
+  for(let v=0;v<=mx;v+=20)tx(18,y(v),v);
+  c.cats.forEach((n,i)=>{const x=40+i*g;tx(x+g/2,H-18,n);c.series.forEach(([,d],k)=>{const b=g*.32,bx=x+g/2+(k?3:-b-3);bars.push([bx,d[i],b,k]);tx(bx+b/2,y(d[i])-10,d[i])})});
+  box._paint=()=>{const w=box.clientWidth;if(!w)return;const k=w/W,L=cvar('--line'),cs=[cvar('--muted'),cvar('--accent')],sig=[w,L,...cs].join();if(cv._s===sig)return;cv._s=sig;
+    grow(cv,.8,(e,s)=>rects(cv,w,H*k,[...[0,20,40,60].map(v=>[36*k,y(v)*k-.5,560*k,1,0,L]),...bars.map(([x,v,b,n])=>[x*k,(y(0)-(y(0)-y(v))*e)*k,b*k,(y(0)-y(v))*e*k,3*k,cs[n]])],s))};
+  size.observe(box);return box}
+/* 그림 테마 고르는 칸: 그 테마의 셰이더를 작게 그린다. 한 번에 하나씩 */
+let thumbQ=[],thumbT=0;
+function thumb(el){if(el.querySelector('canvas'))return;const c=document.createElement('canvas');c.className='gw';el.append(c);thumbQ.push([el,c]);if(!thumbT)thumbT=setTimeout(nextThumb,60)}
+function nextThumb(){thumbT=0;const j=thumbQ.shift();if(!j)return;const[el,c]=j;if(el.isConnected&&c.isConnected){const a=el.dataset.a,w=Math.round(el.clientWidth*dpr()),hh=Math.round(el.clientHeight*dpr());
+    if(SC[a]&&w){const W=520,H=520*hh/w,go=()=>{if(!c.isConnected)return;let ok=false;try{stamp(c,w,hh,()=>{ok=scene(F,a,W,H,w/W,3,go,null,SPR[a]?7:0)})}catch(e){console.error(e)}el.classList.toggle('glt',ok)};go()}}
+  if(thumbQ.length)thumbT=setTimeout(nextThumb,16)}
+
+/* ---------- 바뀐 것만 다시 그린다 ---------- */
+let kicked=0;function kick(){if(!kicked)kicked=requestAnimationFrame(()=>{kicked=0;document.querySelectorAll('.gi').forEach(paintIcon);document.querySelectorAll('.bar').forEach(paintBar);document.querySelectorAll('.heatgrid').forEach(paintHeat);document.querySelectorAll('.gchart').forEach(b=>b._paint());document.querySelectorAll('.art-thumb').forEach(thumb);loop()})}
+const size=new ResizeObserver(kick);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.tagName==='svg')iconize(n);else if(n.tagName!=='CANVAS')n.querySelectorAll('svg').forEach(iconize)}kick()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled','aria-pressed','hidden']});
+document.querySelectorAll('svg').forEach(iconize);
+for(const e of['pointerover','pointerout','focusin','focusout','transitionend'])document.addEventListener(e,kick,{passive:true});
+
+/* ---------- 화면 위 효과 ---------- */
+let over=null,mouse=null;addEventListener('pointerdown',e=>{mouse=[e.clientX,e.clientY]},true);addEventListener('keydown',()=>{mouse=null},true);
+function overlay(x,y,w,hh){const c=document.createElement('canvas');c.className='gfx';c.setAttribute('aria-hidden','true');c.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${hh}px`;document.body.append(c);return c}
+const CFV=`#version 300 es
+uniform vec2 R0,O;uniform float T,Z,BIG;out vec3 k;out float sp;float h(float n){return fract(sin(n*127.1+311.7)*43758.5453);}
+void main(){float i=float(gl_VertexID),an=h(i)*6.2831853,v=(120.+330.*h(i+.3))*(BIG>.5?1.7:1.),t=T;vec2 d=vec2(cos(an),sin(an)*.8-.75)*v;float dr=(1.-exp(-2.6*t))/2.6;vec2 p=O+d*dr+vec2(sin(t*5.+i)*8.*t,330.*t*t);gl_Position=vec4(p.x/R0.x*2.-1.,1.-p.y/R0.y*2.,0,1);gl_PointSize=(6.+7.*h(i+.7))*Z*1.5;k=vec3(h(i+.9),h(i+.5),i);sp=t*(4.+8.*h(i+.2))+i;}`;
+const CFF=`#version 300 es
+precision highp float;in vec3 k;in float sp;out vec4 o;uniform vec3 A,GO,SE,OK,VI;uniform float al;void main(){vec2 p=(gl_PointCoord-.5)*2.;float c=cos(sp),s=sin(sp);p=mat2(c,s,-s,c)*p;p.y/=max(.25,abs(cos(sp*1.7)));float d=k.y<.6?max(abs(p.x)-.62,abs(p.y)-.36):length(p)-.5;vec3 q=k.x<.3?A:k.x<.5?GO:k.x<.68?SE:k.x<.85?OK:VI;float m=smoothstep(.08,-.08,d)*al;o=vec4(q*(.8+.3*abs(cos(sp*1.7)))*m,m);}`;
+function burst(big){if(calm.matches||fxDown)return;const W=innerWidth,H=innerHeight,Z=Math.min(dpr(),1.5),O=big?[W/2,H*.42]:mouse||[W/2,H*.5];if(over)over.remove();const c=over=overlay(0,0,W,H),{A,GO,SE,OK,VI}=colors(),sec=big?1.8:1.1;
+  play(t=>{if(!c.isConnected||t>sec){c.remove();return false}stamp(c,Math.round(W*Z),Math.round(H*Z),gl=>{F.use('conf',CFV,CFF);F.set({R0:[W,H],O,T:t,Z,BIG:big?1:0,A,GO,SE,OK,VI,al:Math.min(1,(sec-t)*2.5)});gl.drawArrays(gl.POINTS,0,big?170:46)})})}
+
+/* 카드 뒤집기: 앞뒤 면을 그림으로 떠서 원근을 주고 돌린다 */
+function snap(el){const r=el.getBoundingClientRect(),k=dpr(),c=document.createElement('canvas'),x=c.getContext('2d'),cs=getComputedStyle(el),bt=parseFloat(cs.borderTopWidth)||0;c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);x.scale(k,k);
+  x.beginPath();x.roundRect(0,0,r.width,r.height,parseFloat(cs.borderTopLeftRadius)||0);x.clip();const bg=rgba(cs.backgroundColor);x.fillStyle=bg[3]>.5?cs.backgroundColor:getComputedStyle(root).getPropertyValue('--surface');x.fillRect(0,0,r.width,r.height);x.fillStyle=cs.borderTopColor;x.fillRect(0,0,r.width,bt);
+  el.querySelectorAll('img').forEach(i=>{if(!i.complete||!i.naturalWidth)return;const q=i.getBoundingClientRect(),cover=getComputedStyle(i).objectFit==='cover',z=Math[cover?'max':'min'](q.width/i.naturalWidth,q.height/i.naturalHeight);x.save();x.beginPath();x.roundRect(q.left-r.left,q.top-r.top,q.width,q.height,parseFloat(getComputedStyle(i).borderTopLeftRadius)||0);x.clip();x.drawImage(i,q.left-r.left+(q.width-i.naturalWidth*z)/2,q.top-r.top+(q.height-i.naturalHeight*z)/2,i.naturalWidth*z,i.naturalHeight*z);x.restore()});
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;x.textBaseline='alphabetic';while((n=tw.nextNode())){const s=getComputedStyle(n.parentElement);x.font=`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;x.fillStyle=s.color;for(const m of n.data.matchAll(/\S+/g)){const g=document.createRange();g.setStart(n,m.index);g.setEnd(n,m.index+m[0].length);const q=g.getBoundingClientRect(),f=x.measureText(m[0]);x.fillText(m[0],q.left-r.left,q.top-r.top+(q.height-f.fontBoundingBoxAscent-f.fontBoundingBoxDescent)/2+f.fontBoundingBoxAscent)}}
+  return{c,r}}
+const FLV=`#version 300 es
+in vec2 a;uniform vec2 R0;uniform vec4 q;uniform float an;out vec2 v;out float li;void main(){vec2 p=(a-.5)*q.zw;float c=cos(an),s=sin(an);vec3 w=vec3(p.x*c,p.y,p.x*s);float z=1.+w.z/900.;v=vec2(c<0.?1.-a.x:a.x,1.-a.y);li=.70+.30*abs(c)+.14*s*(a.x-.5)*2.;vec2 k=q.xy*z+vec2(w.x,-w.y);gl_Position=vec4(k.x/R0.x*2.-z,z-k.y/R0.y*2.,0,z);}`;
+const FLF=`#version 300 es
+precision highp float;in vec2 v;in float li;out vec4 o;uniform sampler2D X;void main(){vec4 t=texture(X,v);o=vec4(t.rgb*li,t.a);}`;
+let flipping=null;
+function flip(sel,change){const a=document.querySelector(sel);if(calm.matches||fxDown||!a||!('roundRect'in CanvasRenderingContext2D.prototype)){change();return}
+  let s1;try{s1=snap(a)}catch(e){change();return}if(flipping)flipping();change();const b=document.querySelector(sel);if(!b)return;
+  let s2,t1,t2;try{s2=snap(b);t1=F.raw(s1.c);t2=F.raw(s2.c)}catch(e){return}
+  const m=40,r=s2.r,w=r.width+2*m,hh=Math.max(s1.r.height,r.height)+2*m,c=overlay(r.left-m,r.top-m,w,hh),k=Math.min(dpr(),2),y0=scrollY;b.style.opacity='0';
+  const end=flipping=()=>{flipping=null;b.style.opacity='';c.remove();F.gl.deleteTexture(t1);F.gl.deleteTexture(t2)};
+  play(t=>{if(flipping!==end)return false;const p=Math.min(1,t/.42),e=p<.5?2*p*p:1-Math.pow(2-2*p,2)/2,an=e*Math.PI,back=an>Math.PI/2,s=back?s2.r:s1.r;if(p>=1||!b.isConnected||scrollY!==y0){end();return false}
+    stamp(c,Math.round(w*k),Math.round(hh*k),gl=>{F.use('flip',FLV,FLF);gl.bindTexture(gl.TEXTURE_2D,back?t2:t1);F.int('X',0);F.set({R0:[w,hh],q:[w/2,m+s.height/2,s.width,s.height],an});F.quad()})})}
+return{theme,burst,flip,chart,get on(){return!bgDown},_dbg:{arts:Object.keys(SC),bad,B,get art(){return art}}};
+})();
+/*@gl-end*/</script>
 <script>
 /* ---------- helpers ---------- */
 const CM={sheet:'card m-sh',print:'',label:'eyebrow',btn:'big-btn slim',small:'m-small',chip:'m-chip',card:'m-flash',picked:'sel',qtext:'qtext m-qtext',stamp:'m-stamp',no:'m-no',ok:'m-ok',fb:'m-fb',log:'m-log',mono:'m-mono',row:'m-row',step:'m-step',steps:'m-steps',doors:'modes m-doors',door:'mode',notice:'hint m-notice'};
@@ -4034,15 +4367,15 @@ async function signOut(){if(!me)return;clearTimeout(cloudT);await inkFlush();try
 function loginBox(home){const nick=h('input',{type:'text','aria-label':'닉네임',placeholder:'닉네임',autocomplete:'username',maxlength:'24',autocapitalize:'none',spellcheck:'false'}),pw=h('input',{type:'password','aria-label':'비밀번호',placeholder:'비밀번호 (4자 이상)',autocomplete:'current-password'}),make=h('input',{type:'checkbox'}),msg=h('p',{cls:'msg',role:'alert'});
   const go=h('button',{class:'btn',type:'button',onclick:async()=>{go.disabled=true;msg.textContent='';try{await signIn(nick.value,pw.value,make.checked);nick.value=pw.value='';drawAcct();toast(me.nick+' 계정으로 로그인했어요.');if(home)route()}catch(e){msg.textContent=e.code&&e.message!==e.code?e.message:CONN_MSG.network}go.disabled=false}},'로그인');
   const enter=e=>{if(e.key==='Enter'&&!e.isComposing)go.click()};nick.addEventListener('keydown',enter);pw.addEventListener('keydown',enter);
-  return h('div',{cls:'login-f'},h('p',{class:'small muted'},'UStudy·UNote에서 쓰던 닉네임과 비밀번호로도 로그인할 수 있어요. 아티팩트와 웹앱에서 같은 계정을 쓰면 기록이 이어집니다.'),
+  return h('div',{cls:'login-f'},h('p',{class:'small muted'},'UStudy나 UNote 계정으로도 로그인돼요. 같은 계정을 쓰면 어디서 열어도 기록이 이어져요.'),
     nick,pw,h('label',{cls:'ck'},make,'새 계정 만들기'),msg,h('div',{class:'row'},go,home&&h('button',{class:'btn ghost',onclick:()=>{S.loginSkip=true;save();route()}},'로그인 없이 쓰기')),
     h('p',{class:'small muted'},'비밀번호를 잊으면 되찾을 수 없으니 적어 두세요. 다른 곳에서 쓰는 중요한 비밀번호는 쓰지 마세요.'))}
 function acctText(){const n=acct.name||'내 계정';
-  if(me)return acct.state==='synced'?[n+' · 로그인됨','학습 기록·설정·문제지·필기가 계정에 저장됩니다. 아티팩트와 웹앱 어디서 열어도 이어집니다.']:acct.state==='checking'?[n+' · 연결 중…','']:acct.state==='error'?[n+' · 저장 실패','기록은 이 기기에 남아 있고, 다음 저장 때 다시 시도합니다.']:[n+' · 이 기기에만 저장 중',acct.why||CONN_MSG.network];
+  if(me)return acct.state==='synced'?[n+' · 로그인됨','학습 기록, 설정, 문제지, 필기가 계정에 저장돼요. 다른 기기에서 로그인해도 이어져요.']:acct.state==='checking'?[n+' · 연결 중…','']:acct.state==='error'?[n+' · 저장 실패','기록은 이 기기에 있어요. 다음에 저장할 때 다시 올릴게요.']:[n+' · 이 기기에만 저장 중',acct.why||CONN_MSG.network];
   return acct.state==='checking'?['계정 확인 중…','']
   :acct.state==='local'?['로그인되지 않음','지금은 이 기기에만 저장돼요.']
-  :acct.state==='error'?[n+' · 저장 실패','계정에 저장하지 못했어요. 기록은 이 브라우저에 남아 있고, 다음 학습 때 다시 저장을 시도합니다.']
-  :[n+' · Claude 계정에 저장 중','이 아티팩트를 같은 Claude 계정으로 열면 이어집니다. 웹앱과도 이어 쓰려면 닉네임으로 로그인하세요.']}
+  :acct.state==='error'?[n+' · 저장 실패','계정에 저장하지 못했어요. 기록은 이 브라우저에 있고, 다음에 공부할 때 다시 올릴게요.']
+  :[n+' · Claude 계정에 저장 중','같은 Claude 계정으로 열면 이어져요. 웹앱에서도 이어 쓰려면 닉네임으로 로그인하세요.']}
 function acctBox(){const t=acctText();return h('section',{class:'sheet',id:'acctbox'},h('span',{class:'label'},'계정'),h('h3',{},t[0]),t[1]&&h('p',{class:'small muted'},t[1]),
   me?h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{acct.state='checking';drawAcct();pushCloud(true)}},'지금 동기화'),h('button',{class:'btn ghost',onclick:signOut},'로그아웃')):loginBox())}
 function drawAcct(){const el=$('#acct'),tx=me?me.nick:acct.state==='synced'?(acct.name||'내 계정'):acct.state==='local'?'이 기기':acct.state==='error'?'저장 실패':'';el.textContent=tx;el.hidden=!tx;el.title=acctText()[0];
@@ -4093,11 +4426,14 @@ function aiError(e){switch(e&&e.code){
   case 'ai_off':return '지금은 AI를 쓸 수 없어요. 잠시 후 다시 시도해 주세요.';
   case 'refused':return '이 내용에는 답할 수 없어요. 내용을 바꿔서 다시 시도해 주세요.';
   case 'invalid_json':case 'empty_completion':return '결과를 읽지 못했어요. 다시 시도해 주세요.';
-  case 'not_granted':case 'sampling_disabled':case 'not_declared':case 'capability_disabled':case 'capability_removed':return 'AI 기능 사용이 허용되지 않았어요. 내장 문제와 단어장은 그대로 쓸 수 있어요.';
+  case 'not_granted':case 'sampling_disabled':case 'not_declared':case 'capability_disabled':case 'capability_removed':return 'AI 기능 사용이 허용되지 않았어요. 문제와 단어장은 쓸 수 있어요.';
   default:return '연결에 문제가 있었어요. 다시 시도해 주세요.'}}
 const WEB_AI='웹앱에서는 로그인하면 회화와 첨삭을 쓸 수 있어요. 설정에서 로그인해 주세요.';
 function needAI(){if(aiReady())return true;toast(WEB?WEB_AI:capsReady?'이 화면에서는 AI 기능을 쓸 수 없어요. Claude에 로그인한 화면에서 열어 주세요.':'Claude에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.');return false}
-const aiNote=()=>h('p',{class:'notice ainote',hidden:!capsReady||aiReady()},WEB?WEB_AI:'AI 기능(새 문제 생성, 회화, 첨삭)은 Claude에 로그인한 화면에서만 동작해요. 내장 문제와 단어장은 지금도 쓸 수 있어요.');
+const aiNote=()=>h('p',{class:'notice ainote',hidden:!capsReady||aiReady()},WEB?WEB_AI:'AI 문제, 회화, 첨삭은 Claude에 로그인해야 쓸 수 있어요. 문제와 단어장은 그냥 써도 돼요.');
+
+// AI가 쓰는 한국어를 과외 선생님 말처럼: 글로 답을 받는 요청에 모두 붙인다
+const TONE='\n\nKorean style: write like a Korean tutor texting a student, in short, plain 해요체 sentences. Start with the point. No greeting, no praise such as "좋은 질문이에요" or "훌륭합니다", no closing encouragement or offer of more help, no emoji, no dashes. Avoid translated or inflated phrases such as "~하는 것이 중요합니다", "~를 통해", "다양한", "효과적으로". Praise only a specific thing the learner did. Do not say the same thing twice.';
 
 /* streaming feedback into an element, with a stop button */
 function feedbackBox(buildPrompt,label,onDone){
@@ -4107,7 +4443,7 @@ function feedbackBox(buildPrompt,label,onDone){
   const go=h('button',{class:'btn',type:'button',onclick:async()=>{
     const p=buildPrompt();if(!p)return;if(!needAI())return;
     ctl=new AbortController();go.disabled=true;stop.hidden=false;out.hidden=false;out.textContent='생각하는 중… (길면 1분쯤 걸려요)';
-    try{const r=await sample(p,{cache:false,signal:ctl.signal,onText:({text})=>{out.textContent=text}});
+    try{const r=await sample(p+TONE,{cache:false,signal:ctl.signal,onText:({text})=>{out.textContent=text}});
       if(r.truncated)out.textContent+='\n\n(답변이 길어 중간에 끊겼어요.)';onDone&&onDone()}
     catch(e){const m=aiError(e);out.textContent=(e&&e.code!=='refused'&&e.text?e.text+'\n\n':'')+m;if(!out.textContent)out.hidden=true}
     finally{go.disabled=false;stop.hidden=true}
@@ -4294,7 +4630,7 @@ const GOALS=[
  {id:'travel',name:'여행 영어',deck:'talk',scn:'airport',kind:0,en:'travel English: airports, hotels, restaurants and directions'},
  {id:'interview',name:'영어 면접',deck:'talk',scn:'interview',kind:2,en:'job interviews in English'}
 ];
-const LEVELS=[['초급','쉬운 단어와 짧은 문장부터 다집니다.'],['중급','일상·업무 대화가 어느 정도 되는 수준입니다.'],['고급','자연스러운 표현과 고득점을 노립니다.']];
+const LEVELS=[['초급','쉬운 단어와 짧은 문장부터 해요.'],['중급','일상이나 업무 대화를 어느 정도 해요.'],['고급','자연스러운 표현과 높은 점수가 목표예요.']];
 const QD=[1,2,1,2,2,1,3,1,2,3,2,1,1,1,3,1]; /* difficulty of each built-in TOEIC question */
 /* question bank for every exam. Lx(id, title, tips, [[difficulty, question, correct, wrong, wrong, wrong, 해설], …]) */
 const Lx=(id,title,tips,qs)=>({id,title,tips,q:qs.map((x,i)=>({id:id+'-'+i,d:x[0],q:x[1],c:x.slice(2,6),a:0,e:x[6]}))});
@@ -4662,7 +4998,7 @@ function ltSheet(){
       h('h2',{},'추천 난이도: '+lv),
       h('p',{},LEVELS.find(l=>l[0]===lv)[1]),
       h('p',{class:'small muted mono'},`쉬운 문제 ${r[0]}/3 · 중간 ${r[1]}/3 · 어려운 ${r[2]}/3`),
-      h('p',{class:'small muted'},'9문제로 본 대략적인 추천입니다. 학습하다가 쉽거나 어렵게 느껴지면 언제든 바꿀 수 있어요.'),
+      h('p',{class:'small muted'},'9문제만 보고 고른 거라 정확하지는 않아요. 너무 쉽거나 어려우면 바꾸세요.'),
       h('div',{class:'row'},
         h('button',{class:'btn',onclick:()=>{lt=null;editing=false;setProfile({level:lv})}},'이 난이도로 설정'),
         h('button',{class:'btn ghost',onclick:startLT},'다시 하기'),
@@ -4716,7 +5052,7 @@ const STYLE_SWATCH = {   // [밝은 면, 진한 면, 강조색]
   space: ['#262159', '#060A1C', '#8C7CFF'], system: ['#0F2F4F', '#050B18', '#45C8FF'], seodang: ['#E3D7BA', '#4A3B28', '#B3352B'], contrast: ['#3A3400', '#000000', '#FFE500'],
 };
 const APP_ARTS = [
-  { k: 'none', name: '기본', desc: '꾸밈 없이 깔끔하게. 색 테마만 적용돼요' },
+  { k: 'none', name: '기본', desc: '그림 없이 색만 써요' },
   { k: 'doodle', name: '낙서', desc: '모눈종이와 손그림, 삐뚤한 테두리' },
   { k: 'palette', name: '팔레트', desc: '물감 자국과 붓터치' },
   { k: 'sticker', name: '스티커', desc: '스티커를 붙인 듯한 카드와 꾸밈' },
@@ -4862,7 +5198,8 @@ function applyAppStyle() {
   const n = decoCount(art);
   if (deco.children.length !== n) deco.innerHTML = '<i></i>'.repeat(n);
   deco.hidden = art === 'none';
-  if (art !== 'none') scatterDeco(deco, art);
+  if (GL) GL.theme(art);
+  if (art !== 'none' && !document.documentElement.classList.contains('glb')) scatterDeco(deco, art);
   // 분야 색 덧칠은 밝은 테마냐 어두운 테마냐에 따라 달라지므로 테마가 바뀌면 다시 칠한다
 }
 
@@ -4881,7 +5218,7 @@ function themeBox() {
   pen.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l4 4M18 3l3 3-9 9-4 1 1-4z"/><path d="M11 9l-7 7v4h4l7-7"/></svg>';
   return h('div', { class: 'stack', style: 'gap:14px' },
     h('section', { class: 'sheet' }, h('h3', {}, '앱 색 테마'),
-      h('p', { cls: 'hint' }, '앱 전체 색을 바꿔요. 청록(기본)만 기기의 밝기 설정을 따라가고, 나머지는 고른 모습 그대로 보여요. "내 색"으로 강조색을 직접 고를 수도 있어요.'),
+      h('p', { cls: 'hint' }, '청록(기본)만 기기의 어두운 모드를 따라가고, 나머지 색은 늘 똑같아요. "내 색"으로 강조색을 직접 고를 수도 있어요.'),
       h('div', { cls: 'sw-grid', id: 'style-pick' },
         APP_STYLES.map(s => { const w = s.t ? [s.t[1], s.t[0], s.t[3]] : STYLE_SWATCH[s.k]; return h('button', { cls: 'sw' + ((S.appStyle || 'teal') === s.k && !S.customAccent ? ' on' : ''), title: s.desc, disabled: !!lock, onclick: () => { S.customAccent = ''; S.appStyle = s.k; themeChanged(`${s.name} 테마로 바꿨어요`); } }, h('span', { cls: 'sw-dot', style: dot(w[0], w[1], w[2]) }), h('span', { cls: 'sw-name' }, s.name)); }),
         h('button', { cls: 'sw pick' + (S.customAccent ? ' on' : ''), id: 'sw-custom', title: '내 색 고르기', disabled: !!lock, onclick: () => color.click() }, pen, h('span', { cls: 'sw-name' }, '내 색')), color,
@@ -4889,7 +5226,7 @@ function themeBox() {
       S.appStyle === 'custom' && ctEditor(),
       lock && h('p', { cls: 'hint' }, `'${(APP_ARTS.find(x => x.k === S.appArt) || {}).name}' 그림 테마는 색이 정해져 있어요. 색을 바꾸려면 다른 그림 테마를 고르세요.`)),
     h('section', { class: 'sheet' }, h('h3', {}, '그림 테마'),
-      h('p', { cls: 'hint' }, '고른 색 테마 위에 손그림·물감·스티커 같은 꾸밈을 덧입혀요. 서당·우주는 색까지 함께 바뀌는 테마예요.'),
+      h('p', { cls: 'hint' }, '색 테마 위에 그림을 얹어요. 서당과 우주는 색도 같이 바뀌어요.'),
       h('div', { cls: 'art-grid', id: 'art-pick' }, APP_ARTS.map(s => h('button', { cls: 'art-card' + ((S.appArt || 'none') === s.k ? ' on' : ''), title: s.desc, onclick: () => {
         S.appArt = s.k;
         if (s.lockColor) { if (!S.appStylePrev) S.appStylePrev = S.appStyle || 'teal'; S.appStyle = s.lockColor; }
@@ -4980,12 +5317,12 @@ function Home(){
       h('span',{class:'label'},'오늘의 공부 계획'),
       h('div',{class:'row',style:'justify-content:space-between'},h('h2',{class:'grow'},planTitle(PI)),h('a',{class:'btn ghost small',href:'#plan',style:'text-decoration:none'},'계획 전체 보기')),
       pn&&h('p',{class:'notice'},pn),!PI.examToday&&planSteps(planToday(PI)),
-      h('p',{class:'small muted'},`${myGoals().map(g=>g.name).join(' + ')} · ${P.level} 설정에 맞춰져 있어요. 목적과 난이도는 설정 탭에서 바꿉니다.`)):h('section',{class:'sheet print'},
+      h('p',{class:'small muted'},`${myGoals().map(g=>g.name).join(' + ')} · ${P.level} 설정에 맞춘 목록이에요. 목적과 난이도는 설정에서 바꿔요.`)):h('section',{class:'sheet print'},
       h('span',{class:'label'},'오늘의 추천 학습'),
       h('div',{class:'row',style:'justify-content:space-between'},h('h2',{class:'grow'},`${myGoals().map(g=>g.name).join(' + ')} · ${P.level}`),h('button',{class:'btn ghost small',onclick:()=>{location.hash='#prefs'}},'설정 바꾸기')),
-      h('div',{class:'row'},h('a',{class:'btn',href:'#plan',style:'text-decoration:none'},'공부 계획 세우기'),h('span',{class:'small muted'},'시험 날짜와 하루 공부 시간에 맞춰 일정을 나눠 드려요')),
+      h('div',{class:'row'},h('a',{class:'btn',href:'#plan',style:'text-decoration:none'},'공부 계획 세우기'),h('span',{class:'small muted'},'시험 날짜와 하루 공부 시간을 넣으면 일정을 짜 줘요')),
       h('div',{class:'steps'},planAll().map(s=>h('a',{class:'step',href:s[1],onclick:s[3]},h('i',{class:'bub'+(s[2]?' on':'')}),h('span',{class:'grow'},s[0]),h('span',{class:'small muted'},s[2]?'오늘 완료':'시작')))),
-      h('p',{class:'small muted'},'각 탭은 이 설정에 맞는 시험·단어 덱·회화 상황으로 열리고, AI가 만드는 문제와 피드백도 이 난이도에 맞춰집니다.'));
+      h('p',{class:'small muted'},'시험, 단어장, 회화가 이 설정에 맞게 열려요. AI 문제와 첨삭도 이 난이도로 나와요.'));
   const week=[];for(let i=-6;i<=0;i++){const dt=new Date();dt.setDate(dt.getDate()+i);week.push(h('span',{},h('i',{class:'bub'+(S.days[dkey(dt)]?' on':'')}),names[dt.getDay()]))}
   view.replaceChildren(
     !me&&!S.loginSkip?h('section',{class:'sheet'},h('span',{class:'label'},'로그인'),loginBox(true)):'',
@@ -5009,7 +5346,7 @@ function Home(){
       h('a',{class:'door',href:'#lib'},h('b',{},'자료함'),h('span',{class:'small muted'},'문제지와 정리노트에 필기하고 PDF로 받기')),
       h('a',{class:'door',href:'#words'},h('b',{},'단어장'),h('span',{class:'small muted'},`오늘 볼 카드 ${due}장`)),
       h('a',{class:'door',href:'#talk'},h('b',{},'회화'),h('span',{class:'small muted'},'상황을 골라 '+AIN+'와 영어로 대화하고 바로 교정받기')),
-      h('a',{class:'door',href:'#write'},h('b',{},'첨삭'),h('span',{class:'small muted'},'내가 쓴 영어 문장·이메일 고쳐 받기')),
+      h('a',{class:'door',href:'#write'},h('b',{},'첨삭'),h('span',{class:'small muted'},'영어 문장이나 이메일 고치기')),
       h('a',{class:'door',href:'#plan'},h('b',{},'공부 계획'),h('span',{class:'small muted'},S.plan?'오늘 할 일과 주차별 일정':'시험 날짜에 맞춰 일정 세우기')),
       h('a',{class:'door',href:'#stats'},h('b',{},'학습 현황'),h('span',{class:'small muted'},'30일 기록, 시험별 진도, 모의고사 점수'))),
     aiNote());
@@ -5029,7 +5366,7 @@ function Exam(){
     h('section',{class:'sheet print'},
       h('div',{class:'row',style:'justify-content:space-between'},h('h2',{},E.name),h('div',{class:'facts'},E.facts.map(f=>h('span',{},f)))),
       h('div',{class:'row'},h('label',{class:'small muted',for:'dday'},'내 시험 날짜'),h('input',{type:'date',id:'dday',value:dd||'',onchange:e=>{S.examDates[E.id]=e.target.value;save();Exam()}}),days!==null&&!isNaN(days)&&h('b',{class:'mono'},days>0?`D-${days}`:days===0?'D-DAY':`D+${-days}`)),
-      h('details',{},h('summary',{class:'small'},'시험 한눈에'),h('p',{class:'small muted',style:'padding-top:6px'},GUIDE[E.id]+' 응시료와 일정은 회차마다 공식 공고가 기준입니다.')),
+      h('details',{},h('summary',{class:'small'},'시험 한눈에'),h('p',{class:'small muted',style:'padding-top:6px'},GUIDE[E.id]+' 응시료와 일정은 공식 공고에서 확인하세요.')),
       E.modes.length>1&&h('div',{class:'row'},E.modes.map(m=>h('button',{class:'chip','aria-pressed':String(m===ex.mode),onclick:()=>{leaveMock();ex.mode=m;Exam()}},MODE[m]))),
       body),
     aiNote());
@@ -5038,7 +5375,7 @@ function Exam(){
 /* 약점보완: lessons with open misses or a first-try score under 70% */
 function drawWeak(E,body){const open=q=>S.miss[q.id]&&!S.miss[q.id].fixed;
   const rows=BANK[E.id].flatMap(u=>u.lessons).map(L=>{const m=L.q.filter(open).length,d=S.done[L.id];return {L,m,d,score:m*2+(d&&d.best<70?3:0)}}).filter(r=>r.score>0).sort((a,b)=>b.score-a.score);
-  if(!rows.length){body.append(h('p',{class:'qtext'},'아직 약점으로 잡힌 레슨이 없어요.'),h('p',{class:'muted'},'틀린 문제가 남아 있거나 첫 시도 정답률이 70% 아래인 레슨이 여기에 모입니다.'));return}
+  if(!rows.length){body.append(h('p',{class:'qtext'},'약한 레슨이 아직 없어요.'),h('p',{class:'muted'},'틀린 문제가 남았거나 처음 풀 때 70%를 못 넘긴 레슨이 여기에 나와요.'));return}
   const ids=[...new Set([...rows.flatMap(r=>r.L.q.filter(open)),...rows.flatMap(r=>r.L.q)].map(q=>q.id))].slice(0,10);
   body.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{ex.mode='mock';startMock(shuffle(ids),true)}},`약점 시험 ${ids.length}문제`)),
     h('div',{class:'path'},rows.map(r=>h('div',{class:'node'},h('span',{class:'grow'},h('b',{},r.L.title),h('span',{class:'small muted'},` · 남은 오답 ${r.m}개`+(r.d?` · 최고 ${r.d.best}%`:''))),h('button',{class:'btn ghost',onclick:()=>startLesson(E,r.L)},'집중 학습')))))}
@@ -5135,7 +5472,7 @@ async function loadBackup(file){let b=null;try{if(file.size<=5e7)b=readBackup(aw
   save();applyProfile();drawStreak();route();
   toast(`백업을 합쳤어요. 학습한 날 ${Object.keys(S.days).length}일, 공부한 단어 ${Object.keys(S.cards).length}개, 내 단어 ${S.custom.length}개`)}
 function backupBox(){const f=h('input',{type:'file',accept:'.json,application/json',hidden:true,'aria-label':'백업 파일 고르기',onchange:()=>{const x=f.files[0];f.value='';if(x)loadBackup(x)}}),b=h('button',{class:'btn',onclick:()=>saveBackup(b)},'파일로 저장');
-  return h('section',{class:'sheet'},h('h3',{},'기록 백업'),h('p',{class:'small muted'},'학습 기록, 내 단어, 문제지, 필기, 설정을 파일 하나로 저장합니다. 비밀번호를 잊어도 이 파일이 있으면 새 계정에서 이어 쓸 수 있어요. 불러오면 지금 기록을 지우지 않고 합칩니다.'),
+  return h('section',{class:'sheet'},h('h3',{},'기록 백업'),h('p',{class:'small muted'},'학습 기록, 내 단어, 문제지, 필기, 설정을 파일 하나로 저장해요. 비밀번호를 잊어도 이 파일이 있으면 새 계정에서 이어 쓸 수 있어요. 불러오면 지금 기록을 지우지 않고 합칩니다.'),
     h('div',{class:'row'},b,h('button',{class:'btn ghost',onclick:()=>f.click()},'파일에서 불러오기'),f))}
 const inkFlush=()=>Promise.all([...inkWait.keys()].map(inkPush));
 function inkChanged(id){const r=inkMem.get(id);r.at=Date.now();inkPut(id,r);inkLater(id);const sh=S.sheets[id];if(sh){sh.inkAt=sh.at=r.at;save()}}
@@ -5219,13 +5556,13 @@ function libNote(x){const cnt=u=>u.lessons.reduce((n,L)=>n+L.tips.length,0),row=
   return[h('section',{class:'sheet'},h('h3',{},examName(x)+' 정리노트'),pdfOpts(false),row(-1,'전체 한 권',BANK[x].reduce((n,u)=>n+cnt(u),0)),BANK[x].map((u,i)=>row(i,u.title,cnt(u))))]}
 function libQ(x,chips){const all=BANK[x].flatMap(u=>u.lessons).flatMap(l=>l.q).length,miss=openMiss(x),pool=lib.unit===-2?miss:lib.unit>=0?BANK[x][lib.unit].lessons.flatMap(l=>l.q).map(q=>q.id):null,max=pool?pool.length:all,n=Math.min(lib.n,max);
   const scope=lib.unit===-2?'오답':lib.unit>=0?BANK[x][lib.unit].title:'전체 범위',mine=sheetList('q').filter(s=>s.exam===x),wide=h('input',{type:'checkbox',onchange:()=>{lib.wide=wide.checked}});wide.checked=lib.wide;
-  return[h('section',{class:'sheet'},h('h3',{},'새 문제지 만들기'),h('p',{class:'small muted'},'종이처럼 펴서 펜으로 풀고 채점하거나, PDF로 받아 인쇄할 수 있어요. 문제는 직접 만든 연습 문제이며 실제 기출이 아닙니다.'),
+  return[h('section',{class:'sheet'},h('h3',{},'새 문제지 만들기'),h('p',{class:'small muted'},'펜으로 풀고 채점하거나 PDF로 받아 인쇄하세요. 기출이 아니라 직접 만든 연습 문제예요.'),
       h('h3',{},'범위'),chips([[-1,'전체'],[-2,`오답만 (${miss.length})`],...BANK[x].map((u,i)=>[i,u.title])],'unit'),h('h3',{},'문항 수'),chips([[5,'5문제'],[10,'10문제'],[20,'20문제'],[999,`전부 (${max})`]],'n'),
       h('label',{cls:'ck'},wide,'문제 사이에 풀이 여백 넓게'),
       h('div',{class:'row'},h('button',{class:'btn',disabled:!max,onclick:()=>openSheet(makeSheet(x,pool?shuffle(pool).slice(0,n):mockIds(x,n),`${examName(x)} ${scope} ${n}문제`,lib.wide))},'문제지 만들기'),!max&&h('span',{class:'small muted'},'남은 오답이 없어요.'))),
     h('section',{class:'sheet'},h('h3',{},`보관한 문제지 (${mine.length})`),pdfOpts(true),mine.length?mine.map(s=>h('div',{cls:'lib-row'},h('div',{},h('b',{},s.title),h('p',{class:'small muted'},`${s.made||''} · `+(s.done?`채점 ${s.ok}/${s.qs.length}`:Object.keys(s.ans).length?`푸는 중 ${Object.keys(s.ans).length}/${s.qs.length}`:'아직 안 풀었어요')+(s.inkAt?' · 필기 있음':''))),h('div',{cls:'act'},h('button',{class:'btn',onclick:()=>openSheet(s)},s.done?'보기':'풀기'),pdfBtn(s),dropBtn(s.id)))):h('p',{class:'muted'},'아직 만든 문제지가 없어요.'))]}
 
-function moreBox(q,exam){const fb=feedbackBox(()=>`A Korean learner preparing for ${exam} wants a fuller explanation of this practice question.${who()}\n\nQuestion: ${q.q}\nChoices: ${q.choices.map((c,i)=>'ABCD'[i]+') '+c).join(' / ')}\nCorrect answer: ${'ABCD'[q.answer]}\nShort explanation already shown: ${q.explain}\n\nExplain in Korean as plain text with no Markdown, within 8 lines: why the answer is right, why each other choice is wrong, and one tip for spotting this type quickly in the exam.`,'더 자세히 설명해주세요');
+function moreBox(q,exam){const fb=feedbackBox(()=>`A Korean learner preparing for ${exam} wants a fuller explanation of this practice question.${who()}\n\nQuestion: ${q.q}\nChoices: ${q.choices.map((c,i)=>'ABCD'[i]+') '+c).join(' / ')}\nCorrect answer: ${'ABCD'[q.answer]}\nShort explanation already shown: ${q.explain}\n\nExplain in Korean as plain text with no Markdown, within 8 lines: why the answer is right, why each other choice is wrong, and one tip for spotting this type quickly in the exam.`,'더 자세히');
   fb.go.className='big-btn ghost slim';return h('div',{class:'stack'},h('div',{class:'row'},fb.go,fb.stop),fb.out)}
 function qView(q,picked,onPick,reveal,exam,past){const done=picked!==null,show=done&&reveal;
   const body=h('div',{cls:'ink-q'+(reveal?' tapw':''),'data-fill':show?q.choices[q.answer]:null},h('p',{class:'qtext'},q.q),h('div',{class:'opts'},q.choices.map((c,i)=>h('button',{class:'opt'+(show&&i===q.answer?' right':'')+(show&&i===picked&&i!==q.answer?' wrong':'')+(i===picked?' picked':''),'aria-disabled':show?'true':null,onclick:()=>{if(!show)onPick(i)}},h('i',{},'ABCD'[i]),h('span',{},c)))),!past&&inkOn&&h('div',{cls:'ink-pad'},'풀이 여백'));
@@ -5246,18 +5583,18 @@ function drawLearn(E,body){
     h('div',{cls:'nodes'},u.lessons.map(L=>{const d=S.done[L.id],can=open;if(!d)open=false;const st=d?(d.best===100?'perfect':'done'):can?'next':'locked';
       const btn=h('button',{disabled:!can,'aria-label':L.title,onclick:()=>startLesson(E,L)});btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+ICO[st]+'</svg>';
       return h('div',{cls:'node '+st},btn,h('span',{cls:'label'},L.title),h('span',{cls:'sub'},d?(d.best===100?'만점':`완료 ${d.best}%`):can?`개념 ${L.tips.length}장 · 문제 ${L.q.length}개`:'잠김'))}))))});
-  body.append(h('p',{class:'small muted'},'앞 레슨을 끝내면 다음 레슨이 열립니다. 문제는 직접 만든 연습 문제이며 실제 기출이 아닙니다.'))}
+  body.append(h('p',{class:'small muted'},'앞 레슨을 끝내야 다음 레슨이 열려요. 기출이 아니라 직접 만든 연습 문제예요.'))}
 function drawLesson(E,body){const L=ls.L,quit=h('button',{class:'btn ghost',onclick:()=>{ls=null;Exam()}},'레슨 나가기');
   if(ls.ti<L.tips.length){const t=L.tips[ls.ti];
     body.append(h('span',{class:'label'},`${L.title} · 개념 ${ls.ti+1} / ${L.tips.length}`),h('p',{class:'qtext'},t[0]),h('p',{},t[1]),t[2]&&h('p',{class:'en tapw'},h('mark',{},t[2])),
       h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{ls.ti++;Exam()}},ls.ti+1<L.tips.length?'다음 개념':'문제 풀기'),quit));return}
   if(!ls.queue.length){const acc=Math.round(ls.right/ls.total*100);
-    if(!ls.fin){ls.fin=true;S.done[L.id]={best:Math.max((S.done[L.id]||{}).best||0,acc),at:(S.done[L.id]||{}).at||today()};save()}
-    body.append(h('span',{class:'stamp'},acc===100?'만점':'완료'),h('p',{class:'qtext'},`${L.title} · 첫 시도 정답률 ${acc}%`),h('p',{class:'muted'},'틀린 문제는 오답노트에 남고, 다시 두 번 맞히면 지워집니다.'),
+    if(!ls.fin){ls.fin=true;S.done[L.id]={best:Math.max((S.done[L.id]||{}).best||0,acc),at:(S.done[L.id]||{}).at||today()};save();if(GL&&acc===100)GL.burst(true)}
+    body.append(h('span',{class:'stamp'},acc===100?'만점':'완료'),h('p',{class:'qtext'},`${L.title} · 첫 시도 정답률 ${acc}%`),h('p',{class:'muted'},'틀린 문제는 오답노트에 남아요. 두 번 맞히면 없어져요.'),
       h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{ls=null;Exam()}},'단원 경로로')));return}
   const q=ls.queue[0];
   body.append(h('span',{class:'label'},`${L.title} · 남은 문제 ${ls.queue.length}`),
-    ...qView(q,ls.picked,i=>{ls.picked=i;const ok=i===q.answer;if(!ls.first.has(q.id)){ls.first.add(q.id);if(ok)ls.right++;mark(q.id,ok)}Exam()},true,E.name),
+    ...qView(q,ls.picked,i=>{ls.picked=i;const ok=i===q.answer;if(!ls.first.has(q.id)){ls.first.add(q.id);if(ok)ls.right++;mark(q.id,ok)}if(ok&&GL)GL.burst();Exam()},true,E.name),
     h('div',{class:'row'},ls.picked!==null&&h('button',{class:'btn',onclick:()=>{const ok=ls.picked===q.answer;ls.queue.shift();if(!ok)ls.queue.push(prepQ(q.id));ls.picked=null;Exam()}},'다음'),quit))}
 
 /* 모의고사: pick count, grading and timer; graded at the end unless 바로 채점 */
@@ -5278,7 +5615,7 @@ function drawMock(E,body){
       ...chips('제한 시간',[[0,'없음'],[30,'문제당 30초'],[60,'문제당 1분']],'timer'),
       h('div',{class:'row'},h('button',{class:'btn',onclick:()=>startMock(mockIds(E.id,mk.count),mk.instant)},'모의고사 시작'),miss.length>0&&h('button',{class:'btn ghost',onclick:()=>startMock(shuffle(miss),true)},`오답만 다시 풀기 (${miss.length})`),h('button',{class:'btn ghost',onclick:()=>{lib.tab='q';lib.exam=E.id;location.hash='#lib'}},'종이 문제지로 풀기')),
       S.exams.some(x=>(x.x||'toeic')===E.id)&&h('div',{class:'stack',style:'gap:4px'},h('h3',{},'최근 모의고사'),S.exams.filter(x=>(x.x||'toeic')===E.id).slice(0,5).map(x=>h('p',{class:'small mono'},`${x.at} · ${x.ok}/${x.n} · ${Math.round(x.ok/x.n*100)}%`))),
-      h('p',{class:'small muted'},'내 난이도 설정에 가까운 문제부터 뽑습니다. 문제는 직접 만든 연습 문제이며 실제 기출이 아닙니다.'));return}
+      h('p',{class:'small muted'},'내 난이도에 가까운 문제부터 나와요. 기출이 아니라 직접 만든 연습 문제예요.'));return}
   if(mr.done){const ok=mr.qs.filter((q,i)=>mr.ans[i]===q.answer).length,acc=Math.round(ok/mr.qs.length*100);
     body.append(h('span',{class:'stamp'+(acc>=60?'':' no')},acc>=60?'목표권':'다시 도전'),h('p',{class:'qtext'},`${mr.qs.length}문제 중 ${ok}문제 정답 · ${acc}%`),
       h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{leaveMock();Exam()}},'모의고사 설정으로')),
@@ -5290,7 +5627,7 @@ function drawMock(E,body){
 
 /* 오답노트: open misses; two later correct answers clear one */
 function drawWrong(E,body){const miss=openMiss(E.id);
-  if(!miss.length){body.append(h('p',{class:'qtext'},'남아 있는 오답이 없어요.'),h('p',{class:'muted'},'레슨이나 모의고사에서 틀린 문제가 여기에 모이고, 다시 두 번 맞히면 지워집니다.'));return}
+  if(!miss.length){body.append(h('p',{class:'qtext'},'틀린 문제가 없어요.'),h('p',{class:'muted'},'레슨이나 모의고사에서 틀리면 여기에 쌓여요. 두 번 맞히면 없어져요.'));return}
   body.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{ex.mode='mock';startMock(shuffle(miss),true)}},`오답만 다시 풀기 (${miss.length})`)),
     miss.map(k=>{const q=QX[k].q,m=S.miss[k];return h('div',{class:'review tapw'},h('p',{class:'en'},q.q.replace(/-{3,}/,'[ '+q.c[q.a]+' ]')),h('p',{class:'small'},q.e),h('p',{class:'small muted mono'},`틀린 횟수 ${m.n} · 다시 맞힌 횟수 ${m.ok}/2`))}))}
 function drawMC(E,body){
@@ -5305,7 +5642,7 @@ function drawMC(E,body){
       sets[E.id]=newSet(qs);if(ex.id===E.id&&ex.mode==='mc')Exam();
     }catch(e){status.textContent=aiError(e);gen.disabled=false}
   }},'AI로 새 문제 5개 만들기');
-  if(!set){body.append(h('p',{},`${E.name} 유형 문제는 AI가 그 자리에서 만들어 줍니다. 5문제씩 풀고 해설을 확인하세요.`),h('div',{class:'row'},gen),status);return}
+  if(!set){body.append(h('p',{},`${E.name} 유형 문제를 AI가 새로 만들어요. 한 번에 5문제예요.`),h('div',{class:'row'},gen),status);return}
   if(set.i>=set.qs.length){
     body.append(h('p',{class:'qtext'},`${set.qs.length}문제 중 ${set.score}문제 정답`),
       h('p',{class:'muted'},set.score===set.qs.length?'전부 맞혔어요.':'틀린 문제의 해설을 한 번 더 떠올려 보세요.'),
@@ -5313,19 +5650,19 @@ function drawMC(E,body){
   const q=set.qs[set.i],done=set.picked!==null;
   body.append(
     h('span',{class:'label'},`문제 ${set.i+1} / ${set.qs.length}`),
-    ...qView(q,set.picked,i=>{set.picked=i;const ok=i===q.answer;if(ok)set.score++;bump('q');if(ok)bump('ok');Exam()},true,E.name));
+    ...qView(q,set.picked,i=>{set.picked=i;const ok=i===q.answer;if(ok)set.score++;if(ok&&GL)GL.burst();bump('q');if(ok)bump('ok');Exam()},true,E.name));
   if(done)body.append(
     h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{set.i++;set.picked=null;Exam()}},set.i+1<set.qs.length?'다음 문제':'결과 보기'),spk(q.q.replace(/-{3,}/,q.choices[q.answer]),'완성된 문장 듣기')));
 }
 function drawOpen(E,body,mode){
   const list=E[mode],k=E.id+mode;const i=(spIdx[k]||0)%list.length;const q=list[i];
-  const ta=h('textarea',{id:'ans-'+k,placeholder:mode==='speak'?'실제 시험처럼 소리 내어 답한 뒤, 그 내용을 영어로 적거나 마이크로 입력하세요.':'여기에 영어로 답안을 쓰세요.'});
+  const ta=h('textarea',{id:'ans-'+k,placeholder:mode==='speak'?'소리 내어 답한 다음 영어로 적거나 마이크로 말하세요.':'여기에 영어로 답안을 쓰세요.'});
   if(mode==='write')ta.style.minHeight='200px';
   const hint=h('p',{class:'partial'});
   const fb=feedbackBox(()=>{
     const a=ta.value.trim();if(a.length<10){toast('답변을 영어로 조금 더 적어 주세요.');return null}
-    const score=mode==='speak'?'【예상 수준】 이 시험의 등급·점수대 추정 (발음은 알 수 없고 글 내용만으로 본 참고치임을 한 줄로 밝힐 것)':'【예상 점수】 이 시험 기준의 점수대 추정과 근거 한 줄';
-    return `You are an experienced ${E.name} ${mode==='speak'?'speaking':'writing'} examiner coaching a Korean learner.${who()} Write the model answer one step above the learner's current level so it is reachable.\n\nQuestion:\n${q}\n\nLearner's answer:\n${a.slice(0,6000)}\n\nWrite the feedback in Korean as plain text with no Markdown symbols, using exactly these labeled sections in this order:\n${score}\n【잘한 점】 1~2줄\n【고칠 문장】 원문 → 교정문 형식으로 최대 4개, 각각 이유 한 줄\n【더 좋은 답변 예시】 이 시험의 답변 시간·분량에 맞는 영어 모범 답안`;
+    const score=mode==='speak'?'예상 수준: 이 시험의 등급·점수대 추정 (발음은 알 수 없고 글 내용만으로 본 참고치임을 한 줄로 밝힐 것)':'예상 점수: 이 시험 기준의 점수대 추정과 근거 한 줄';
+    return `You are an experienced ${E.name} ${mode==='speak'?'speaking':'writing'} examiner coaching a Korean learner.${who()} Write the model answer one step above the learner's current level so it is reachable.\n\nQuestion:\n${q}\n\nLearner's answer:\n${a.slice(0,6000)}\n\nWrite the feedback in Korean as plain text with no Markdown symbols, using exactly these labeled sections in this order:\n${score}\n잘한 점: 1~2줄\n고칠 문장: 원문 → 교정문 형식으로 최대 4개, 각각 이유 한 줄\n더 좋은 답변 예시: 이 시험의 답변 시간·분량에 맞는 영어 모범 답안`;
   },'피드백 받기',()=>bump('wr'));
   body.append(
     h('span',{class:'label'},`${MODE[mode]} · 질문 ${i+1} / ${list.length}`),
@@ -5736,7 +6073,7 @@ function rtSec(s){const c=s.sec.type,talk=c==='speak',n=rt.steps.filter(x=>x.sec
     h('ul',{cls:'rt-list'},s.sec.parts.map(p=>h('li',{},p.n))),
     (c==='audio'||talk)&&h('div',{cls:'rt-check'},h('h3',{},'시작 전 점검'),
       h('div',{cls:'rt-rowx'},rtBtn('소리 들어 보기',()=>{rt.mute=false;rtPlay([['W','This is a sound check.'],['M','If you can hear both voices clearly, you are ready to begin.']],snd)},true)),snd,
-      talk&&(dict?[h('div',{cls:'rt-rowx'},micFor(ta,hint),h('span',{},'마이크 버튼을 누르고 말해 보세요. 시험 중에는 답변이 글자로 받아 적힙니다.')),ta,hint]:h('p',{},'이 화면에서는 음성 받아쓰기를 쓸 수 없어요. 소리 내어 답한 뒤 내용을 직접 적으면 됩니다.')))),
+      talk&&(dict?[h('div',{cls:'rt-rowx'},micFor(ta,hint),h('span',{},'마이크 버튼을 누르고 말해 보세요. 시험 중에 말한 답은 글자로 적혀요.')),ta,hint]:h('p',{},'이 화면에서는 음성 받아쓰기를 쓸 수 없어요. 소리 내어 답한 뒤 내용을 직접 적으면 됩니다.')))),
     [rtBtn(s.sec.n.split(' · ')[0]+' 시작',()=>{if(tts)tts.stop().catch(()=>{});dictTarget=null;beep();if(s.sec.min)rt.secEnd=Date.now()+s.sec.min*60000;rtNext()})])}
 async function rtPart(s){const p=s.p;rtShell(s,h('section',{cls:'rt-card'},h('h2',{},p.n),p.dir&&[h('p',{cls:'rt-dir'},h('b',{},'Directions: '),p.dir)],p.ctx&&h('p',{cls:'rt-ctx'},p.ctx)),[rtBtn('계속',rtNext)]);
   if(rt.id==='opic'){rtNext();return}
@@ -5747,7 +6084,7 @@ function rtChart(c){const W=560,H=260,g=W/c.cats.length,mx=60,y=v=>H-34-v/mx*(H-
   const svg=el('svg',{viewBox:`0 0 ${W+40} ${H}`,role:'img','aria-label':c.title});
   for(let v=0;v<=mx;v+=20)svg.append(el('line',{x1:36,x2:W+36,y1:y(v),y2:y(v),class:'g'}),el('text',{x:30,y:y(v)+4,'text-anchor':'end'},v));
   c.cats.forEach((n,i)=>{const x=40+i*g;svg.append(el('text',{x:x+g/2,y:H-14,'text-anchor':'middle'},n));c.series.forEach(([,d],k)=>{const b=g*.32,bx=x+g/2+(k?3:-b-3);svg.append(el('rect',{x:bx,y:y(d[i]),width:b,height:y(0)-y(d[i]),class:'s'+k}),el('text',{x:bx+b/2,y:y(d[i])-5,'text-anchor':'middle'},d[i]))})});
-  return h('figure',{cls:'rt-chart'},h('figcaption',{},c.title),h('p',{cls:'rt-leg'},c.series.map(([n],k)=>h('span',{cls:'s'+k},n))),svg)}
+  return h('figure',{cls:'rt-chart'},h('figcaption',{},c.title),h('p',{cls:'rt-leg'},c.series.map(([n],k)=>h('span',{cls:'s'+k},n))),GL&&GL.on?GL.chart(c):svg)}
 /* 문항 하나. hide면 보기가 소리로만 나온다 */
 function rtQ(q,redraw,hide){const a=rt.ans[q.no],set=v=>{rt.ans[q.no]=v;redraw()};
   if(q.w){const pick=a||[];return h('div',{cls:'rt-q'},h('p',{cls:'rt-qt'},h('b',{},q.no),' ',q.q),
@@ -5785,7 +6122,7 @@ function rtMarks(){document.querySelectorAll('.rt-om').forEach(e=>{const q=rt.qs
 async function rtWrite(s){const it=s.it,cnt=h('span',{cls:'rt-note'}),ta=h('textarea',{cls:'rt-ta',spellcheck:'false',autocorrect:'off',placeholder:'여기에 영어로 쓰세요.','aria-label':'답안',oninput:()=>count()}),count=()=>{const n=wc(ta.value);cnt.textContent=`단어 ${n}개 / ${it.words}개 이상`;cnt.classList.toggle('ok',n>=it.words)};
   ta.value=rt.text[it.key]||'';rtShell(s,[h('p',{cls:'rt-part'},s.p.n),h('div',{cls:'rt-two on'},h('div',{cls:'rt-pass'},it.chart&&rtChart(it.chart),h('p',{},it.body)),ta)],[cnt,rtBtn('제출하고 다음',()=>rtNext())]);
   rt.ta={key:it.key,el:ta};count();if(await rtCount(it.min*60))rtNext()}
-async function rtSpeak(s){const{it,p}=s,opic=rt.id==='opic',box=h('div',{cls:'rt-snd','aria-live':'polite'}),state=h('p',{cls:'rt-state',role:'status'}),ta=h('textarea',{cls:'rt-ta small',placeholder:'말한 내용이 여기에 적힙니다. 직접 적어도 됩니다.','aria-label':'답변 받아쓰기'}),hint=h('p',{class:'partial'}),mic=micFor(ta,hint),rec=h('div',{cls:'rt-rec',hidden:true},h('div',{cls:'rt-rowx'},mic,h('span',{},'마이크')),ta,hint),next=rtBtn('답변 끝내기',()=>rtNext(),false,true);
+async function rtSpeak(s){const{it,p}=s,opic=rt.id==='opic',box=h('div',{cls:'rt-snd','aria-live':'polite'}),state=h('p',{cls:'rt-state',role:'status'}),ta=h('textarea',{cls:'rt-ta small',placeholder:'말하면 여기에 적혀요. 직접 써도 돼요.','aria-label':'답변 받아쓰기'}),hint=h('p',{class:'partial'}),mic=micFor(ta,hint),rec=h('div',{cls:'rt-rec',hidden:true},h('div',{cls:'rt-rowx'},mic,h('span',{},'마이크')),ta,hint),next=rtBtn('답변 끝내기',()=>rtNext(),false,true);
   const txt=it.show||(it.showq?it.say:''),again=it.free&&h('button',{type:'button',cls:'rt-btn ghost',onclick:async()=>{again.disabled=true;if(dict&&dict.active())await dict.stop().catch(()=>{});await rtPlay([['W',it.say]],box)}},'다시 듣기 (1회)');
   rtShell(s,[h('p',{cls:'rt-part'},opic?'':p.n),it.img!=null&&h('img',{cls:'rt-img',src:`ill/${pad(it.img)}.webp`,alt:'묘사할 그림',width:720,height:540}),p.table&&rtTable(p.table),p.ctx&&h('p',{cls:'rt-ctx'},p.ctx),txt&&h('div',{cls:'rt-pass big'},h('p',{},txt)),box,state,rec],[h('span',{cls:'rt-note'},`Question ${it.ono} / ${rt.opens.length}`),again,next]);
   if(again)again.disabled=true;
@@ -5816,15 +6153,15 @@ function rtEnd(){rt.done=true;rt.secEnd=0;if(tts)tts.stop().catch(()=>{});const 
   rtShell({},[h('section',{cls:'rt-card'},h('h2',{},rt.name+' 결과'),
       sc.total!==null&&h('p',{cls:'rt-total'},h('b',{},sc.total),` / ${sc.max}`),
       n>0&&h('div',{cls:'rt-sc'},sc.rows.map(r=>h('div',{},h('span',{},r.k),h('b',{},r.s!==null?unit+r.s:`${r.ok}/${r.n}`),h('small',{},`${r.ok}/${r.n} 정답`)))),
-      n>0&&h('p',{cls:'rt-note'},'점수는 정답률로 어림한 값입니다. 실제 시험은 회차마다 환산표가 다르고 문항 수도 더 많아요.'),
-      !n&&h('p',{},`${rt.opens.length}문항 중 ${ans.length}문항에 답변이 적혀 있어요. 아래에서 모범 답안과 비교하거나 AI 채점을 받아 보세요.`)),
+      n>0&&h('p',{cls:'rt-note'},'정답률로 어림한 점수예요. 실제 시험은 문항이 더 많고 환산표도 매번 달라요.'),
+      !n&&h('p',{},`${rt.opens.length}문항 중 ${ans.length}문항에 답을 적었어요. 모범 답안과 비교하거나 AI 채점을 받으세요.`)),
     n>0&&h('section',{},h('div',{cls:'rt-rowx'},h('h2',{},'문항별 복기'),tog),h('p',{cls:'rt-note'},TAP_TIP),list),
     rt.opens.length>0&&h('section',{cls:'rt-rev tapw'},h('h2',{},'말하기·쓰기 답안'),rtGrade(),rt.opens.map(rtOpen))],[rtBtn('마치기',rtClose)])}
 const rtTask=it=>it.rep?'따라 말하기: '+it.say:it.read?'소리 내어 읽기: '+it.show:it.img!=null?'그림 묘사':it.body||it.show||it.say;
 function rtOpen(it){const mine=rt.text[it.key]||'';return h('div',{cls:'rt-rq'},h('p',{cls:'rt-pre'},h('b',{},it.ono+'. '),rtTask(it)),it.img!=null&&h('img',{cls:'rt-img',src:`ill/${pad(it.img)}.webp`,alt:'묘사한 그림',loading:'lazy'}),h('p',{cls:'rt-pre'},h('b',{},'내 답: '),mine||'적힌 답이 없어요.'),it.words&&h('p',{cls:'rt-ex'},`단어 ${wc(mine)}개 / 기준 ${it.words}개`),it.model&&h('details',{},h('summary',{},'모범 답안'),h('p',{cls:'rt-pre'},it.model),spk(it.model,'모범 답안 듣기')))}
 const RUBRIC={toeicsp:'TOEIC Speaking (0-200, levels such as IM, IH, AL)',opic:'OPIc / ACTFL (NL to AL: control of tenses, sentence vs paragraph length, detail, handling complications)',toefl:'TOEFL iBT 2026 (1-6 scale, half steps)',ielts:'IELTS band descriptors (0-9, half bands)'};
 function rtGrade(){const fb=feedbackBox(()=>{const d=rt.opens.filter(it=>wc(rt.text[it.key])>2);if(!d.length){toast('채점할 답변이 아직 없어요.');return null}
-    const each=Math.floor(9000/d.length);return `You are an experienced ${rt.name} rater. Rate a Korean learner's answers using ${RUBRIC[rt.id]}. Spoken answers are automatic transcripts: ignore punctuation and do not judge pronunciation.\n\n${d.map(it=>`[${it.ono}] ${it.min?'Writing':'Speaking'} task: ${rtTask(it).slice(0,500)}${it.img!=null&&it.model?' (what the picture shows: '+it.model.slice(0,200)+')':''}${p8910(it)}\nAnswer: ${rt.text[it.key].slice(0,each)}`).join('\n\n')}\n\nWrite in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n【예상 점수】 영역별 점수나 등급 범위와 근거 두 줄. 글로만 본 참고치라고 밝힐 것\n【문항별 한 줄 평】 문항 번호마다 한 줄\n【가장 먼저 고칠 것】 원문 → 교정문 형식으로 최대 5개, 이유 한 줄씩\n【다음 연습】 구체적인 연습 두 가지`},'AI 채점 받기');
+    const each=Math.floor(9000/d.length);return `You are an experienced ${rt.name} rater. Rate a Korean learner's answers using ${RUBRIC[rt.id]}. Spoken answers are automatic transcripts: ignore punctuation and do not judge pronunciation.\n\n${d.map(it=>`[${it.ono}] ${it.min?'Writing':'Speaking'} task: ${rtTask(it).slice(0,500)}${it.img!=null&&it.model?' (what the picture shows: '+it.model.slice(0,200)+')':''}${p8910(it)}\nAnswer: ${rt.text[it.key].slice(0,each)}`).join('\n\n')}\n\nWrite in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n예상 점수: 영역별 점수나 등급 범위와 근거 두 줄. 글로만 본 참고치라고 밝힐 것\n문항별 한 줄 평: 문항 번호마다 한 줄\n가장 먼저 고칠 것: 원문 → 교정문 형식으로 최대 5개, 이유 한 줄씩\n다음 연습: 구체적인 연습 두 가지`},'AI 채점 받기');
   return h('div',{},h('div',{cls:'rt-rowx'},fb.go,fb.stop),fb.out)}
 const p8910=it=>it.p.table?' (information given: '+it.p.table.title+'; '+it.p.table.rows.map(r=>r.join(', ')).join('; ')+')':'';
 /* 시험 탭의 "실전 시험" 첫 화면 */
@@ -5838,7 +6175,7 @@ function drawReal(E,body){const v=roundOf(E.id),F=rtForm(E.id,v),keep=rt;rt={id:
       h('h3',{},'Self Assessment · 내 말하기 수준'),h('div',{class:'stack',style:'gap:6px'},OP_LV.map((t,i)=>{const r=h('input',{type:'radio',name:'oplv',onchange:()=>{opv.lv=i+1;Exam()}});r.checked=opv.lv===i+1;return h('label',{cls:'ck'},r,`${i+1}단계 · ${t}`)})))}
   body.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>rtStart(E.id)},'실전 시험 시작')),
     past.length>0&&h('div',{class:'stack',style:'gap:4px'},h('h3',{},'지난 실전 시험'),past.map(x=>h('p',{class:'small mono'},`${x.at}${FORMS2[E.id]?` · ${x.v||1}회`:''} · ${x.ok}/${x.n}${x.s?' · '+x.s:''}`)))||'',
-    h('p',{class:'small muted'},'중간에 그만두면 저장되지 않아요. 조용한 곳에서 이어폰을 끼고 시작하세요. 문제는 직접 만든 연습 문제이며 실제 기출이 아닙니다.'))}
+    h('p',{class:'small muted'},'중간에 그만두면 저장되지 않아요. 이어폰을 끼고 시작하세요. 기출이 아니라 직접 만든 연습 문제예요.'))}
 
 /* words */
 let wd={deck:'toeic',queue:null,flip:false};
@@ -5852,13 +6189,13 @@ function drawQuiz(){
   const z=wd.quiz,{D,kind}=z,q=z.qs[z.i],name=QUIZ.find(x=>x[0]===kind)[1],quit=()=>{wd.quiz=null;wd.queue=null;wd.flip=false;Words()};
   if(!q){const n=z.qs.length,ok=n-z.miss.length;
     view.replaceChildren(h('section',{class:'sheet'},h('span',{class:'label'},`${D.name} · ${name}`),h('p',{class:'qtext'},`${n}문제 중 ${ok}문제 정답`),
-      h('p',{class:'muted'},z.miss.length?'틀린 단어는 오늘 카드에 다시 나옵니다.':'전부 맞혔어요.'),
+      h('p',{class:'muted'},z.miss.length?'틀린 단어는 오늘 카드에 다시 나와요.':'전부 맞혔어요.'),
       z.miss.map(c=>h('div',{class:'review'},h('div',{class:'row'},h('b',{class:'en grow'},c[0]),spk(c[0])),h('p',{class:'small'},c[1]),h('p',{class:'small muted'},c[2]))),
       h('div',{class:'row'},z.miss.length>0&&h('button',{class:'btn',onclick:()=>startQuiz(D,kind,z.miss)},`틀린 단어만 다시 (${z.miss.length})`),
         h('button',{class:'btn ghost',onclick:()=>startQuiz(D,kind)},'새 퀴즈'),h('button',{class:'btn ghost',onclick:quit},'단어장으로'))));return}
   const c=q.c,done=z.ans!==null,right=done&&(kind==='spell'?spellOk(z.ans,c[0]):z.ans===c);
   const answer=a=>{z.ans=a;const ok=kind==='spell'?spellOk(a,c[0]):a===c;
-    if(!ok)z.miss.push(c);
+    if(!ok)z.miss.push(c);else if(GL)GL.burst(z.i===z.qs.length-1&&!z.miss.length);
     if(!ok||isDue(cid(D,c)))gradeCard(D,c,ok);   // 아직 복습일이 아닌 단어를 맞혔을 때는 간격을 더 늘리지 않는다
     bump('w');Words();$('#quiz-next').focus()};
   const next=()=>{z.i++;z.ans=null;Words();const n=z.qs[z.i];if(n&&kind==='listen')say(n.c[0])};
@@ -5881,12 +6218,12 @@ function Words(){
   const decks=allDecks();const D=decks.find(x=>x.id===wd.deck)||decks[0];wd.deck=D.id;
   if(!wd.queue)wd.queue=dueCards(D);
   const c=wd.queue[0],more=D.cards.filter(c=>!S.cards[cid(D,c)]);const area=h('div',{class:'stack'});
-  if(!c){area.append(h('div',{class:'sheet'},h('p',{class:'qtext'},'이 단어장은 오늘 카드를 마쳤어요.'),h('p',{class:'muted'},`새 단어는 단어장마다 하루 ${NEW_A_DAY}장씩 나옵니다. 맞힌 카드는 1일, 3일, 7일, 14일, 30일, 60일 간격으로 다시 나옵니다.`),h('div',{class:'row'},more.length>0&&h('button',{class:'btn',onclick:()=>{wd.queue=more.slice(0,NEW_A_DAY);wd.flip=false;Words()}},`새 단어 더 하기 (${more.length}장 남음)`),h('button',{class:'btn',onclick:()=>{wd.queue=shuffle(D.cards);wd.flip=false;Words()}},'전체 다시 보기'))))}
+  if(!c){area.append(h('div',{class:'sheet'},h('p',{class:'qtext'},'이 단어장은 오늘 카드를 마쳤어요.'),h('p',{class:'muted'},`새 단어는 단어장마다 하루 ${NEW_A_DAY}장씩 나와요. 맞힌 카드는 1, 3, 7, 14, 30, 60일 뒤에 다시 나와요.`),h('div',{class:'row'},more.length>0&&h('button',{class:'btn',onclick:()=>{wd.queue=more.slice(0,NEW_A_DAY);wd.flip=false;Words()}},`새 단어 더 하기 (${more.length}장 남음)`),h('button',{class:'btn',onclick:()=>{wd.queue=shuffle(D.cards);wd.flip=false;Words()}},'전체 다시 보기'))))}
   else{
     const grade=ok=>{gradeCard(D,c,ok);wd.queue.shift();if(!ok)wd.queue.push(c);wd.flip=false;bump('w');Words()};
     area.append(
       h('p',{class:'small muted mono'},`남은 카드 ${wd.queue.length}장`),
-      h('button',{class:'card',onclick:()=>{wd.flip=!wd.flip;Words()},'aria-label':'카드 뒤집기'},
+      h('button',{class:'card',onclick:()=>{const go=()=>{wd.flip=!wd.flip;Words()};GL?GL.flip('.m-flash',go):go()},'aria-label':'카드 뒤집기'},
         h('span',{class:'w'},c[0]),illust(c[0],c[1]),
         wd.flip?[h('span',{class:'m'},c[1]),h('span',{class:'small muted'},c[2])]:h('span',{class:'small muted'},'눌러서 뜻 보기')),
       h('div',{class:'row',style:'justify-content:center'},spk(c[0]),wd.flip&&c[2]&&spk(c[2],'예문 듣기'),
@@ -5894,7 +6231,7 @@ function Words(){
   }
   const dq=h('input',{type:'text',id:'dict-q',placeholder:'단어나 뜻으로 찾기 (예: invoice, 마감)'}),dl=h('div',{class:'stack',style:'gap:10px'});
   const drawDict=()=>{const s=dq.value.trim().toLowerCase(),all=decks.flatMap(d=>d.cards.map(c=>[c,d.name])),hit=(s?all.filter(x=>x[0][0].toLowerCase().includes(s)||x[0][1].includes(s)):all).slice(0,s?40:6);
-    dl.replaceChildren(...(hit.length?hit.map(x=>h('div',{class:'review'},h('div',{class:'row'},h('b',{class:'en grow'},x[0][0]),h('span',{class:'small muted'},x[1]),x[1]==='내 단어'&&h('button',{class:'btn ghost small',onclick:()=>wordBox(x[0][0])},'고치기'),spk(x[0][0])),h('p',{class:'small'},x[0][1]),h('p',{class:'small muted'},x[0][2]))):[h('p',{class:'muted'},'찾는 단어가 없어요. 아래에서 주제를 적어 단어장을 만들 수 있습니다.')]))};
+    dl.replaceChildren(...(hit.length?hit.map(x=>h('div',{class:'review'},h('div',{class:'row'},h('b',{class:'en grow'},x[0][0]),h('span',{class:'small muted'},x[1]),x[1]==='내 단어'&&h('button',{class:'btn ghost small',onclick:()=>wordBox(x[0][0])},'고치기'),spk(x[0][0])),h('p',{class:'small'},x[0][1]),h('p',{class:'small muted'},x[0][2]))):[h('p',{class:'muted'},'찾는 단어가 없어요. 아래에 주제를 적으면 단어장을 만들어요.')]))};
   dq.addEventListener('input',drawDict);drawDict();
   const topic=h('input',{type:'text',id:'deck-topic',placeholder:'예: 병원 진료, IT 회의, 여행 영어, IELTS 환경 주제',maxlength:'60'});
   const st=h('p',{class:'small muted'});
@@ -5911,10 +6248,10 @@ function Words(){
   view.replaceChildren(
     h('div',{class:'row'},decks.map(x=>h('button',{class:'chip','aria-pressed':String(x.id===D.id),onclick:()=>{wd={deck:x.id,queue:null,flip:false};Words()}},`${x.name} · ${dueCount(x)}`))),
     area,
-    h('section',{class:'sheet'},h('h3',{},'단어 퀴즈'),h('p',{class:'small muted'},`${D.name} 단어장에서 공부한 단어부터 10개를 냅니다. 틀린 단어는 오늘 카드에 다시 나와요.`),
+    h('section',{class:'sheet'},h('h3',{},'단어 퀴즈'),h('p',{class:'small muted'},`${D.name} 공부한 단어부터 10개가 나와요. 틀린 단어는 오늘 카드에 다시 나와요.`),
       h('div',{class:'row'},QUIZ.map(([k,t])=>h('button',{class:'btn ghost'+(k==='listen'?' need-tts':''),onclick:()=>startQuiz(D,k)},t)))),
-    h('section',{class:'sheet'},h('h3',{},'사전'),h('p',{class:'small muted'},'모든 덱의 단어를 한 번에 찾습니다. 입력이 없으면 일부만 보여요.'),dq,dl),
-    h('section',{class:'sheet'},h('h3',{},'주제로 내 단어장 만들기'),h('p',{class:'small muted'},'주제를 적으면 '+AIN+'가 내 난이도에 맞는 단어 10개를 골라 \'내 단어\' 덱에 넣어 줍니다. 비워 두면 설정한 목적에 맞춰 고릅니다.'),h('div',{class:'row'},h('div',{class:'grow'},topic),mk),st,
+    h('section',{class:'sheet'},h('h3',{},'사전'),h('p',{class:'small muted'},'단어장 전체에서 찾아요. 검색어가 없으면 일부만 보여요.'),dq,dl),
+    h('section',{class:'sheet'},h('h3',{},'주제로 내 단어장 만들기'),h('p',{class:'small muted'},'주제를 적으면 '+AIN+'가 내 난이도에 맞는 단어 10개를 골라 \'내 단어\'에 넣어 줘요. 비워 두면 설정한 목적에 맞춰 골라요.'),h('div',{class:'row'},h('div',{class:'grow'},topic),mk),st,
       h('div',{class:'row'},h('button',{class:'btn ghost small',onclick:()=>wordBox()},'단어 직접 넣기'),h('span',{class:'small muted'},'문제 해설에서 모르는 단어를 눌러도 담을 수 있어요.')),
       S.custom.length>0&&h('div',{class:'row'},h('button',{class:'btn ghost small',id:'clr',onclick:e=>{const b=e.currentTarget;if(b.dataset.sure){S.custom=[];save();wd={deck:'toeic',queue:null,flip:false};Words()}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 내 단어를 모두 지워요'}}},'내 단어 비우기'))),
     aiNote());
@@ -5932,11 +6269,11 @@ function Talk(){
     const set=t=>{if(role==='user'){b.textContent=t;return}const [r,f]=splitReply(t);b.textContent=r||'…';fbEl.hidden=!f;fbEl.textContent=f};
     set(text);log.append(row);row.scrollIntoView({block:'nearest'});return set};
   const started=chat.turns.length>0;
-  if(!started)log.append(h('div',{class:'sheet'},h('p',{},'상황과 수준을 고르고 시작을 누르면 '+AIN+'가 먼저 영어로 말을 겁니다.'),h('p',{class:'small muted'},'내가 답할 때마다 문장 교정이나 더 자연스러운 표현이 답변 아래에 붙습니다. 마이크 버튼이 보이면 말로 입력할 수도 있어요.')));
+  if(!started)log.append(h('div',{class:'sheet'},h('p',{},'상황과 수준을 고르고 시작을 누르면 '+AIN+'가 먼저 영어로 말을 걸어요.'),h('p',{class:'small muted'},'답하면 틀린 곳이나 더 나은 표현을 아래에 적어 줘요. 마이크 버튼으로 말해도 돼요.')));
   else chat.turns.forEach((t,i)=>{if(i>0)addMsg(t.role,t.content)});
   const ta=h('textarea',{id:'talk-input',placeholder:'영어로 답해 보세요 (Enter로 보내기)',disabled:!started});
   const hint=h('p',{class:'partial'});
-  const rules=()=>{const s=SCN.find(x=>x[0]===chat.scn);return `You are an English conversation partner for a Korean learner.\nSituation: ${s[2]}.\nLearner level: ${chat.level} (초급 = short sentences and easy words, 고급 = natural native-speed phrasing and idioms).${myGoal()?'\nLearner\'s goals: '+myGoals().map(g=>g.en).join('; ')+'. Steer the vocabulary and topics toward it when the situation allows.':''}\nRules: reply only in natural English, 1-3 sentences, stay in your role, and end with a question that keeps the conversation going.\nAfter your reply, write a line containing only --- and then give feedback in Korean on the learner's latest message, at most 3 short lines: if it had a grammar mistake or an unnatural expression, write "교정: <고친 영어 문장>" and a one-line reason; if it was fine, write "좋아요:" plus one more natural alternative in English. When the learner's message is "(start)", just open the scene and leave out the --- part.`};
+  const rules=()=>{const s=SCN.find(x=>x[0]===chat.scn);return `You are an English conversation partner for a Korean learner.\nSituation: ${s[2]}.\nLearner level: ${chat.level} (초급 = short sentences and easy words, 고급 = natural native-speed phrasing and idioms).${myGoal()?'\nLearner\'s goals: '+myGoals().map(g=>g.en).join('; ')+'. Steer the vocabulary and topics toward it when the situation allows.':''}\nRules: reply only in natural English, 1-3 sentences, stay in your role, and end with a question that keeps the conversation going.\nAfter your reply, write a line containing only --- and then give feedback in Korean on the learner's latest message, at most 3 short lines: if it had a grammar mistake or an unnatural expression, write "교정: <고친 영어 문장>" and a one-line reason; if it was fine, write "좋아요:" plus one more natural alternative in English. When the learner's message is "(start)", just open the scene and leave out the --- part.`+TONE};
   const ask=async()=>{
     chat.busy=true;send.disabled=true;stop.hidden=false;chat.ctl=new AbortController();
     const set=addMsg('assistant','생각하는 중…');
@@ -5968,13 +6305,13 @@ const KINDS=[['일상 문장','everyday sentences or a diary entry'],['업무 �
 function Write(){
   const ta=h('textarea',{id:'write-input',style:'min-height:180px',placeholder:'고치고 싶은 영어 글을 붙여 넣으세요. 한국어가 섞여 있어도 됩니다.\n예: I am work in marketing team since 3 years.'});
   const fb=feedbackBox(()=>{const a=ta.value.trim();if(a.length<3){toast('고칠 글을 먼저 적어 주세요.');return null}
-    return `A Korean learner wrote the text below as ${KINDS[wr.kind][1]}. Correct it.${who()}\n\nText:\n${a.slice(0,6000)}\n\nAnswer in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n【교정문】 the full corrected English text (translate any Korean parts into natural English)\n【바뀐 부분】 중요한 것만 최대 6개. 한 줄에 하나씩 "원문 → 교정: 이유" 형식. 【교정문】에서 실제로 바꾼 것만 적고 같은 항목을 반복하지 말 것. 이유는 쉬운 한국어로 짧게, 확실한 문법 규칙만 쓸 것\n【더 자연스러운 표현】 원어민이 쓸 만한 대안 1~2개와 뉘앙스 설명`},'첨삭 받기',()=>bump('wr'));
+    return `A Korean learner wrote the text below as ${KINDS[wr.kind][1]}. Correct it.${who()}\n\nText:\n${a.slice(0,6000)}\n\nAnswer in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n교정문: the full corrected English text (translate any Korean parts into natural English)\n바뀐 부분: 중요한 것만 최대 6개. 한 줄에 하나씩 "원문 → 교정: 이유" 형식. "교정문"에서 실제로 바꾼 것만 적고 같은 항목을 반복하지 말 것. 이유는 쉬운 한국어로 짧게, 확실한 문법 규칙만 쓸 것\n더 자연스러운 표현: 원어민이 쓸 만한 대안 1~2개와 뉘앙스 설명`},'첨삭 받기',()=>bump('wr'));
   view.replaceChildren(
     h('section',{class:'sheet print'},
       h('h2',{},'영어 글 첨삭'),
       h('div',{class:'row'},KINDS.map((k,i)=>h('button',{class:'chip','aria-pressed':String(i===wr.kind),onclick:e=>{wr.kind=i;e.currentTarget.parentNode.querySelectorAll('button').forEach((c,j)=>{c.setAttribute('aria-pressed',String(j===i));c.classList.toggle('on',j===i)})}},k[0]))),
       ta,h('div',{class:'row'},fb.go,fb.stop),fb.out),
-    h('p',{class:'small muted'},'시험용 라이팅(TOEFL, IELTS)은 시험 탭에서 문제와 함께 점수대 추정까지 받을 수 있어요.'),
+    h('p',{class:'small muted'},'TOEFL, IELTS 라이팅은 시험 탭에서 쓰면 예상 점수도 나와요.'),
     aiNote());
 }
 
@@ -6037,8 +6374,8 @@ function planToday(I){const {E,blocks}=I,t=today(),d=S.days[t]||{},out=[],s=I.is
 const planSteps=ts=>h('div',{class:'steps'},ts.map(s=>h('a',{class:'step',href:s[1],onclick:s[3]},h('i',{class:'bub'+(s[2]?' on':'')}),h('span',{class:'grow'},s[0]),h('span',{class:'small muted'},s[2]?'완료':'시작'))));
 const planTitle=I=>`${I.E?I.E.name:'회화·단어'} · 하루 ${I.p.mins}분${I.left!==null?' · D-'+I.left:''}`;
 function planNote(I){
-  if(I.examToday)return '오늘이 시험일이에요. 준비한 만큼 잘 보고 오세요.';
-  if(!I.N)return I.left!==null?'시험 전까지 남은 공부일이 없어요. 공부 요일을 늘리면 계획을 다시 나눕니다.':'계획한 기간이 끝났어요. 새 계획을 세워 보세요.';
+  if(I.examToday)return '오늘이 시험일이에요. 잘 보고 오세요.';
+  if(!I.N)return I.left!==null?'시험 전까지 공부할 날이 없어요. 공부 요일을 늘려 보세요.':'계획한 기간이 끝났어요. 새로 짜 보세요.';
   if(!I.isToday)return `오늘은 쉬는 날이에요. 다음 공부일은 ${md(I.dates[0])}입니다. 가볍게 단어만 봐도 좋아요.`;
   if(I.per>Math.max(1,I.blocks))return `남은 날에 맞추려면 하루에 레슨 ${I.per}개가 필요해요. 레슨 하나에 15분쯤 걸리니, 공부 시간이나 요일을 늘리는 편이 좋습니다.`;
   return ''}
@@ -6064,7 +6401,7 @@ function Plan(){
     return h('div',{class:'review'},h('b',{class:'mono small'},`${i+1}주차 · ${md(w[0].d)} – ${md(w[w.length-1].d)} · 공부 ${w.length}일`),
       Ls.length>0&&h('p',{class:'small'},'레슨: '+Ls.map(L=>L.title).join(', ')),
       rv>0&&h('p',{class:'small'},`복습 ${rv}일: 오답노트와 약점보완`),mo>0&&h('p',{class:'small'},`모의고사 ${mo}일: 시간을 재고 풀기`),
-      !E&&h('p',{class:'small'},'단어 복습, 회화, 첨삭을 매일 번갈아 합니다.'))});
+      !E&&h('p',{class:'small'},'단어 복습, 회화, 첨삭을 번갈아 해요.'))});
   const fb=feedbackBox(()=>`You are a study coach for a Korean learner of English. Reply in Korean, in under 180 words, with three or four concrete suggestions for this week. Plain sentences, no headings.\nPlan: ${E?E.name+' exam'+(I.left!==null?', '+I.left+' days left':', no exam date set'):'no exam; conversation and vocabulary'}; ${p.mins} minutes a day, ${p.days.length} days a week; ${I.N} study days left.\nProgress: lessons finished ${dn}/${I.Ls.length}; wrong answers still open ${miss}; last 7 days: studied on ${wk.days} days, ${wk.q} questions (${wk.ok} correct), ${wk.w} word reviews, ${wk.t} conversation turns, ${wk.wr} writing or speaking answers; recent mock exams: ${S.exams.slice(0,3).map(x=>x.ok+'/'+x.n).join(', ')||'none'}.`+who(),'AI 코치에게 조언 받기');
   view.replaceChildren(
     h('section',{class:'sheet print'},h('span',{class:'label'},'공부 계획'),
@@ -6073,7 +6410,7 @@ function Plan(){
       E&&h('div',{class:'bar'},h('i',{style:`width:${I.Ls.length?Math.round(dn/I.Ls.length*100):0}%`})),
       note&&h('p',{class:'notice'},note),
       !I.examToday&&h('h3',{},I.isToday?'오늘 할 일':'오늘 (쉬는 날)'),!I.examToday&&planSteps(planToday(I)),
-      h('p',{class:'small muted'},'계획은 열 때마다 남은 분량을 남은 공부일에 다시 나눕니다. 하루를 놓쳐도 다음 날 분량에 자동으로 반영돼요.')),
+      h('p',{class:'small muted'},'하루를 빼먹으면 남은 날에 나눠서 다시 짜요.')),
     rows.length>0&&h('section',{class:'sheet'},h('span',{class:'label'},'주차별 계획'),rows.slice(0,12),rows.length>12&&h('p',{class:'small muted'},`이후 ${rows.length-12}주는 가까워지면 보여 드려요.`)),
     h('section',{class:'sheet'},h('span',{class:'label'},'최근 7일 실적'),
       h('div',{class:'tally'},[[`${wk.days}일`,'공부한 날'],[wk.q?`${wk.ok}/${wk.q}`:'0','문제 정답'],[wk.w,'단어 복습'],[wk.t+wk.wr,'회화·첨삭']].map(x=>h('div',{},h('b',{},String(x[0])),h('span',{class:'small muted'},x[1])))),
@@ -6085,10 +6422,10 @@ function profileSheet(){const P=S.profile||{},G=myGoal();
   return h('section',{class:'sheet print'},
     h('span',{class:'label'},'내 학습 설정'),
     h('h2',{},G&&P.level?'목적과 난이도':'목적과 난이도를 골라 주세요'),
-    h('p',{class:'small muted'},'고른 내용에 맞춰 추천 학습, 문제 난이도, 회화 상황, 첨삭 설명이 달라집니다.'),
+    h('p',{class:'small muted'},'고른 대로 추천 학습, 문제 난이도, 회화 상황, 첨삭이 바뀌어요.'),
     h('h3',{},'목적 (여러 개 선택 가능)'),
     h('div',{class:'row'},GOALS.map(g=>{const cur=P.goals||[],on=cur.includes(g.id);return h('button',{class:'chip','aria-pressed':String(on),onclick:()=>setProfile({goals:on?cur.filter(x=>x!==g.id):[...cur,g.id]})},g.name)})),
-    G&&h('p',{class:'small muted'},`먼저 고른 '${G.name}'이(가) 각 탭을 열었을 때의 기본값이 됩니다.`),
+    G&&h('p',{class:'small muted'},`먼저 고른 '${G.name}'이(가) 각 탭에서 먼저 나와요.`),
     h('h3',{},'난이도'),
     h('div',{class:'row'},LEVELS.map(l=>h('button',{class:'chip','aria-pressed':String(l[0]===P.level),onclick:()=>setProfile({level:l[0]})},l[0]))),
     P.level&&h('p',{class:'small muted'},P.level+': '+LEVELS.find(l=>l[0]===P.level)[1]),
@@ -6107,7 +6444,7 @@ function Stats(){const ds=Object.keys(S.days),sum=k=>ds.reduce((n,d)=>n+(S.days[
   view.replaceChildren(
     h('section',{class:'sheet print'},h('span',{class:'label'},'학습 현황'),
       h('div',{class:'tally'},[[ds.length,'학습한 날'],[streak(),'연속 일수'],[q?Math.round(ok/q*100)+'%':'-',`정답률 (${q}문제)`],[sum('w'),'단어 복습']].map(x=>h('div',{},h('b',{},String(x[0])),h('span',{class:'small muted'},x[1])))),
-      h('h3',{},'최근 30일'),h('div',{class:'heatgrid'},cells),h('p',{class:'small muted'},`진할수록 그날 활동이 많았다는 뜻입니다. 회화 ${sum('t')}턴 · 첨삭·답변 ${sum('wr')}회`)),
+      h('h3',{},'최근 30일'),h('div',{class:'heatgrid'},cells),h('p',{class:'small muted'},`진할수록 많이 한 날이에요. 회화 ${sum('t')}턴 · 첨삭·답변 ${sum('wr')}회`)),
     h('section',{class:'sheet'},h('span',{class:'label'},'시험별 진도'),EXAMS.map(E=>{const Ls=BANK[E.id].flatMap(u=>u.lessons),dn=Ls.filter(L=>S.done[L.id]).length;
       return h('div',{class:'stack',style:'gap:4px'},h('div',{class:'row',style:'justify-content:space-between'},h('b',{},E.name),h('span',{class:'small mono muted'},`레슨 ${dn}/${Ls.length} · 남은 오답 ${openMiss(E.id).length}`)),h('div',{class:'bar'},h('i',{style:`width:${Math.round(dn/Ls.length*100)}%`})))})),
     h('section',{class:'sheet'},h('span',{class:'label'},'최근 모의고사'),S.exams.length?S.exams.slice(0,8).map(x=>h('p',{class:'small mono'},`${x.at} · ${(EXAMS.find(e=>e.id===(x.x||'toeic'))||{}).name||''} · ${x.ok}/${x.n} · ${Math.round(x.ok/x.n*100)}%`)):h('p',{class:'muted'},'아직 모의고사 기록이 없어요. 시험 탭의 모의고사에서 시작할 수 있습니다.')))}
