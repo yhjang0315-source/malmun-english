@@ -8,6 +8,8 @@
 
 단어와 표현마다 웹툰풍 그림이 붙어 있습니다. 설정에서 끌 수 있습니다.
 
+배경과 그림 테마, 아이콘, 그래프, 단어 카드 뒤집기, 정답 효과는 WebGL로 그립니다. 글자와 버튼, 입력칸은 HTML입니다. WebGL이 안 되는 기기에서는 예전 CSS·SVG 그림이 나오고, 기기에서 움직임 줄이기를 켜면 멈춘 그림으로 보입니다.
+
 | deadline (마감) | discount (할인) | experiment (실험) | Cheer up. (기운 내) |
 |:---:|:---:|:---:|:---:|
 | <img src="ill/01.webp" width="180"> | <img src="ill/63.webp" width="180"> | <img src="ill/78.webp" width="180"> | <img src="ill/76.webp" width="180"> |
