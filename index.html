@@ -4222,15 +4222,15 @@ async function signOut(){if(!me)return;clearTimeout(cloudT);await inkFlush();try
 function loginBox(home){const nick=h('input',{type:'text','aria-label':'닉네임',placeholder:'닉네임',autocomplete:'username',maxlength:'24',autocapitalize:'none',spellcheck:'false'}),pw=h('input',{type:'password','aria-label':'비밀번호',placeholder:'비밀번호 (4자 이상)',autocomplete:'current-password'}),make=h('input',{type:'checkbox'}),msg=h('p',{cls:'msg',role:'alert'});
   const go=h('button',{class:'btn',type:'button',onclick:async()=>{go.disabled=true;msg.textContent='';try{await signIn(nick.value,pw.value,make.checked);nick.value=pw.value='';drawAcct();toast(me.nick+' 계정으로 로그인했어요.');if(home)route()}catch(e){msg.textContent=e.code&&e.message!==e.code?e.message:CONN_MSG.network}go.disabled=false}},'로그인');
   const enter=e=>{if(e.key==='Enter'&&!e.isComposing)go.click()};nick.addEventListener('keydown',enter);pw.addEventListener('keydown',enter);
-  return h('div',{cls:'login-f'},h('p',{class:'small muted'},'UStudy·UNote에서 쓰던 닉네임과 비밀번호로도 로그인할 수 있어요. 아티팩트와 웹앱에서 같은 계정을 쓰면 기록이 이어집니다.'),
+  return h('div',{cls:'login-f'},h('p',{class:'small muted'},'UStudy나 UNote 계정으로도 로그인돼요. 같은 계정을 쓰면 어디서 열어도 기록이 이어져요.'),
     nick,pw,h('label',{cls:'ck'},make,'새 계정 만들기'),msg,h('div',{class:'row'},go,home&&h('button',{class:'btn ghost',onclick:()=>{S.loginSkip=true;save();route()}},'로그인 없이 쓰기')),
     h('p',{class:'small muted'},'비밀번호를 잊으면 되찾을 수 없으니 적어 두세요. 다른 곳에서 쓰는 중요한 비밀번호는 쓰지 마세요.'))}
 function acctText(){const n=acct.name||'내 계정';
-  if(me)return acct.state==='synced'?[n+' · 로그인됨','학습 기록·설정·문제지·필기가 계정에 저장됩니다. 아티팩트와 웹앱 어디서 열어도 이어집니다.']:acct.state==='checking'?[n+' · 연결 중…','']:acct.state==='error'?[n+' · 저장 실패','기록은 이 기기에 남아 있고, 다음 저장 때 다시 시도합니다.']:[n+' · 이 기기에만 저장 중',acct.why||CONN_MSG.network];
+  if(me)return acct.state==='synced'?[n+' · 로그인됨','학습 기록, 설정, 문제지, 필기가 계정에 저장돼요. 다른 기기에서 로그인해도 이어져요.']:acct.state==='checking'?[n+' · 연결 중…','']:acct.state==='error'?[n+' · 저장 실패','기록은 이 기기에 있어요. 다음에 저장할 때 다시 올릴게요.']:[n+' · 이 기기에만 저장 중',acct.why||CONN_MSG.network];
   return acct.state==='checking'?['계정 확인 중…','']
   :acct.state==='local'?['로그인되지 않음','지금은 이 기기에만 저장돼요.']
-  :acct.state==='error'?[n+' · 저장 실패','계정에 저장하지 못했어요. 기록은 이 브라우저에 남아 있고, 다음 학습 때 다시 저장을 시도합니다.']
-  :[n+' · Claude 계정에 저장 중','이 아티팩트를 같은 Claude 계정으로 열면 이어집니다. 웹앱과도 이어 쓰려면 닉네임으로 로그인하세요.']}
+  :acct.state==='error'?[n+' · 저장 실패','계정에 저장하지 못했어요. 기록은 이 브라우저에 있고, 다음에 공부할 때 다시 올릴게요.']
+  :[n+' · Claude 계정에 저장 중','같은 Claude 계정으로 열면 이어져요. 웹앱에서도 이어 쓰려면 닉네임으로 로그인하세요.']}
 function acctBox(){const t=acctText();return h('section',{class:'sheet',id:'acctbox'},h('span',{class:'label'},'계정'),h('h3',{},t[0]),t[1]&&h('p',{class:'small muted'},t[1]),
   me?h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{acct.state='checking';drawAcct();pushCloud(true)}},'지금 동기화'),h('button',{class:'btn ghost',onclick:signOut},'로그아웃')):loginBox())}
 function drawAcct(){const el=$('#acct'),tx=me?me.nick:acct.state==='synced'?(acct.name||'내 계정'):acct.state==='local'?'이 기기':acct.state==='error'?'저장 실패':'';el.textContent=tx;el.hidden=!tx;el.title=acctText()[0];
@@ -4281,11 +4281,14 @@ function aiError(e){switch(e&&e.code){
   case 'ai_off':return '지금은 AI를 쓸 수 없어요. 잠시 후 다시 시도해 주세요.';
   case 'refused':return '이 내용에는 답할 수 없어요. 내용을 바꿔서 다시 시도해 주세요.';
   case 'invalid_json':case 'empty_completion':return '결과를 읽지 못했어요. 다시 시도해 주세요.';
-  case 'not_granted':case 'sampling_disabled':case 'not_declared':case 'capability_disabled':case 'capability_removed':return 'AI 기능 사용이 허용되지 않았어요. 내장 문제와 단어장은 그대로 쓸 수 있어요.';
+  case 'not_granted':case 'sampling_disabled':case 'not_declared':case 'capability_disabled':case 'capability_removed':return 'AI 기능 사용이 허용되지 않았어요. 문제와 단어장은 쓸 수 있어요.';
   default:return '연결에 문제가 있었어요. 다시 시도해 주세요.'}}
 const WEB_AI='웹앱에서는 로그인하면 회화와 첨삭을 쓸 수 있어요. 설정에서 로그인해 주세요.';
 function needAI(){if(aiReady())return true;toast(WEB?WEB_AI:capsReady?'이 화면에서는 AI 기능을 쓸 수 없어요. Claude에 로그인한 화면에서 열어 주세요.':'Claude에 연결하는 중이에요. 잠시 후 다시 눌러 주세요.');return false}
-const aiNote=()=>h('p',{class:'notice ainote',hidden:!capsReady||aiReady()},WEB?WEB_AI:'AI 기능(새 문제 생성, 회화, 첨삭)은 Claude에 로그인한 화면에서만 동작해요. 내장 문제와 단어장은 지금도 쓸 수 있어요.');
+const aiNote=()=>h('p',{class:'notice ainote',hidden:!capsReady||aiReady()},WEB?WEB_AI:'AI 문제, 회화, 첨삭은 Claude에 로그인해야 쓸 수 있어요. 문제와 단어장은 그냥 써도 돼요.');
+
+// AI가 쓰는 한국어를 과외 선생님 말처럼: 글로 답을 받는 요청에 모두 붙인다
+const TONE='\n\nKorean style: write like a Korean tutor texting a student, in short, plain 해요체 sentences. Start with the point. No greeting, no praise such as "좋은 질문이에요" or "훌륭합니다", no closing encouragement or offer of more help, no emoji, no dashes. Avoid translated or inflated phrases such as "~하는 것이 중요합니다", "~를 통해", "다양한", "효과적으로". Praise only a specific thing the learner did. Do not say the same thing twice.';
 
 /* streaming feedback into an element, with a stop button */
 function feedbackBox(buildPrompt,label,onDone){
@@ -4295,7 +4298,7 @@ function feedbackBox(buildPrompt,label,onDone){
   const go=h('button',{class:'btn',type:'button',onclick:async()=>{
     const p=buildPrompt();if(!p)return;if(!needAI())return;
     ctl=new AbortController();go.disabled=true;stop.hidden=false;out.hidden=false;out.textContent='생각하는 중… (길면 1분쯤 걸려요)';
-    try{const r=await sample(p,{cache:false,signal:ctl.signal,onText:({text})=>{out.textContent=text}});
+    try{const r=await sample(p+TONE,{cache:false,signal:ctl.signal,onText:({text})=>{out.textContent=text}});
       if(r.truncated)out.textContent+='\n\n(답변이 길어 중간에 끊겼어요.)';onDone&&onDone()}
     catch(e){const m=aiError(e);out.textContent=(e&&e.code!=='refused'&&e.text?e.text+'\n\n':'')+m;if(!out.textContent)out.hidden=true}
     finally{go.disabled=false;stop.hidden=true}
@@ -4482,7 +4485,7 @@ const GOALS=[
  {id:'travel',name:'여행 영어',deck:'talk',scn:'airport',kind:0,en:'travel English: airports, hotels, restaurants and directions'},
  {id:'interview',name:'영어 면접',deck:'talk',scn:'interview',kind:2,en:'job interviews in English'}
 ];
-const LEVELS=[['초급','쉬운 단어와 짧은 문장부터 다집니다.'],['중급','일상·업무 대화가 어느 정도 되는 수준입니다.'],['고급','자연스러운 표현과 고득점을 노립니다.']];
+const LEVELS=[['초급','쉬운 단어와 짧은 문장부터 해요.'],['중급','일상이나 업무 대화를 어느 정도 해요.'],['고급','자연스러운 표현과 높은 점수가 목표예요.']];
 const QD=[1,2,1,2,2,1,3,1,2,3,2,1,1,1,3,1]; /* difficulty of each built-in TOEIC question */
 /* question bank for every exam. Lx(id, title, tips, [[difficulty, question, correct, wrong, wrong, wrong, 해설], …]) */
 const Lx=(id,title,tips,qs)=>({id,title,tips,q:qs.map((x,i)=>({id:id+'-'+i,d:x[0],q:x[1],c:x.slice(2,6),a:0,e:x[6]}))});
@@ -4850,7 +4853,7 @@ function ltSheet(){
       h('h2',{},'추천 난이도: '+lv),
       h('p',{},LEVELS.find(l=>l[0]===lv)[1]),
       h('p',{class:'small muted mono'},`쉬운 문제 ${r[0]}/3 · 중간 ${r[1]}/3 · 어려운 ${r[2]}/3`),
-      h('p',{class:'small muted'},'9문제로 본 대략적인 추천입니다. 학습하다가 쉽거나 어렵게 느껴지면 언제든 바꿀 수 있어요.'),
+      h('p',{class:'small muted'},'9문제만 보고 고른 거라 정확하지는 않아요. 너무 쉽거나 어려우면 바꾸세요.'),
       h('div',{class:'row'},
         h('button',{class:'btn',onclick:()=>{lt=null;editing=false;setProfile({level:lv})}},'이 난이도로 설정'),
         h('button',{class:'btn ghost',onclick:startLT},'다시 하기'),
@@ -4904,7 +4907,7 @@ const STYLE_SWATCH = {   // [밝은 면, 진한 면, 강조색]
   space: ['#262159', '#060A1C', '#8C7CFF'], system: ['#0F2F4F', '#050B18', '#45C8FF'], seodang: ['#E3D7BA', '#4A3B28', '#B3352B'], contrast: ['#3A3400', '#000000', '#FFE500'],
 };
 const APP_ARTS = [
-  { k: 'none', name: '기본', desc: '꾸밈 없이 깔끔하게. 색 테마만 적용돼요' },
+  { k: 'none', name: '기본', desc: '그림 없이 색만 써요' },
   { k: 'doodle', name: '낙서', desc: '모눈종이와 손그림, 삐뚤한 테두리' },
   { k: 'palette', name: '팔레트', desc: '물감 자국과 붓터치' },
   { k: 'sticker', name: '스티커', desc: '스티커를 붙인 듯한 카드와 꾸밈' },
@@ -5069,7 +5072,7 @@ function themeBox() {
   pen.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l4 4M18 3l3 3-9 9-4 1 1-4z"/><path d="M11 9l-7 7v4h4l7-7"/></svg>';
   return h('div', { class: 'stack', style: 'gap:14px' },
     h('section', { class: 'sheet' }, h('h3', {}, '앱 색 테마'),
-      h('p', { cls: 'hint' }, '앱 전체 색을 바꿔요. 청록(기본)만 기기의 밝기 설정을 따라가고, 나머지는 고른 모습 그대로 보여요. "내 색"으로 강조색을 직접 고를 수도 있어요.'),
+      h('p', { cls: 'hint' }, '청록(기본)만 기기의 어두운 모드를 따라가고, 나머지 색은 늘 똑같아요. "내 색"으로 강조색을 직접 고를 수도 있어요.'),
       h('div', { cls: 'sw-grid', id: 'style-pick' },
         APP_STYLES.map(s => { const w = s.t ? [s.t[1], s.t[0], s.t[3]] : STYLE_SWATCH[s.k]; return h('button', { cls: 'sw' + ((S.appStyle || 'teal') === s.k && !S.customAccent ? ' on' : ''), title: s.desc, disabled: !!lock, onclick: () => { S.customAccent = ''; S.appStyle = s.k; themeChanged(`${s.name} 테마로 바꿨어요`); } }, h('span', { cls: 'sw-dot', style: dot(w[0], w[1], w[2]) }), h('span', { cls: 'sw-name' }, s.name)); }),
         h('button', { cls: 'sw pick' + (S.customAccent ? ' on' : ''), id: 'sw-custom', title: '내 색 고르기', disabled: !!lock, onclick: () => color.click() }, pen, h('span', { cls: 'sw-name' }, '내 색')), color,
@@ -5077,7 +5080,7 @@ function themeBox() {
       S.appStyle === 'custom' && ctEditor(),
       lock && h('p', { cls: 'hint' }, `'${(APP_ARTS.find(x => x.k === S.appArt) || {}).name}' 그림 테마는 색이 정해져 있어요. 색을 바꾸려면 다른 그림 테마를 고르세요.`)),
     h('section', { class: 'sheet' }, h('h3', {}, '그림 테마'),
-      h('p', { cls: 'hint' }, '고른 색 테마 위에 손그림·물감·스티커 같은 꾸밈을 덧입혀요. 서당·우주는 색까지 함께 바뀌는 테마예요.'),
+      h('p', { cls: 'hint' }, '색 테마 위에 그림을 얹어요. 서당과 우주는 색도 같이 바뀌어요.'),
       h('div', { cls: 'art-grid', id: 'art-pick' }, APP_ARTS.map(s => h('button', { cls: 'art-card' + ((S.appArt || 'none') === s.k ? ' on' : ''), title: s.desc, onclick: () => {
         S.appArt = s.k;
         if (s.lockColor) { if (!S.appStylePrev) S.appStylePrev = S.appStyle || 'teal'; S.appStyle = s.lockColor; }
@@ -5168,12 +5171,12 @@ function Home(){
       h('span',{class:'label'},'오늘의 공부 계획'),
       h('div',{class:'row',style:'justify-content:space-between'},h('h2',{class:'grow'},planTitle(PI)),h('a',{class:'btn ghost small',href:'#plan',style:'text-decoration:none'},'계획 전체 보기')),
       pn&&h('p',{class:'notice'},pn),!PI.examToday&&planSteps(planToday(PI)),
-      h('p',{class:'small muted'},`${myGoals().map(g=>g.name).join(' + ')} · ${P.level} 설정에 맞춰져 있어요. 목적과 난이도는 설정 탭에서 바꿉니다.`)):h('section',{class:'sheet print'},
+      h('p',{class:'small muted'},`${myGoals().map(g=>g.name).join(' + ')} · ${P.level} 설정에 맞춘 목록이에요. 목적과 난이도는 설정에서 바꿔요.`)):h('section',{class:'sheet print'},
       h('span',{class:'label'},'오늘의 추천 학습'),
       h('div',{class:'row',style:'justify-content:space-between'},h('h2',{class:'grow'},`${myGoals().map(g=>g.name).join(' + ')} · ${P.level}`),h('button',{class:'btn ghost small',onclick:()=>{location.hash='#prefs'}},'설정 바꾸기')),
-      h('div',{class:'row'},h('a',{class:'btn',href:'#plan',style:'text-decoration:none'},'공부 계획 세우기'),h('span',{class:'small muted'},'시험 날짜와 하루 공부 시간에 맞춰 일정을 나눠 드려요')),
+      h('div',{class:'row'},h('a',{class:'btn',href:'#plan',style:'text-decoration:none'},'공부 계획 세우기'),h('span',{class:'small muted'},'시험 날짜와 하루 공부 시간을 넣으면 일정을 짜 줘요')),
       h('div',{class:'steps'},planAll().map(s=>h('a',{class:'step',href:s[1],onclick:s[3]},h('i',{class:'bub'+(s[2]?' on':'')}),h('span',{class:'grow'},s[0]),h('span',{class:'small muted'},s[2]?'오늘 완료':'시작')))),
-      h('p',{class:'small muted'},'각 탭은 이 설정에 맞는 시험·단어 덱·회화 상황으로 열리고, AI가 만드는 문제와 피드백도 이 난이도에 맞춰집니다.'));
+      h('p',{class:'small muted'},'시험, 단어장, 회화가 이 설정에 맞게 열려요. AI 문제와 첨삭도 이 난이도로 나와요.'));
   const week=[];for(let i=-6;i<=0;i++){const dt=new Date();dt.setDate(dt.getDate()+i);week.push(h('span',{},h('i',{class:'bub'+(S.days[dkey(dt)]?' on':'')}),names[dt.getDay()]))}
   view.replaceChildren(
     !me&&!S.loginSkip?h('section',{class:'sheet'},h('span',{class:'label'},'로그인'),loginBox(true)):'',
@@ -5197,7 +5200,7 @@ function Home(){
       h('a',{class:'door',href:'#lib'},h('b',{},'자료함'),h('span',{class:'small muted'},'문제지와 정리노트에 필기하고 PDF로 받기')),
       h('a',{class:'door',href:'#words'},h('b',{},'단어장'),h('span',{class:'small muted'},`오늘 볼 카드 ${due}장`)),
       h('a',{class:'door',href:'#talk'},h('b',{},'회화'),h('span',{class:'small muted'},'상황을 골라 '+AIN+'와 영어로 대화하고 바로 교정받기')),
-      h('a',{class:'door',href:'#write'},h('b',{},'첨삭'),h('span',{class:'small muted'},'내가 쓴 영어 문장·이메일 고쳐 받기')),
+      h('a',{class:'door',href:'#write'},h('b',{},'첨삭'),h('span',{class:'small muted'},'영어 문장이나 이메일 고치기')),
       h('a',{class:'door',href:'#plan'},h('b',{},'공부 계획'),h('span',{class:'small muted'},S.plan?'오늘 할 일과 주차별 일정':'시험 날짜에 맞춰 일정 세우기')),
       h('a',{class:'door',href:'#stats'},h('b',{},'학습 현황'),h('span',{class:'small muted'},'30일 기록, 시험별 진도, 모의고사 점수'))),
     aiNote());
@@ -5217,7 +5220,7 @@ function Exam(){
     h('section',{class:'sheet print'},
       h('div',{class:'row',style:'justify-content:space-between'},h('h2',{},E.name),h('div',{class:'facts'},E.facts.map(f=>h('span',{},f)))),
       h('div',{class:'row'},h('label',{class:'small muted',for:'dday'},'내 시험 날짜'),h('input',{type:'date',id:'dday',value:dd||'',onchange:e=>{S.examDates[E.id]=e.target.value;save();Exam()}}),days!==null&&!isNaN(days)&&h('b',{class:'mono'},days>0?`D-${days}`:days===0?'D-DAY':`D+${-days}`)),
-      h('details',{},h('summary',{class:'small'},'시험 한눈에'),h('p',{class:'small muted',style:'padding-top:6px'},GUIDE[E.id]+' 응시료와 일정은 회차마다 공식 공고가 기준입니다.')),
+      h('details',{},h('summary',{class:'small'},'시험 한눈에'),h('p',{class:'small muted',style:'padding-top:6px'},GUIDE[E.id]+' 응시료와 일정은 공식 공고에서 확인하세요.')),
       E.modes.length>1&&h('div',{class:'row'},E.modes.map(m=>h('button',{class:'chip','aria-pressed':String(m===ex.mode),onclick:()=>{leaveMock();ex.mode=m;Exam()}},MODE[m]))),
       body),
     aiNote());
@@ -5226,7 +5229,7 @@ function Exam(){
 /* 약점보완: lessons with open misses or a first-try score under 70% */
 function drawWeak(E,body){const open=q=>S.miss[q.id]&&!S.miss[q.id].fixed;
   const rows=BANK[E.id].flatMap(u=>u.lessons).map(L=>{const m=L.q.filter(open).length,d=S.done[L.id];return {L,m,d,score:m*2+(d&&d.best<70?3:0)}}).filter(r=>r.score>0).sort((a,b)=>b.score-a.score);
-  if(!rows.length){body.append(h('p',{class:'qtext'},'아직 약점으로 잡힌 레슨이 없어요.'),h('p',{class:'muted'},'틀린 문제가 남아 있거나 첫 시도 정답률이 70% 아래인 레슨이 여기에 모입니다.'));return}
+  if(!rows.length){body.append(h('p',{class:'qtext'},'약한 레슨이 아직 없어요.'),h('p',{class:'muted'},'틀린 문제가 남았거나 처음 풀 때 70%를 못 넘긴 레슨이 여기에 나와요.'));return}
   const ids=[...new Set([...rows.flatMap(r=>r.L.q.filter(open)),...rows.flatMap(r=>r.L.q)].map(q=>q.id))].slice(0,10);
   body.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{ex.mode='mock';startMock(shuffle(ids),true)}},`약점 시험 ${ids.length}문제`)),
     h('div',{class:'path'},rows.map(r=>h('div',{class:'node'},h('span',{class:'grow'},h('b',{},r.L.title),h('span',{class:'small muted'},` · 남은 오답 ${r.m}개`+(r.d?` · 최고 ${r.d.best}%`:''))),h('button',{class:'btn ghost',onclick:()=>startLesson(E,r.L)},'집중 학습')))))}
@@ -5323,7 +5326,7 @@ async function loadBackup(file){let b=null;try{if(file.size<=5e7)b=readBackup(aw
   save();applyProfile();drawStreak();route();
   toast(`백업을 합쳤어요. 학습한 날 ${Object.keys(S.days).length}일, 공부한 단어 ${Object.keys(S.cards).length}개, 내 단어 ${S.custom.length}개`)}
 function backupBox(){const f=h('input',{type:'file',accept:'.json,application/json',hidden:true,'aria-label':'백업 파일 고르기',onchange:()=>{const x=f.files[0];f.value='';if(x)loadBackup(x)}}),b=h('button',{class:'btn',onclick:()=>saveBackup(b)},'파일로 저장');
-  return h('section',{class:'sheet'},h('h3',{},'기록 백업'),h('p',{class:'small muted'},'학습 기록, 내 단어, 문제지, 필기, 설정을 파일 하나로 저장합니다. 비밀번호를 잊어도 이 파일이 있으면 새 계정에서 이어 쓸 수 있어요. 불러오면 지금 기록을 지우지 않고 합칩니다.'),
+  return h('section',{class:'sheet'},h('h3',{},'기록 백업'),h('p',{class:'small muted'},'학습 기록, 내 단어, 문제지, 필기, 설정을 파일 하나로 저장해요. 비밀번호를 잊어도 이 파일이 있으면 새 계정에서 이어 쓸 수 있어요. 불러오면 지금 기록을 지우지 않고 합칩니다.'),
     h('div',{class:'row'},b,h('button',{class:'btn ghost',onclick:()=>f.click()},'파일에서 불러오기'),f))}
 const inkFlush=()=>Promise.all([...inkWait.keys()].map(inkPush));
 function inkChanged(id){const r=inkMem.get(id);r.at=Date.now();inkPut(id,r);inkLater(id);const sh=S.sheets[id];if(sh){sh.inkAt=sh.at=r.at;save()}}
@@ -5407,13 +5410,13 @@ function libNote(x){const cnt=u=>u.lessons.reduce((n,L)=>n+L.tips.length,0),row=
   return[h('section',{class:'sheet'},h('h3',{},examName(x)+' 정리노트'),pdfOpts(false),row(-1,'전체 한 권',BANK[x].reduce((n,u)=>n+cnt(u),0)),BANK[x].map((u,i)=>row(i,u.title,cnt(u))))]}
 function libQ(x,chips){const all=BANK[x].flatMap(u=>u.lessons).flatMap(l=>l.q).length,miss=openMiss(x),pool=lib.unit===-2?miss:lib.unit>=0?BANK[x][lib.unit].lessons.flatMap(l=>l.q).map(q=>q.id):null,max=pool?pool.length:all,n=Math.min(lib.n,max);
   const scope=lib.unit===-2?'오답':lib.unit>=0?BANK[x][lib.unit].title:'전체 범위',mine=sheetList('q').filter(s=>s.exam===x),wide=h('input',{type:'checkbox',onchange:()=>{lib.wide=wide.checked}});wide.checked=lib.wide;
-  return[h('section',{class:'sheet'},h('h3',{},'새 문제지 만들기'),h('p',{class:'small muted'},'종이처럼 펴서 펜으로 풀고 채점하거나, PDF로 받아 인쇄할 수 있어요. 문제는 직접 만든 연습 문제이며 실제 기출이 아닙니다.'),
+  return[h('section',{class:'sheet'},h('h3',{},'새 문제지 만들기'),h('p',{class:'small muted'},'펜으로 풀고 채점하거나 PDF로 받아 인쇄하세요. 기출이 아니라 직접 만든 연습 문제예요.'),
       h('h3',{},'범위'),chips([[-1,'전체'],[-2,`오답만 (${miss.length})`],...BANK[x].map((u,i)=>[i,u.title])],'unit'),h('h3',{},'문항 수'),chips([[5,'5문제'],[10,'10문제'],[20,'20문제'],[999,`전부 (${max})`]],'n'),
       h('label',{cls:'ck'},wide,'문제 사이에 풀이 여백 넓게'),
       h('div',{class:'row'},h('button',{class:'btn',disabled:!max,onclick:()=>openSheet(makeSheet(x,pool?shuffle(pool).slice(0,n):mockIds(x,n),`${examName(x)} ${scope} ${n}문제`,lib.wide))},'문제지 만들기'),!max&&h('span',{class:'small muted'},'남은 오답이 없어요.'))),
     h('section',{class:'sheet'},h('h3',{},`보관한 문제지 (${mine.length})`),pdfOpts(true),mine.length?mine.map(s=>h('div',{cls:'lib-row'},h('div',{},h('b',{},s.title),h('p',{class:'small muted'},`${s.made||''} · `+(s.done?`채점 ${s.ok}/${s.qs.length}`:Object.keys(s.ans).length?`푸는 중 ${Object.keys(s.ans).length}/${s.qs.length}`:'아직 안 풀었어요')+(s.inkAt?' · 필기 있음':''))),h('div',{cls:'act'},h('button',{class:'btn',onclick:()=>openSheet(s)},s.done?'보기':'풀기'),pdfBtn(s),dropBtn(s.id)))):h('p',{class:'muted'},'아직 만든 문제지가 없어요.'))]}
 
-function moreBox(q,exam){const fb=feedbackBox(()=>`A Korean learner preparing for ${exam} wants a fuller explanation of this practice question.${who()}\n\nQuestion: ${q.q}\nChoices: ${q.choices.map((c,i)=>'ABCD'[i]+') '+c).join(' / ')}\nCorrect answer: ${'ABCD'[q.answer]}\nShort explanation already shown: ${q.explain}\n\nExplain in Korean as plain text with no Markdown, within 8 lines: why the answer is right, why each other choice is wrong, and one tip for spotting this type quickly in the exam.`,'더 자세히 설명해주세요');
+function moreBox(q,exam){const fb=feedbackBox(()=>`A Korean learner preparing for ${exam} wants a fuller explanation of this practice question.${who()}\n\nQuestion: ${q.q}\nChoices: ${q.choices.map((c,i)=>'ABCD'[i]+') '+c).join(' / ')}\nCorrect answer: ${'ABCD'[q.answer]}\nShort explanation already shown: ${q.explain}\n\nExplain in Korean as plain text with no Markdown, within 8 lines: why the answer is right, why each other choice is wrong, and one tip for spotting this type quickly in the exam.`,'더 자세히');
   fb.go.className='big-btn ghost slim';return h('div',{class:'stack'},h('div',{class:'row'},fb.go,fb.stop),fb.out)}
 function qView(q,picked,onPick,reveal,exam,past){const done=picked!==null,show=done&&reveal;
   const body=h('div',{cls:'ink-q'+(reveal?' tapw':''),'data-fill':show?q.choices[q.answer]:null},h('p',{class:'qtext'},q.q),h('div',{class:'opts'},q.choices.map((c,i)=>h('button',{class:'opt'+(show&&i===q.answer?' right':'')+(show&&i===picked&&i!==q.answer?' wrong':'')+(i===picked?' picked':''),'aria-disabled':show?'true':null,onclick:()=>{if(!show)onPick(i)}},h('i',{},'ABCD'[i]),h('span',{},c)))),!past&&inkOn&&h('div',{cls:'ink-pad'},'풀이 여백'));
@@ -5434,14 +5437,14 @@ function drawLearn(E,body){
     h('div',{cls:'nodes'},u.lessons.map(L=>{const d=S.done[L.id],can=open;if(!d)open=false;const st=d?(d.best===100?'perfect':'done'):can?'next':'locked';
       const btn=h('button',{disabled:!can,'aria-label':L.title,onclick:()=>startLesson(E,L)});btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+ICO[st]+'</svg>';
       return h('div',{cls:'node '+st},btn,h('span',{cls:'label'},L.title),h('span',{cls:'sub'},d?(d.best===100?'만점':`완료 ${d.best}%`):can?`개념 ${L.tips.length}장 · 문제 ${L.q.length}개`:'잠김'))}))))});
-  body.append(h('p',{class:'small muted'},'앞 레슨을 끝내면 다음 레슨이 열립니다. 문제는 직접 만든 연습 문제이며 실제 기출이 아닙니다.'))}
+  body.append(h('p',{class:'small muted'},'앞 레슨을 끝내야 다음 레슨이 열려요. 기출이 아니라 직접 만든 연습 문제예요.'))}
 function drawLesson(E,body){const L=ls.L,quit=h('button',{class:'btn ghost',onclick:()=>{ls=null;Exam()}},'레슨 나가기');
   if(ls.ti<L.tips.length){const t=L.tips[ls.ti];
     body.append(h('span',{class:'label'},`${L.title} · 개념 ${ls.ti+1} / ${L.tips.length}`),h('p',{class:'qtext'},t[0]),h('p',{},t[1]),t[2]&&h('p',{class:'en tapw'},h('mark',{},t[2])),
       h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{ls.ti++;Exam()}},ls.ti+1<L.tips.length?'다음 개념':'문제 풀기'),quit));return}
   if(!ls.queue.length){const acc=Math.round(ls.right/ls.total*100);
     if(!ls.fin){ls.fin=true;S.done[L.id]={best:Math.max((S.done[L.id]||{}).best||0,acc),at:(S.done[L.id]||{}).at||today()};save()}
-    body.append(h('span',{class:'stamp'},acc===100?'만점':'완료'),h('p',{class:'qtext'},`${L.title} · 첫 시도 정답률 ${acc}%`),h('p',{class:'muted'},'틀린 문제는 오답노트에 남고, 다시 두 번 맞히면 지워집니다.'),
+    body.append(h('span',{class:'stamp'},acc===100?'만점':'완료'),h('p',{class:'qtext'},`${L.title} · 첫 시도 정답률 ${acc}%`),h('p',{class:'muted'},'틀린 문제는 오답노트에 남아요. 두 번 맞히면 없어져요.'),
       h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{ls=null;Exam()}},'단원 경로로')));return}
   const q=ls.queue[0];
   body.append(h('span',{class:'label'},`${L.title} · 남은 문제 ${ls.queue.length}`),
@@ -5466,7 +5469,7 @@ function drawMock(E,body){
       ...chips('제한 시간',[[0,'없음'],[30,'문제당 30초'],[60,'문제당 1분']],'timer'),
       h('div',{class:'row'},h('button',{class:'btn',onclick:()=>startMock(mockIds(E.id,mk.count),mk.instant)},'모의고사 시작'),miss.length>0&&h('button',{class:'btn ghost',onclick:()=>startMock(shuffle(miss),true)},`오답만 다시 풀기 (${miss.length})`),h('button',{class:'btn ghost',onclick:()=>{lib.tab='q';lib.exam=E.id;location.hash='#lib'}},'종이 문제지로 풀기')),
       S.exams.some(x=>(x.x||'toeic')===E.id)&&h('div',{class:'stack',style:'gap:4px'},h('h3',{},'최근 모의고사'),S.exams.filter(x=>(x.x||'toeic')===E.id).slice(0,5).map(x=>h('p',{class:'small mono'},`${x.at} · ${x.ok}/${x.n} · ${Math.round(x.ok/x.n*100)}%`))),
-      h('p',{class:'small muted'},'내 난이도 설정에 가까운 문제부터 뽑습니다. 문제는 직접 만든 연습 문제이며 실제 기출이 아닙니다.'));return}
+      h('p',{class:'small muted'},'내 난이도에 가까운 문제부터 나와요. 기출이 아니라 직접 만든 연습 문제예요.'));return}
   if(mr.done){const ok=mr.qs.filter((q,i)=>mr.ans[i]===q.answer).length,acc=Math.round(ok/mr.qs.length*100);
     body.append(h('span',{class:'stamp'+(acc>=60?'':' no')},acc>=60?'목표권':'다시 도전'),h('p',{class:'qtext'},`${mr.qs.length}문제 중 ${ok}문제 정답 · ${acc}%`),
       h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{leaveMock();Exam()}},'모의고사 설정으로')),
@@ -5478,7 +5481,7 @@ function drawMock(E,body){
 
 /* 오답노트: open misses; two later correct answers clear one */
 function drawWrong(E,body){const miss=openMiss(E.id);
-  if(!miss.length){body.append(h('p',{class:'qtext'},'남아 있는 오답이 없어요.'),h('p',{class:'muted'},'레슨이나 모의고사에서 틀린 문제가 여기에 모이고, 다시 두 번 맞히면 지워집니다.'));return}
+  if(!miss.length){body.append(h('p',{class:'qtext'},'틀린 문제가 없어요.'),h('p',{class:'muted'},'레슨이나 모의고사에서 틀리면 여기에 쌓여요. 두 번 맞히면 없어져요.'));return}
   body.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{ex.mode='mock';startMock(shuffle(miss),true)}},`오답만 다시 풀기 (${miss.length})`)),
     miss.map(k=>{const q=QX[k].q,m=S.miss[k];return h('div',{class:'review tapw'},h('p',{class:'en'},q.q.replace(/-{3,}/,'[ '+q.c[q.a]+' ]')),h('p',{class:'small'},q.e),h('p',{class:'small muted mono'},`틀린 횟수 ${m.n} · 다시 맞힌 횟수 ${m.ok}/2`))}))}
 function drawMC(E,body){
@@ -5493,7 +5496,7 @@ function drawMC(E,body){
       sets[E.id]=newSet(qs);if(ex.id===E.id&&ex.mode==='mc')Exam();
     }catch(e){status.textContent=aiError(e);gen.disabled=false}
   }},'AI로 새 문제 5개 만들기');
-  if(!set){body.append(h('p',{},`${E.name} 유형 문제는 AI가 그 자리에서 만들어 줍니다. 5문제씩 풀고 해설을 확인하세요.`),h('div',{class:'row'},gen),status);return}
+  if(!set){body.append(h('p',{},`${E.name} 유형 문제를 AI가 새로 만들어요. 한 번에 5문제예요.`),h('div',{class:'row'},gen),status);return}
   if(set.i>=set.qs.length){
     body.append(h('p',{class:'qtext'},`${set.qs.length}문제 중 ${set.score}문제 정답`),
       h('p',{class:'muted'},set.score===set.qs.length?'전부 맞혔어요.':'틀린 문제의 해설을 한 번 더 떠올려 보세요.'),
@@ -5507,13 +5510,13 @@ function drawMC(E,body){
 }
 function drawOpen(E,body,mode){
   const list=E[mode],k=E.id+mode;const i=(spIdx[k]||0)%list.length;const q=list[i];
-  const ta=h('textarea',{id:'ans-'+k,placeholder:mode==='speak'?'실제 시험처럼 소리 내어 답한 뒤, 그 내용을 영어로 적거나 마이크로 입력하세요.':'여기에 영어로 답안을 쓰세요.'});
+  const ta=h('textarea',{id:'ans-'+k,placeholder:mode==='speak'?'소리 내어 답한 다음 영어로 적거나 마이크로 말하세요.':'여기에 영어로 답안을 쓰세요.'});
   if(mode==='write')ta.style.minHeight='200px';
   const hint=h('p',{class:'partial'});
   const fb=feedbackBox(()=>{
     const a=ta.value.trim();if(a.length<10){toast('답변을 영어로 조금 더 적어 주세요.');return null}
-    const score=mode==='speak'?'【예상 수준】 이 시험의 등급·점수대 추정 (발음은 알 수 없고 글 내용만으로 본 참고치임을 한 줄로 밝힐 것)':'【예상 점수】 이 시험 기준의 점수대 추정과 근거 한 줄';
-    return `You are an experienced ${E.name} ${mode==='speak'?'speaking':'writing'} examiner coaching a Korean learner.${who()} Write the model answer one step above the learner's current level so it is reachable.\n\nQuestion:\n${q}\n\nLearner's answer:\n${a.slice(0,6000)}\n\nWrite the feedback in Korean as plain text with no Markdown symbols, using exactly these labeled sections in this order:\n${score}\n【잘한 점】 1~2줄\n【고칠 문장】 원문 → 교정문 형식으로 최대 4개, 각각 이유 한 줄\n【더 좋은 답변 예시】 이 시험의 답변 시간·분량에 맞는 영어 모범 답안`;
+    const score=mode==='speak'?'예상 수준: 이 시험의 등급·점수대 추정 (발음은 알 수 없고 글 내용만으로 본 참고치임을 한 줄로 밝힐 것)':'예상 점수: 이 시험 기준의 점수대 추정과 근거 한 줄';
+    return `You are an experienced ${E.name} ${mode==='speak'?'speaking':'writing'} examiner coaching a Korean learner.${who()} Write the model answer one step above the learner's current level so it is reachable.\n\nQuestion:\n${q}\n\nLearner's answer:\n${a.slice(0,6000)}\n\nWrite the feedback in Korean as plain text with no Markdown symbols, using exactly these labeled sections in this order:\n${score}\n잘한 점: 1~2줄\n고칠 문장: 원문 → 교정문 형식으로 최대 4개, 각각 이유 한 줄\n더 좋은 답변 예시: 이 시험의 답변 시간·분량에 맞는 영어 모범 답안`;
   },'피드백 받기',()=>bump('wr'));
   body.append(
     h('span',{class:'label'},`${MODE[mode]} · 질문 ${i+1} / ${list.length}`),
@@ -5924,7 +5927,7 @@ function rtSec(s){const c=s.sec.type,talk=c==='speak',n=rt.steps.filter(x=>x.sec
     h('ul',{cls:'rt-list'},s.sec.parts.map(p=>h('li',{},p.n))),
     (c==='audio'||talk)&&h('div',{cls:'rt-check'},h('h3',{},'시작 전 점검'),
       h('div',{cls:'rt-rowx'},rtBtn('소리 들어 보기',()=>{rt.mute=false;rtPlay([['W','This is a sound check.'],['M','If you can hear both voices clearly, you are ready to begin.']],snd)},true)),snd,
-      talk&&(dict?[h('div',{cls:'rt-rowx'},micFor(ta,hint),h('span',{},'마이크 버튼을 누르고 말해 보세요. 시험 중에는 답변이 글자로 받아 적힙니다.')),ta,hint]:h('p',{},'이 화면에서는 음성 받아쓰기를 쓸 수 없어요. 소리 내어 답한 뒤 내용을 직접 적으면 됩니다.')))),
+      talk&&(dict?[h('div',{cls:'rt-rowx'},micFor(ta,hint),h('span',{},'마이크 버튼을 누르고 말해 보세요. 시험 중에 말한 답은 글자로 적혀요.')),ta,hint]:h('p',{},'이 화면에서는 음성 받아쓰기를 쓸 수 없어요. 소리 내어 답한 뒤 내용을 직접 적으면 됩니다.')))),
     [rtBtn(s.sec.n.split(' · ')[0]+' 시작',()=>{if(tts)tts.stop().catch(()=>{});dictTarget=null;beep();if(s.sec.min)rt.secEnd=Date.now()+s.sec.min*60000;rtNext()})])}
 async function rtPart(s){const p=s.p;rtShell(s,h('section',{cls:'rt-card'},h('h2',{},p.n),p.dir&&[h('p',{cls:'rt-dir'},h('b',{},'Directions: '),p.dir)],p.ctx&&h('p',{cls:'rt-ctx'},p.ctx)),[rtBtn('계속',rtNext)]);
   if(rt.id==='opic'){rtNext();return}
@@ -5973,7 +5976,7 @@ function rtMarks(){document.querySelectorAll('.rt-om').forEach(e=>{const q=rt.qs
 async function rtWrite(s){const it=s.it,cnt=h('span',{cls:'rt-note'}),ta=h('textarea',{cls:'rt-ta',spellcheck:'false',autocorrect:'off',placeholder:'여기에 영어로 쓰세요.','aria-label':'답안',oninput:()=>count()}),count=()=>{const n=wc(ta.value);cnt.textContent=`단어 ${n}개 / ${it.words}개 이상`;cnt.classList.toggle('ok',n>=it.words)};
   ta.value=rt.text[it.key]||'';rtShell(s,[h('p',{cls:'rt-part'},s.p.n),h('div',{cls:'rt-two on'},h('div',{cls:'rt-pass'},it.chart&&rtChart(it.chart),h('p',{},it.body)),ta)],[cnt,rtBtn('제출하고 다음',()=>rtNext())]);
   rt.ta={key:it.key,el:ta};count();if(await rtCount(it.min*60))rtNext()}
-async function rtSpeak(s){const{it,p}=s,opic=rt.id==='opic',box=h('div',{cls:'rt-snd','aria-live':'polite'}),state=h('p',{cls:'rt-state',role:'status'}),ta=h('textarea',{cls:'rt-ta small',placeholder:'말한 내용이 여기에 적힙니다. 직접 적어도 됩니다.','aria-label':'답변 받아쓰기'}),hint=h('p',{class:'partial'}),mic=micFor(ta,hint),rec=h('div',{cls:'rt-rec',hidden:true},h('div',{cls:'rt-rowx'},mic,h('span',{},'마이크')),ta,hint),next=rtBtn('답변 끝내기',()=>rtNext(),false,true);
+async function rtSpeak(s){const{it,p}=s,opic=rt.id==='opic',box=h('div',{cls:'rt-snd','aria-live':'polite'}),state=h('p',{cls:'rt-state',role:'status'}),ta=h('textarea',{cls:'rt-ta small',placeholder:'말하면 여기에 적혀요. 직접 써도 돼요.','aria-label':'답변 받아쓰기'}),hint=h('p',{class:'partial'}),mic=micFor(ta,hint),rec=h('div',{cls:'rt-rec',hidden:true},h('div',{cls:'rt-rowx'},mic,h('span',{},'마이크')),ta,hint),next=rtBtn('답변 끝내기',()=>rtNext(),false,true);
   const txt=it.show||(it.showq?it.say:''),again=it.free&&h('button',{type:'button',cls:'rt-btn ghost',onclick:async()=>{again.disabled=true;if(dict&&dict.active())await dict.stop().catch(()=>{});await rtPlay([['W',it.say]],box)}},'다시 듣기 (1회)');
   rtShell(s,[h('p',{cls:'rt-part'},opic?'':p.n),it.img!=null&&h('img',{cls:'rt-img',src:`ill/${pad(it.img)}.webp`,alt:'묘사할 그림',width:720,height:540}),p.table&&rtTable(p.table),p.ctx&&h('p',{cls:'rt-ctx'},p.ctx),txt&&h('div',{cls:'rt-pass big'},h('p',{},txt)),box,state,rec],[h('span',{cls:'rt-note'},`Question ${it.ono} / ${rt.opens.length}`),again,next]);
   if(again)again.disabled=true;
@@ -6004,15 +6007,15 @@ function rtEnd(){rt.done=true;rt.secEnd=0;if(tts)tts.stop().catch(()=>{});const 
   rtShell({},[h('section',{cls:'rt-card'},h('h2',{},rt.name+' 결과'),
       sc.total!==null&&h('p',{cls:'rt-total'},h('b',{},sc.total),` / ${sc.max}`),
       n>0&&h('div',{cls:'rt-sc'},sc.rows.map(r=>h('div',{},h('span',{},r.k),h('b',{},r.s!==null?unit+r.s:`${r.ok}/${r.n}`),h('small',{},`${r.ok}/${r.n} 정답`)))),
-      n>0&&h('p',{cls:'rt-note'},'점수는 정답률로 어림한 값입니다. 실제 시험은 회차마다 환산표가 다르고 문항 수도 더 많아요.'),
-      !n&&h('p',{},`${rt.opens.length}문항 중 ${ans.length}문항에 답변이 적혀 있어요. 아래에서 모범 답안과 비교하거나 AI 채점을 받아 보세요.`)),
+      n>0&&h('p',{cls:'rt-note'},'정답률로 어림한 점수예요. 실제 시험은 문항이 더 많고 환산표도 매번 달라요.'),
+      !n&&h('p',{},`${rt.opens.length}문항 중 ${ans.length}문항에 답을 적었어요. 모범 답안과 비교하거나 AI 채점을 받으세요.`)),
     n>0&&h('section',{},h('div',{cls:'rt-rowx'},h('h2',{},'문항별 복기'),tog),h('p',{cls:'rt-note'},TAP_TIP),list),
     rt.opens.length>0&&h('section',{cls:'rt-rev tapw'},h('h2',{},'말하기·쓰기 답안'),rtGrade(),rt.opens.map(rtOpen))],[rtBtn('마치기',rtClose)])}
 const rtTask=it=>it.rep?'따라 말하기: '+it.say:it.read?'소리 내어 읽기: '+it.show:it.img!=null?'그림 묘사':it.body||it.show||it.say;
 function rtOpen(it){const mine=rt.text[it.key]||'';return h('div',{cls:'rt-rq'},h('p',{cls:'rt-pre'},h('b',{},it.ono+'. '),rtTask(it)),it.img!=null&&h('img',{cls:'rt-img',src:`ill/${pad(it.img)}.webp`,alt:'묘사한 그림',loading:'lazy'}),h('p',{cls:'rt-pre'},h('b',{},'내 답: '),mine||'적힌 답이 없어요.'),it.words&&h('p',{cls:'rt-ex'},`단어 ${wc(mine)}개 / 기준 ${it.words}개`),it.model&&h('details',{},h('summary',{},'모범 답안'),h('p',{cls:'rt-pre'},it.model),spk(it.model,'모범 답안 듣기')))}
 const RUBRIC={toeicsp:'TOEIC Speaking (0-200, levels such as IM, IH, AL)',opic:'OPIc / ACTFL (NL to AL: control of tenses, sentence vs paragraph length, detail, handling complications)',toefl:'TOEFL iBT 2026 (1-6 scale, half steps)',ielts:'IELTS band descriptors (0-9, half bands)'};
 function rtGrade(){const fb=feedbackBox(()=>{const d=rt.opens.filter(it=>wc(rt.text[it.key])>2);if(!d.length){toast('채점할 답변이 아직 없어요.');return null}
-    const each=Math.floor(9000/d.length);return `You are an experienced ${rt.name} rater. Rate a Korean learner's answers using ${RUBRIC[rt.id]}. Spoken answers are automatic transcripts: ignore punctuation and do not judge pronunciation.\n\n${d.map(it=>`[${it.ono}] ${it.min?'Writing':'Speaking'} task: ${rtTask(it).slice(0,500)}${it.img!=null&&it.model?' (what the picture shows: '+it.model.slice(0,200)+')':''}${p8910(it)}\nAnswer: ${rt.text[it.key].slice(0,each)}`).join('\n\n')}\n\nWrite in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n【예상 점수】 영역별 점수나 등급 범위와 근거 두 줄. 글로만 본 참고치라고 밝힐 것\n【문항별 한 줄 평】 문항 번호마다 한 줄\n【가장 먼저 고칠 것】 원문 → 교정문 형식으로 최대 5개, 이유 한 줄씩\n【다음 연습】 구체적인 연습 두 가지`},'AI 채점 받기');
+    const each=Math.floor(9000/d.length);return `You are an experienced ${rt.name} rater. Rate a Korean learner's answers using ${RUBRIC[rt.id]}. Spoken answers are automatic transcripts: ignore punctuation and do not judge pronunciation.\n\n${d.map(it=>`[${it.ono}] ${it.min?'Writing':'Speaking'} task: ${rtTask(it).slice(0,500)}${it.img!=null&&it.model?' (what the picture shows: '+it.model.slice(0,200)+')':''}${p8910(it)}\nAnswer: ${rt.text[it.key].slice(0,each)}`).join('\n\n')}\n\nWrite in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n예상 점수: 영역별 점수나 등급 범위와 근거 두 줄. 글로만 본 참고치라고 밝힐 것\n문항별 한 줄 평: 문항 번호마다 한 줄\n가장 먼저 고칠 것: 원문 → 교정문 형식으로 최대 5개, 이유 한 줄씩\n다음 연습: 구체적인 연습 두 가지`},'AI 채점 받기');
   return h('div',{},h('div',{cls:'rt-rowx'},fb.go,fb.stop),fb.out)}
 const p8910=it=>it.p.table?' (information given: '+it.p.table.title+'; '+it.p.table.rows.map(r=>r.join(', ')).join('; ')+')':'';
 /* 시험 탭의 "실전 시험" 첫 화면 */
@@ -6026,7 +6029,7 @@ function drawReal(E,body){const v=roundOf(E.id),F=rtForm(E.id,v),keep=rt;rt={id:
       h('h3',{},'Self Assessment · 내 말하기 수준'),h('div',{class:'stack',style:'gap:6px'},OP_LV.map((t,i)=>{const r=h('input',{type:'radio',name:'oplv',onchange:()=>{opv.lv=i+1;Exam()}});r.checked=opv.lv===i+1;return h('label',{cls:'ck'},r,`${i+1}단계 · ${t}`)})))}
   body.append(h('div',{class:'row'},h('button',{class:'btn',onclick:()=>rtStart(E.id)},'실전 시험 시작')),
     past.length>0&&h('div',{class:'stack',style:'gap:4px'},h('h3',{},'지난 실전 시험'),past.map(x=>h('p',{class:'small mono'},`${x.at}${FORMS2[E.id]?` · ${x.v||1}회`:''} · ${x.ok}/${x.n}${x.s?' · '+x.s:''}`)))||'',
-    h('p',{class:'small muted'},'중간에 그만두면 저장되지 않아요. 조용한 곳에서 이어폰을 끼고 시작하세요. 문제는 직접 만든 연습 문제이며 실제 기출이 아닙니다.'))}
+    h('p',{class:'small muted'},'중간에 그만두면 저장되지 않아요. 이어폰을 끼고 시작하세요. 기출이 아니라 직접 만든 연습 문제예요.'))}
 
 /* words */
 let wd={deck:'toeic',queue:null,flip:false};
@@ -6040,7 +6043,7 @@ function drawQuiz(){
   const z=wd.quiz,{D,kind}=z,q=z.qs[z.i],name=QUIZ.find(x=>x[0]===kind)[1],quit=()=>{wd.quiz=null;wd.queue=null;wd.flip=false;Words()};
   if(!q){const n=z.qs.length,ok=n-z.miss.length;
     view.replaceChildren(h('section',{class:'sheet'},h('span',{class:'label'},`${D.name} · ${name}`),h('p',{class:'qtext'},`${n}문제 중 ${ok}문제 정답`),
-      h('p',{class:'muted'},z.miss.length?'틀린 단어는 오늘 카드에 다시 나옵니다.':'전부 맞혔어요.'),
+      h('p',{class:'muted'},z.miss.length?'틀린 단어는 오늘 카드에 다시 나와요.':'전부 맞혔어요.'),
       z.miss.map(c=>h('div',{class:'review'},h('div',{class:'row'},h('b',{class:'en grow'},c[0]),spk(c[0])),h('p',{class:'small'},c[1]),h('p',{class:'small muted'},c[2]))),
       h('div',{class:'row'},z.miss.length>0&&h('button',{class:'btn',onclick:()=>startQuiz(D,kind,z.miss)},`틀린 단어만 다시 (${z.miss.length})`),
         h('button',{class:'btn ghost',onclick:()=>startQuiz(D,kind)},'새 퀴즈'),h('button',{class:'btn ghost',onclick:quit},'단어장으로'))));return}
@@ -6069,7 +6072,7 @@ function Words(){
   const decks=allDecks();const D=decks.find(x=>x.id===wd.deck)||decks[0];wd.deck=D.id;
   if(!wd.queue)wd.queue=dueCards(D);
   const c=wd.queue[0],more=D.cards.filter(c=>!S.cards[cid(D,c)]);const area=h('div',{class:'stack'});
-  if(!c){area.append(h('div',{class:'sheet'},h('p',{class:'qtext'},'이 단어장은 오늘 카드를 마쳤어요.'),h('p',{class:'muted'},`새 단어는 단어장마다 하루 ${NEW_A_DAY}장씩 나옵니다. 맞힌 카드는 1일, 3일, 7일, 14일, 30일, 60일 간격으로 다시 나옵니다.`),h('div',{class:'row'},more.length>0&&h('button',{class:'btn',onclick:()=>{wd.queue=more.slice(0,NEW_A_DAY);wd.flip=false;Words()}},`새 단어 더 하기 (${more.length}장 남음)`),h('button',{class:'btn',onclick:()=>{wd.queue=shuffle(D.cards);wd.flip=false;Words()}},'전체 다시 보기'))))}
+  if(!c){area.append(h('div',{class:'sheet'},h('p',{class:'qtext'},'이 단어장은 오늘 카드를 마쳤어요.'),h('p',{class:'muted'},`새 단어는 단어장마다 하루 ${NEW_A_DAY}장씩 나와요. 맞힌 카드는 1, 3, 7, 14, 30, 60일 뒤에 다시 나와요.`),h('div',{class:'row'},more.length>0&&h('button',{class:'btn',onclick:()=>{wd.queue=more.slice(0,NEW_A_DAY);wd.flip=false;Words()}},`새 단어 더 하기 (${more.length}장 남음)`),h('button',{class:'btn',onclick:()=>{wd.queue=shuffle(D.cards);wd.flip=false;Words()}},'전체 다시 보기'))))}
   else{
     const grade=ok=>{gradeCard(D,c,ok);wd.queue.shift();if(!ok)wd.queue.push(c);wd.flip=false;bump('w');Words()};
     area.append(
@@ -6082,7 +6085,7 @@ function Words(){
   }
   const dq=h('input',{type:'text',id:'dict-q',placeholder:'단어나 뜻으로 찾기 (예: invoice, 마감)'}),dl=h('div',{class:'stack',style:'gap:10px'});
   const drawDict=()=>{const s=dq.value.trim().toLowerCase(),all=decks.flatMap(d=>d.cards.map(c=>[c,d.name])),hit=(s?all.filter(x=>x[0][0].toLowerCase().includes(s)||x[0][1].includes(s)):all).slice(0,s?40:6);
-    dl.replaceChildren(...(hit.length?hit.map(x=>h('div',{class:'review'},h('div',{class:'row'},h('b',{class:'en grow'},x[0][0]),h('span',{class:'small muted'},x[1]),x[1]==='내 단어'&&h('button',{class:'btn ghost small',onclick:()=>wordBox(x[0][0])},'고치기'),spk(x[0][0])),h('p',{class:'small'},x[0][1]),h('p',{class:'small muted'},x[0][2]))):[h('p',{class:'muted'},'찾는 단어가 없어요. 아래에서 주제를 적어 단어장을 만들 수 있습니다.')]))};
+    dl.replaceChildren(...(hit.length?hit.map(x=>h('div',{class:'review'},h('div',{class:'row'},h('b',{class:'en grow'},x[0][0]),h('span',{class:'small muted'},x[1]),x[1]==='내 단어'&&h('button',{class:'btn ghost small',onclick:()=>wordBox(x[0][0])},'고치기'),spk(x[0][0])),h('p',{class:'small'},x[0][1]),h('p',{class:'small muted'},x[0][2]))):[h('p',{class:'muted'},'찾는 단어가 없어요. 아래에 주제를 적으면 단어장을 만들어요.')]))};
   dq.addEventListener('input',drawDict);drawDict();
   const topic=h('input',{type:'text',id:'deck-topic',placeholder:'예: 병원 진료, IT 회의, 여행 영어, IELTS 환경 주제',maxlength:'60'});
   const st=h('p',{class:'small muted'});
@@ -6099,10 +6102,10 @@ function Words(){
   view.replaceChildren(
     h('div',{class:'row'},decks.map(x=>h('button',{class:'chip','aria-pressed':String(x.id===D.id),onclick:()=>{wd={deck:x.id,queue:null,flip:false};Words()}},`${x.name} · ${dueCount(x)}`))),
     area,
-    h('section',{class:'sheet'},h('h3',{},'단어 퀴즈'),h('p',{class:'small muted'},`${D.name} 단어장에서 공부한 단어부터 10개를 냅니다. 틀린 단어는 오늘 카드에 다시 나와요.`),
+    h('section',{class:'sheet'},h('h3',{},'단어 퀴즈'),h('p',{class:'small muted'},`${D.name} 공부한 단어부터 10개가 나와요. 틀린 단어는 오늘 카드에 다시 나와요.`),
       h('div',{class:'row'},QUIZ.map(([k,t])=>h('button',{class:'btn ghost'+(k==='listen'?' need-tts':''),onclick:()=>startQuiz(D,k)},t)))),
-    h('section',{class:'sheet'},h('h3',{},'사전'),h('p',{class:'small muted'},'모든 덱의 단어를 한 번에 찾습니다. 입력이 없으면 일부만 보여요.'),dq,dl),
-    h('section',{class:'sheet'},h('h3',{},'주제로 내 단어장 만들기'),h('p',{class:'small muted'},'주제를 적으면 '+AIN+'가 내 난이도에 맞는 단어 10개를 골라 \'내 단어\' 덱에 넣어 줍니다. 비워 두면 설정한 목적에 맞춰 고릅니다.'),h('div',{class:'row'},h('div',{class:'grow'},topic),mk),st,
+    h('section',{class:'sheet'},h('h3',{},'사전'),h('p',{class:'small muted'},'단어장 전체에서 찾아요. 검색어가 없으면 일부만 보여요.'),dq,dl),
+    h('section',{class:'sheet'},h('h3',{},'주제로 내 단어장 만들기'),h('p',{class:'small muted'},'주제를 적으면 '+AIN+'가 내 난이도에 맞는 단어 10개를 골라 \'내 단어\'에 넣어 줘요. 비워 두면 설정한 목적에 맞춰 골라요.'),h('div',{class:'row'},h('div',{class:'grow'},topic),mk),st,
       h('div',{class:'row'},h('button',{class:'btn ghost small',onclick:()=>wordBox()},'단어 직접 넣기'),h('span',{class:'small muted'},'문제 해설에서 모르는 단어를 눌러도 담을 수 있어요.')),
       S.custom.length>0&&h('div',{class:'row'},h('button',{class:'btn ghost small',id:'clr',onclick:e=>{const b=e.currentTarget;if(b.dataset.sure){S.custom=[];save();wd={deck:'toeic',queue:null,flip:false};Words()}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 내 단어를 모두 지워요'}}},'내 단어 비우기'))),
     aiNote());
@@ -6120,11 +6123,11 @@ function Talk(){
     const set=t=>{if(role==='user'){b.textContent=t;return}const [r,f]=splitReply(t);b.textContent=r||'…';fbEl.hidden=!f;fbEl.textContent=f};
     set(text);log.append(row);row.scrollIntoView({block:'nearest'});return set};
   const started=chat.turns.length>0;
-  if(!started)log.append(h('div',{class:'sheet'},h('p',{},'상황과 수준을 고르고 시작을 누르면 '+AIN+'가 먼저 영어로 말을 겁니다.'),h('p',{class:'small muted'},'내가 답할 때마다 문장 교정이나 더 자연스러운 표현이 답변 아래에 붙습니다. 마이크 버튼이 보이면 말로 입력할 수도 있어요.')));
+  if(!started)log.append(h('div',{class:'sheet'},h('p',{},'상황과 수준을 고르고 시작을 누르면 '+AIN+'가 먼저 영어로 말을 걸어요.'),h('p',{class:'small muted'},'답하면 틀린 곳이나 더 나은 표현을 아래에 적어 줘요. 마이크 버튼으로 말해도 돼요.')));
   else chat.turns.forEach((t,i)=>{if(i>0)addMsg(t.role,t.content)});
   const ta=h('textarea',{id:'talk-input',placeholder:'영어로 답해 보세요 (Enter로 보내기)',disabled:!started});
   const hint=h('p',{class:'partial'});
-  const rules=()=>{const s=SCN.find(x=>x[0]===chat.scn);return `You are an English conversation partner for a Korean learner.\nSituation: ${s[2]}.\nLearner level: ${chat.level} (초급 = short sentences and easy words, 고급 = natural native-speed phrasing and idioms).${myGoal()?'\nLearner\'s goals: '+myGoals().map(g=>g.en).join('; ')+'. Steer the vocabulary and topics toward it when the situation allows.':''}\nRules: reply only in natural English, 1-3 sentences, stay in your role, and end with a question that keeps the conversation going.\nAfter your reply, write a line containing only --- and then give feedback in Korean on the learner's latest message, at most 3 short lines: if it had a grammar mistake or an unnatural expression, write "교정: <고친 영어 문장>" and a one-line reason; if it was fine, write "좋아요:" plus one more natural alternative in English. When the learner's message is "(start)", just open the scene and leave out the --- part.`};
+  const rules=()=>{const s=SCN.find(x=>x[0]===chat.scn);return `You are an English conversation partner for a Korean learner.\nSituation: ${s[2]}.\nLearner level: ${chat.level} (초급 = short sentences and easy words, 고급 = natural native-speed phrasing and idioms).${myGoal()?'\nLearner\'s goals: '+myGoals().map(g=>g.en).join('; ')+'. Steer the vocabulary and topics toward it when the situation allows.':''}\nRules: reply only in natural English, 1-3 sentences, stay in your role, and end with a question that keeps the conversation going.\nAfter your reply, write a line containing only --- and then give feedback in Korean on the learner's latest message, at most 3 short lines: if it had a grammar mistake or an unnatural expression, write "교정: <고친 영어 문장>" and a one-line reason; if it was fine, write "좋아요:" plus one more natural alternative in English. When the learner's message is "(start)", just open the scene and leave out the --- part.`+TONE};
   const ask=async()=>{
     chat.busy=true;send.disabled=true;stop.hidden=false;chat.ctl=new AbortController();
     const set=addMsg('assistant','생각하는 중…');
@@ -6156,13 +6159,13 @@ const KINDS=[['일상 문장','everyday sentences or a diary entry'],['업무 �
 function Write(){
   const ta=h('textarea',{id:'write-input',style:'min-height:180px',placeholder:'고치고 싶은 영어 글을 붙여 넣으세요. 한국어가 섞여 있어도 됩니다.\n예: I am work in marketing team since 3 years.'});
   const fb=feedbackBox(()=>{const a=ta.value.trim();if(a.length<3){toast('고칠 글을 먼저 적어 주세요.');return null}
-    return `A Korean learner wrote the text below as ${KINDS[wr.kind][1]}. Correct it.${who()}\n\nText:\n${a.slice(0,6000)}\n\nAnswer in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n【교정문】 the full corrected English text (translate any Korean parts into natural English)\n【바뀐 부분】 중요한 것만 최대 6개. 한 줄에 하나씩 "원문 → 교정: 이유" 형식. 【교정문】에서 실제로 바꾼 것만 적고 같은 항목을 반복하지 말 것. 이유는 쉬운 한국어로 짧게, 확실한 문법 규칙만 쓸 것\n【더 자연스러운 표현】 원어민이 쓸 만한 대안 1~2개와 뉘앙스 설명`},'첨삭 받기',()=>bump('wr'));
+    return `A Korean learner wrote the text below as ${KINDS[wr.kind][1]}. Correct it.${who()}\n\nText:\n${a.slice(0,6000)}\n\nAnswer in Korean as plain text with no Markdown symbols, using exactly these labeled sections:\n교정문: the full corrected English text (translate any Korean parts into natural English)\n바뀐 부분: 중요한 것만 최대 6개. 한 줄에 하나씩 "원문 → 교정: 이유" 형식. "교정문"에서 실제로 바꾼 것만 적고 같은 항목을 반복하지 말 것. 이유는 쉬운 한국어로 짧게, 확실한 문법 규칙만 쓸 것\n더 자연스러운 표현: 원어민이 쓸 만한 대안 1~2개와 뉘앙스 설명`},'첨삭 받기',()=>bump('wr'));
   view.replaceChildren(
     h('section',{class:'sheet print'},
       h('h2',{},'영어 글 첨삭'),
       h('div',{class:'row'},KINDS.map((k,i)=>h('button',{class:'chip','aria-pressed':String(i===wr.kind),onclick:e=>{wr.kind=i;e.currentTarget.parentNode.querySelectorAll('button').forEach((c,j)=>{c.setAttribute('aria-pressed',String(j===i));c.classList.toggle('on',j===i)})}},k[0]))),
       ta,h('div',{class:'row'},fb.go,fb.stop),fb.out),
-    h('p',{class:'small muted'},'시험용 라이팅(TOEFL, IELTS)은 시험 탭에서 문제와 함께 점수대 추정까지 받을 수 있어요.'),
+    h('p',{class:'small muted'},'TOEFL, IELTS 라이팅은 시험 탭에서 쓰면 예상 점수도 나와요.'),
     aiNote());
 }
 
@@ -6225,8 +6228,8 @@ function planToday(I){const {E,blocks}=I,t=today(),d=S.days[t]||{},out=[],s=I.is
 const planSteps=ts=>h('div',{class:'steps'},ts.map(s=>h('a',{class:'step',href:s[1],onclick:s[3]},h('i',{class:'bub'+(s[2]?' on':'')}),h('span',{class:'grow'},s[0]),h('span',{class:'small muted'},s[2]?'완료':'시작'))));
 const planTitle=I=>`${I.E?I.E.name:'회화·단어'} · 하루 ${I.p.mins}분${I.left!==null?' · D-'+I.left:''}`;
 function planNote(I){
-  if(I.examToday)return '오늘이 시험일이에요. 준비한 만큼 잘 보고 오세요.';
-  if(!I.N)return I.left!==null?'시험 전까지 남은 공부일이 없어요. 공부 요일을 늘리면 계획을 다시 나눕니다.':'계획한 기간이 끝났어요. 새 계획을 세워 보세요.';
+  if(I.examToday)return '오늘이 시험일이에요. 잘 보고 오세요.';
+  if(!I.N)return I.left!==null?'시험 전까지 공부할 날이 없어요. 공부 요일을 늘려 보세요.':'계획한 기간이 끝났어요. 새로 짜 보세요.';
   if(!I.isToday)return `오늘은 쉬는 날이에요. 다음 공부일은 ${md(I.dates[0])}입니다. 가볍게 단어만 봐도 좋아요.`;
   if(I.per>Math.max(1,I.blocks))return `남은 날에 맞추려면 하루에 레슨 ${I.per}개가 필요해요. 레슨 하나에 15분쯤 걸리니, 공부 시간이나 요일을 늘리는 편이 좋습니다.`;
   return ''}
@@ -6252,7 +6255,7 @@ function Plan(){
     return h('div',{class:'review'},h('b',{class:'mono small'},`${i+1}주차 · ${md(w[0].d)} – ${md(w[w.length-1].d)} · 공부 ${w.length}일`),
       Ls.length>0&&h('p',{class:'small'},'레슨: '+Ls.map(L=>L.title).join(', ')),
       rv>0&&h('p',{class:'small'},`복습 ${rv}일: 오답노트와 약점보완`),mo>0&&h('p',{class:'small'},`모의고사 ${mo}일: 시간을 재고 풀기`),
-      !E&&h('p',{class:'small'},'단어 복습, 회화, 첨삭을 매일 번갈아 합니다.'))});
+      !E&&h('p',{class:'small'},'단어 복습, 회화, 첨삭을 번갈아 해요.'))});
   const fb=feedbackBox(()=>`You are a study coach for a Korean learner of English. Reply in Korean, in under 180 words, with three or four concrete suggestions for this week. Plain sentences, no headings.\nPlan: ${E?E.name+' exam'+(I.left!==null?', '+I.left+' days left':', no exam date set'):'no exam; conversation and vocabulary'}; ${p.mins} minutes a day, ${p.days.length} days a week; ${I.N} study days left.\nProgress: lessons finished ${dn}/${I.Ls.length}; wrong answers still open ${miss}; last 7 days: studied on ${wk.days} days, ${wk.q} questions (${wk.ok} correct), ${wk.w} word reviews, ${wk.t} conversation turns, ${wk.wr} writing or speaking answers; recent mock exams: ${S.exams.slice(0,3).map(x=>x.ok+'/'+x.n).join(', ')||'none'}.`+who(),'AI 코치에게 조언 받기');
   view.replaceChildren(
     h('section',{class:'sheet print'},h('span',{class:'label'},'공부 계획'),
@@ -6261,7 +6264,7 @@ function Plan(){
       E&&h('div',{class:'bar'},h('i',{style:`width:${I.Ls.length?Math.round(dn/I.Ls.length*100):0}%`})),
       note&&h('p',{class:'notice'},note),
       !I.examToday&&h('h3',{},I.isToday?'오늘 할 일':'오늘 (쉬는 날)'),!I.examToday&&planSteps(planToday(I)),
-      h('p',{class:'small muted'},'계획은 열 때마다 남은 분량을 남은 공부일에 다시 나눕니다. 하루를 놓쳐도 다음 날 분량에 자동으로 반영돼요.')),
+      h('p',{class:'small muted'},'하루를 빼먹으면 남은 날에 나눠서 다시 짜요.')),
     rows.length>0&&h('section',{class:'sheet'},h('span',{class:'label'},'주차별 계획'),rows.slice(0,12),rows.length>12&&h('p',{class:'small muted'},`이후 ${rows.length-12}주는 가까워지면 보여 드려요.`)),
     h('section',{class:'sheet'},h('span',{class:'label'},'최근 7일 실적'),
       h('div',{class:'tally'},[[`${wk.days}일`,'공부한 날'],[wk.q?`${wk.ok}/${wk.q}`:'0','문제 정답'],[wk.w,'단어 복습'],[wk.t+wk.wr,'회화·첨삭']].map(x=>h('div',{},h('b',{},String(x[0])),h('span',{class:'small muted'},x[1])))),
@@ -6273,10 +6276,10 @@ function profileSheet(){const P=S.profile||{},G=myGoal();
   return h('section',{class:'sheet print'},
     h('span',{class:'label'},'내 학습 설정'),
     h('h2',{},G&&P.level?'목적과 난이도':'목적과 난이도를 골라 주세요'),
-    h('p',{class:'small muted'},'고른 내용에 맞춰 추천 학습, 문제 난이도, 회화 상황, 첨삭 설명이 달라집니다.'),
+    h('p',{class:'small muted'},'고른 대로 추천 학습, 문제 난이도, 회화 상황, 첨삭이 바뀌어요.'),
     h('h3',{},'목적 (여러 개 선택 가능)'),
     h('div',{class:'row'},GOALS.map(g=>{const cur=P.goals||[],on=cur.includes(g.id);return h('button',{class:'chip','aria-pressed':String(on),onclick:()=>setProfile({goals:on?cur.filter(x=>x!==g.id):[...cur,g.id]})},g.name)})),
-    G&&h('p',{class:'small muted'},`먼저 고른 '${G.name}'이(가) 각 탭을 열었을 때의 기본값이 됩니다.`),
+    G&&h('p',{class:'small muted'},`먼저 고른 '${G.name}'이(가) 각 탭에서 먼저 나와요.`),
     h('h3',{},'난이도'),
     h('div',{class:'row'},LEVELS.map(l=>h('button',{class:'chip','aria-pressed':String(l[0]===P.level),onclick:()=>setProfile({level:l[0]})},l[0]))),
     P.level&&h('p',{class:'small muted'},P.level+': '+LEVELS.find(l=>l[0]===P.level)[1]),
@@ -6295,7 +6298,7 @@ function Stats(){const ds=Object.keys(S.days),sum=k=>ds.reduce((n,d)=>n+(S.days[
   view.replaceChildren(
     h('section',{class:'sheet print'},h('span',{class:'label'},'학습 현황'),
       h('div',{class:'tally'},[[ds.length,'학습한 날'],[streak(),'연속 일수'],[q?Math.round(ok/q*100)+'%':'-',`정답률 (${q}문제)`],[sum('w'),'단어 복습']].map(x=>h('div',{},h('b',{},String(x[0])),h('span',{class:'small muted'},x[1])))),
-      h('h3',{},'최근 30일'),h('div',{class:'heatgrid'},cells),h('p',{class:'small muted'},`진할수록 그날 활동이 많았다는 뜻입니다. 회화 ${sum('t')}턴 · 첨삭·답변 ${sum('wr')}회`)),
+      h('h3',{},'최근 30일'),h('div',{class:'heatgrid'},cells),h('p',{class:'small muted'},`진할수록 많이 한 날이에요. 회화 ${sum('t')}턴 · 첨삭·답변 ${sum('wr')}회`)),
     h('section',{class:'sheet'},h('span',{class:'label'},'시험별 진도'),EXAMS.map(E=>{const Ls=BANK[E.id].flatMap(u=>u.lessons),dn=Ls.filter(L=>S.done[L.id]).length;
       return h('div',{class:'stack',style:'gap:4px'},h('div',{class:'row',style:'justify-content:space-between'},h('b',{},E.name),h('span',{class:'small mono muted'},`레슨 ${dn}/${Ls.length} · 남은 오답 ${openMiss(E.id).length}`)),h('div',{class:'bar'},h('i',{style:`width:${Math.round(dn/Ls.length*100)}%`})))})),
     h('section',{class:'sheet'},h('span',{class:'label'},'최근 모의고사'),S.exams.length?S.exams.slice(0,8).map(x=>h('p',{class:'small mono'},`${x.at} · ${(EXAMS.find(e=>e.id===(x.x||'toeic'))||{}).name||''} · ${x.ok}/${x.n} · ${Math.round(x.ok/x.n*100)}%`)):h('p',{class:'muted'},'아직 모의고사 기록이 없어요. 시험 탭의 모의고사에서 시작할 수 있습니다.')))}
